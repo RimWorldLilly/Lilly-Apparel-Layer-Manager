@@ -50,9 +50,12 @@ namespace Lilly.ApparelLayerManager.Runtime
                     overrides[entry.DefName] = entry.DrawOrder;
 
             int changed = 0;
+            List<string> changedLayers = new List<string>();
+            int loadedLayerCount = 0;
             foreach (ApparelLayerDef layer in DefDatabase<ApparelLayerDef>.AllDefsListForReading)
             {
                 if (layer == null || string.IsNullOrWhiteSpace(layer.defName)) continue;
+                loadedLayerCount++;
                 if (!OriginalDrawOrders.TryGetValue(layer.defName, out int original))
                 {
                     original = layer.drawOrder;
@@ -64,8 +67,20 @@ namespace Lilly.ApparelLayerManager.Runtime
                 if (layer.drawOrder == target) continue;
                 layer.drawOrder = target;
                 changed++;
+                changedLayers.Add(layer.defName + "=" + target);
             }
-            if (changed > 0) RefreshRuntimeApparelOrdering();
+
+            Log.Message("[Lilly Apparel Layer Manager][Trace] DrawOrderApply: loadedLayers="
+                + loadedLayerCount + "; savedOverrides=" + overrides.Count
+                + "; changedLayers=" + changed
+                + "; changed=" + (changed > 0)
+                + "; affectedDefNames=" + (changedLayers.Count == 0 ? "<none>" : string.Join(", ", changedLayers)));
+
+            if (changed > 0)
+                RefreshRuntimeApparelOrdering();
+            else
+                Log.Message("[Lilly Apparel Layer Manager][Trace] Runtime refresh skipped because no loaded ApparelLayerDef.drawOrder value changed.");
+
             return changed;
         }
 
@@ -124,13 +139,22 @@ namespace Lilly.ApparelLayerManager.Runtime
                 return;
             }
 
+            int pawnCount = 0;
+            int refreshedPawnCount = 0;
+            int failedPawnCount = 0;
             foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive)
             {
                 if (pawn == null || pawn.apparel == null) continue;
-                try { sortWornApparelMethod.Invoke(pawn.apparel, null);
-                    pawn.apparel.Notify_ApparelChanged(); }
+                pawnCount++;
+                try
+                {
+                    sortWornApparelMethod.Invoke(pawn.apparel, null);
+                    pawn.apparel.Notify_ApparelChanged();
+                    refreshedPawnCount++;
+                }
                 catch (Exception ex)
                 {
+                    failedPawnCount++;
                     if (!pawnSortWarningLogged)
                     {
                         Log.Warning("[Lilly Apparel Layer Manager] Failed to refresh worn apparel order: " + ex);
@@ -138,6 +162,11 @@ namespace Lilly.ApparelLayerManager.Runtime
                     }
                 }
             }
+
+            Log.Message("[Lilly Apparel Layer Manager][Trace] PawnRefresh: eligiblePawns="
+                + pawnCount + "; refreshed=" + refreshedPawnCount
+                + "; failed=" + failedPawnCount
+                + "; action=SortWornApparelIntoDrawOrder+Notify_ApparelChanged.");
         }
 
         private static void RefreshOutfitStandGraphics()
@@ -156,6 +185,9 @@ namespace Lilly.ApparelLayerManager.Runtime
                 return;
             }
 
+            int standCount = 0;
+            int refreshedStandCount = 0;
+            int failedStandCount = 0;
             foreach (Map map in Find.Maps)
             {
                 if (map == null || map.listerThings == null) continue;
@@ -164,9 +196,15 @@ namespace Lilly.ApparelLayerManager.Runtime
                 {
                     Building_OutfitStand stand = things[i] as Building_OutfitStand;
                     if (stand == null) continue;
-                    try { recacheOutfitStandMethod.Invoke(stand, null); }
+                    standCount++;
+                    try
+                    {
+                        recacheOutfitStandMethod.Invoke(stand, null);
+                        refreshedStandCount++;
+                    }
                     catch (Exception ex)
                     {
+                        failedStandCount++;
                         if (!outfitStandWarningLogged)
                         {
                             Log.Warning("[Lilly Apparel Layer Manager] Failed to refresh an outfit stand: " + ex);
@@ -175,6 +213,10 @@ namespace Lilly.ApparelLayerManager.Runtime
                     }
                 }
             }
+
+            Log.Message("[Lilly Apparel Layer Manager][Trace] OutfitStandRefresh: found="
+                + standCount + "; refreshed=" + refreshedStandCount
+                + "; failed=" + failedStandCount + ".");
         }
     }
 }
