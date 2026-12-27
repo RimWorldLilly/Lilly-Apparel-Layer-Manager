@@ -127,7 +127,8 @@ namespace Lilly.ApparelLayerManager.Runtime
             foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive)
             {
                 if (pawn == null || pawn.apparel == null) continue;
-                try { sortWornApparelMethod.Invoke(pawn.apparel, null); }
+                try { sortWornApparelMethod.Invoke(pawn.apparel, null);
+                    pawn.apparel.Notify_ApparelChanged(); }
                 catch (Exception ex)
                 {
                     if (!pawnSortWarningLogged)

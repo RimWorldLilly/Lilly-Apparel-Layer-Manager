@@ -8,7 +8,7 @@ A RimWorld 1.7 mod for browsing and editing the drawOrder values of loaded Appar
 - Shows each layer's original drawOrder alongside its editable value.
 - Displays an icon grid of every apparel ThingDef whose apparel.layers contains the selected layer.
 - Uses the game's apparel UI icons and labels. Apparel tiles are not rendered as button rows or checkbox lists.
-- Apply Now updates loaded layer values, re-sorts apparel currently worn by pawns, and refreshes apparel graphics cached by outfit stands.
+- Apply Now updates loaded layer values, re-sorts worn-apparel lists, invalidates pawn render caches through the vanilla apparel-change notification, and refreshes outfit-stand graphics caches.
 - Settings are saved and applied automatically after Def loading on later launches.
 - Overrides for currently missing mods or Defs are preserved.
 

@@ -48,8 +48,8 @@
 - 최초 Def 로드 완료 시 원본 drawOrder를 메모리에 캡처한다.
 - 기본값과 다른 항목만 override로 저장한다.
 - 없는 Def에 대한 저장값은 제거하지 않는다.
-- 즉시 적용은 현재 Pawn_ApparelTracker의 정렬을 다시 호출한다.
-- Pawn_ApparelTracker.SortWornApparelIntoDrawOrder 및 Building_OutfitStand.RecacheGraphics는 RimWorldLib 소스에서 private으로 확인되어 Reflection으로 호출한다.
+- 즉시 적용은 현재 Pawn_ApparelTracker의 정렬을 다시 호출하고, public Notify_ApparelChanged()로 PawnRenderer 렌더 트리 캐시를 무효화한다.
+- Pawn_ApparelTracker.SortWornApparelIntoDrawOrder 및 Building_OutfitStand.RecacheGraphics는 RimWorldLib 소스에서 private으로 확인되어 Reflection으로 호출한다. 폰은 정렬 후 public Notify_ApparelChanged()를 통해 그래픽 캐시를 갱신한다.
 - 아이콘 대상은 ThingDef.IsApparel이며 apparel.layers에 선택 레이어가 포함된 Def다.
 - 조사 근거:
   - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/ApparelLayerDef.cs

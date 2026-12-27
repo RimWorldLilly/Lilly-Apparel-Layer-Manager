@@ -47,6 +47,7 @@
 - Settings에는 원본과 다른 drawOrder만 override로 저장한다. 원본값으로 되돌린 항목은 override에서 제거한다.
 - 저장 데이터는 DefName으로 연결한다. 모드가 비활성화되어 Def가 없더라도 해당 설정을 삭제하지 않는다.
 - 즉시 적용 후 Pawn_ApparelTracker의 현재 착용 의류 정렬을 갱신한다. RimWorld 1.7 소스에서 SortWornApparelIntoDrawOrder가 private임을 확인했으므로 메서드 이름으로 Reflection 호출한다.
+- Pawn_ApparelTracker 정렬 후 public Notify_ApparelChanged()를 호출해 vanilla 렌더 트리와 폰 그래픽 캐시를 무효화한다. 이 알림은 능력 및 메카니터 의류 변경 통지도 수행한다.
 - 현재 지도에 배치된 Building_OutfitStand도 RecacheGraphics를 호출해 진열 의류 그래픽 캐시를 재생성한다. 이 메서드 역시 private이므로 Reflection을 사용한다.
 - Reflection 대상 메서드가 없으면 한 번만 경고하고 Def의 drawOrder 적용은 유지한다.
 - 의류 목록은 ThingDef.IsApparel이 true이고 ThingDef.apparel.layers에 선택한 ApparelLayerDef가 포함된 항목이다. LastLayer만을 기준으로 제한하지 않는다.
