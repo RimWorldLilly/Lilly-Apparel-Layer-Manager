@@ -1,3 +1,6 @@
+v1.0.7
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 v1.0.6
 - [개선] 즉시 적용 후 vanilla 의류 변경 알림을 호출해 폰 렌더링 캐시까지 갱신
 
