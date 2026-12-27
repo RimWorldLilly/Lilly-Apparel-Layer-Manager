@@ -61,8 +61,8 @@ namespace Lilly.ApparelLayerManager.UI
         }
 
         public override Vector2 InitialSize => new Vector2(
-            Mathf.Min(UI.screenWidth - 24f, 2200f),
-            Mathf.Min(UI.screenHeight - 48f, 1300f));
+            Mathf.Min(Verse.UI.screenWidth - 24f, 2200f),
+            Mathf.Min(Verse.UI.screenHeight - 48f, 1300f));
 
         protected override float Margin => 0f;
 
