@@ -1,7 +1,7 @@
 # Lilly Apparel Layer Manager 개발 계획
 
 ## 계획서 관리
-- 상태: [~] 초기 구현 완료, 검증 진행 필요
+- 상태: [~] C# 구현 및 CI 빌드 성공, 실제 게임 검증 진행 필요
 - 갱신일: 2026-12-27
 - PackageId: Lilly.ApparelLayerManager
 - 기본 브랜치: main
@@ -67,7 +67,7 @@
 ## 6. 검증 계획
 | 테스트 | 내용 | 상태 |
 |---|---|---|
-| TEST-01 | .NET SDK 10 Release 빌드 | [?] |
+| TEST-01 | .NET SDK 10 Release 빌드 | [x] GitHub Actions run #3 성공 |
 | TEST-02 | RimWorld 1.7에서 모드 로드 | [?] |
 | TEST-03 | 모드/레이어 검색과 열 전환 | [?] |
 | TEST-04 | 즉시 적용 후 착용 의류 정렬 | [?] |
@@ -80,4 +80,4 @@
 - Reflection private 메서드는 RimWorld 1.7 소스에서 확인했으나 실제 게임 런타임 테스트가 필요하다.
 - 제3자 모드가 같은 drawOrder를 실행 중 변경하면 적용 시점에 따라 값이 달라질 수 있다.
 - 빌드, 게임 로드, 기능 테스트 결과를 서로 구분한다.
-- 저장소 구조와 초기 C# 구현은 반영 대상이며 CI 빌드와 게임 테스트는 미실행이다.
+- GitHub Actions run #3에서 Release 컴파일, DLL 검증, Assemblies 커밋이 성공했다. 실제 RimWorld 1.7 게임 로드 및 기능 테스트는 아직 실행하지 않았다.

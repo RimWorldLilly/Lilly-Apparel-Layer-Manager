@@ -1,3 +1,6 @@
+v1.0.8
+- [문서] GitHub Actions Release 빌드 및 Assemblies DLL 반영 성공 상태를 계획서에 기록
+
 v1.0.7
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
