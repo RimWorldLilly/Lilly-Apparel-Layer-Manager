@@ -1,3 +1,6 @@
+v1.0.5
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 v1.0.4
 - [수정] UI 네임스페이스와 게임 해상도 속성 참조 충돌을 수정해 CI 컴파일 오류 해결
 - [수정] About.xml의 XML 예약 문자 처리 및 루트 README 중복 정리
