@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Lilly Apparel Layer Manager</name>
+  <packageId>Lilly.ApparelLayerManager</packageId>
+  <author>Lilly</author>
+  <url>https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager</url>
+  <modIconPath>Lilly_64</modIconPath>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>[한국어]
+RimWorld 1.7에서 여러 모드가 추가한 의류 레이어를 한곳에서 관리하고, 의류가 그려지는 순서를 원하는 대로 조정하는 모드입니다. 설정한 레이어 순서는 게임 실행 중 적용할 수 있으며 다음 실행에도 유지됩니다.
+
+[English]
+Manage apparel layers added by different mods in one place and adjust the order in which apparel is drawn in RimWorld 1.7. Layer order changes can be applied during gameplay and are preserved for later launches.
+
+[설명서 / Documentation]
+한국어: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/README.ko.md
+English: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/README.en.md
+
+[저작권 및 라이선스 / Copyright & License]
+Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-only). 라이선스 전문 / License text: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/LICENSE</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.3</modVersion>
+</ModMetaData>

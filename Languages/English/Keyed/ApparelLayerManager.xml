@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyApparelLayerManager.SettingsCategory>Apparel Layer Manager</LillyApparelLayerManager.SettingsCategory>
+  <LillyApparelLayerManager.OpenManager>Open Layer Manager</LillyApparelLayerManager.OpenManager>
+  <LillyApparelLayerManager.SettingsDescription>Inspect and edit apparel layer draw order values added by loaded mods.</LillyApparelLayerManager.SettingsDescription>
+  <LillyApparelLayerManager.WindowTitle>Apparel Layer Order Manager</LillyApparelLayerManager.WindowTitle>
+  <LillyApparelLayerManager.Apply>Apply Now</LillyApparelLayerManager.Apply>
+  <LillyApparelLayerManager.ResetAll>Reset All</LillyApparelLayerManager.ResetAll>
+  <LillyApparelLayerManager.DiscardChanges>Discard Changes</LillyApparelLayerManager.DiscardChanges>
+  <LillyApparelLayerManager.ApplyTooltip>Validate, save, and apply the entered values for all loaded apparel layers.</LillyApparelLayerManager.ApplyTooltip>
+  <LillyApparelLayerManager.ResetAllConfirmation>Remove all saved layer overrides and restore the original drawOrder values?</LillyApparelLayerManager.ResetAllConfirmation>
+  <LillyApparelLayerManager.AppliedCount>Applied drawOrder changes to {0} layer(s).</LillyApparelLayerManager.AppliedCount>
+  <LillyApparelLayerManager.ResetDone>Saved layer overrides were reset. Runtime values changed: {0}.</LillyApparelLayerManager.ResetDone>
+  <LillyApparelLayerManager.InvalidDrawOrder>Every layer value must be an integer. Check the entered values.</LillyApparelLayerManager.InvalidDrawOrder>
+  <LillyApparelLayerManager.PendingCount>Changed/invalid: {0}</LillyApparelLayerManager.PendingCount>
+  <LillyApparelLayerManager.AllMods>All Mods</LillyApparelLayerManager.AllMods>
+  <LillyApparelLayerManager.Mods>Mods</LillyApparelLayerManager.Mods>
+  <LillyApparelLayerManager.Layers>Apparel Layers</LillyApparelLayerManager.Layers>
+  <LillyApparelLayerManager.Apparel>Apparel using this layer</LillyApparelLayerManager.Apparel>
+  <LillyApparelLayerManager.Search>Search: </LillyApparelLayerManager.Search>
+  <LillyApparelLayerManager.OriginalValue>Original: {0}</LillyApparelLayerManager.OriginalValue>
+  <LillyApparelLayerManager.NoLayers>No ApparelLayerDefs to display.</LillyApparelLayerManager.NoLayers>
+  <LillyApparelLayerManager.NoApparel>No apparel uses this layer.</LillyApparelLayerManager.NoApparel>
+  <LillyApparelLayerManager.NoLayerSelected>Select a mod on the left, then select a layer in the center.</LillyApparelLayerManager.NoLayerSelected>
+</LanguageData>

@@ -1,0 +1,68 @@
+# Lilly Apparel Layer Manager — AI 작업 가이드
+
+[공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
+
+## 프로젝트 정보
+
+- 모드 이름: Lilly Apparel Layer Manager
+- PackageId: Lilly.ApparelLayerManager
+- 저장소: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager
+- 기본 브랜치: main
+- 지원 게임 버전: RimWorld 1.7 전용
+- 빌드: .NET SDK 10
+- 라이선스: GPL-3.0-only
+- 의존성: 없음. Harmony 패치는 사용하지 않는다.
+
+## 확정 기능 및 설계
+
+- 로드된 ApparelLayerDef를 소유 모드별로 묶어 탐색한다.
+- 전체 모드 또는 특정 모드를 선택하면 해당 레이어 목록을 표시한다.
+- 각 레이어의 원본 drawOrder와 편집값을 표시한다.
+- 오른쪽 가변 영역은 선택 레이어를 apparel.layers에 포함하는 모든 의류 ThingDef의 아이콘을 바둑판식으로 표시한다.
+- 모드 목록과 레이어 목록은 고정 폭이며, 편집 창은 화면에 맞춰 크게 열린다.
+- 목록 항목은 버튼 모양으로 렌더링하지 않는다. 모드/레이어는 일반 선택 행, 의류는 체크박스 없는 아이콘 그리드로 표시한다.
+- 즉시 적용 버튼을 눌렀을 때 입력 중인 값을 저장하고 런타임 Def에 반영한다.
+- 변경 취소는 아직 적용하지 않은 입력을 현재 런타임 값으로 되돌린다.
+- 전체 초기화는 저장된 override를 제거하고 최초 캡처 값을 복원한다.
+- 저장된 override는 게임 시작 시 Def 로드가 끝난 뒤 자동 적용한다.
+- 로드되지 않은 모드의 레이어 설정 항목은 보존한다. 해당 모드가 다시 로드되면 적용한다.
+
+## 실제 파일 구조
+
+| 경로 | 역할 |
+|---|---|
+| Source/Mod.cs | ModSettings 연결, 옵션 화면 진입, 시작 시 저장 설정 적용 예약 |
+| Source/Settings/ApparelLayerManagerSettings.cs | Scribe 저장 모델 및 중복 항목 정리 |
+| Source/Runtime/ApparelLayerOrderController.cs | 원본 drawOrder 캡처, 설정 적용, 폰 및 의류 진열대 갱신 |
+| Source/UI/ApparelLayerManagerWindow.cs | 3열 편집기, 검색, 모드/레이어 선택, 의류 아이콘 그리드 |
+| Languages/Korean/Keyed/ApparelLayerManager.xml | 한국어 UI 번역 |
+| Languages/English/Keyed/ApparelLayerManager.xml | 영어 UI 번역 |
+| About/About.xml | 모드 메타데이터와 버전 |
+| Build.bat | 로컬 Release 빌드 |
+| .github/workflows/build.yml | Windows/.NET SDK 10 CI 빌드와 Assemblies DLL 반영 |
+
+## 런타임 동작 및 주의사항
+
+- ApparelLayerDef.drawOrder의 최초 값은 Def 로드 완료 후 한 번 캡처한다.
+- Settings에는 원본과 다른 drawOrder만 override로 저장한다. 원본값으로 되돌린 항목은 override에서 제거한다.
+- 저장 데이터는 DefName으로 연결한다. 모드가 비활성화되어 Def가 없더라도 해당 설정을 삭제하지 않는다.
+- 즉시 적용 후 Pawn_ApparelTracker의 현재 착용 의류 정렬을 갱신한다. RimWorld 1.7 소스에서 SortWornApparelIntoDrawOrder가 private임을 확인했으므로 메서드 이름으로 Reflection 호출한다.
+- 현재 지도에 배치된 Building_OutfitStand도 RecacheGraphics를 호출해 진열 의류 그래픽 캐시를 재생성한다. 이 메서드 역시 private이므로 Reflection을 사용한다.
+- Reflection 대상 메서드가 없으면 한 번만 경고하고 Def의 drawOrder 적용은 유지한다.
+- 의류 목록은 ThingDef.IsApparel이 true이고 ThingDef.apparel.layers에 선택한 ApparelLayerDef가 포함된 항목이다. LastLayer만을 기준으로 제한하지 않는다.
+- API 조사 근거:
+  - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/ApparelLayerDef.cs
+  - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Pawn_ApparelTracker.cs
+  - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Building_OutfitStand.cs
+- 실제 설치 게임과 다른 모드 조합에서의 런타임 동작은 별도 테스트가 필요하다.
+
+## 검증 상태
+
+- 저장소 구조 및 공통 규칙: 확인
+- RimWorld 1.7 참조 소스의 필드와 정렬/캐시 갱신 메서드: 확인
+- C# 및 UI 구현: 초기 구현 저장
+- GitHub Actions 컴파일: 실행 결과 확인 필요
+- 실제 게임 로드 및 UI: 미실행
+- 즉시 적용, 세이브 복원, 대량 아이콘 성능: 게임 내 확인 필요
+
+공통 개발 절차, 빌드, UI, 문서, 로깅, 버전 및 CHANGELOG 규칙은 RimWorldModBase README.MD와 해당 SKILL.md를 따른다. 이 파일에 공통 규칙을 복사하지 않는다.

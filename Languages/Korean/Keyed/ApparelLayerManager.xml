@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyApparelLayerManager.SettingsCategory>의류 레이어 관리자</LillyApparelLayerManager.SettingsCategory>
+  <LillyApparelLayerManager.OpenManager>레이어 관리자 열기</LillyApparelLayerManager.OpenManager>
+  <LillyApparelLayerManager.SettingsDescription>여러 모드가 추가한 의류 레이어의 그리기 순서를 확인하고 편집합니다.</LillyApparelLayerManager.SettingsDescription>
+  <LillyApparelLayerManager.WindowTitle>의류 레이어 순서 관리</LillyApparelLayerManager.WindowTitle>
+  <LillyApparelLayerManager.Apply>즉시 적용</LillyApparelLayerManager.Apply>
+  <LillyApparelLayerManager.ResetAll>전체 초기화</LillyApparelLayerManager.ResetAll>
+  <LillyApparelLayerManager.DiscardChanges>변경 취소</LillyApparelLayerManager.DiscardChanges>
+  <LillyApparelLayerManager.ApplyTooltip>모든 레이어의 입력값을 검증하고 저장한 뒤 현재 게임에 적용합니다.</LillyApparelLayerManager.ApplyTooltip>
+  <LillyApparelLayerManager.ResetAllConfirmation>모든 레이어의 저장된 변경값을 삭제하고 원래 drawOrder 값으로 복원할까요?</LillyApparelLayerManager.ResetAllConfirmation>
+  <LillyApparelLayerManager.AppliedCount>{0}개 레이어의 drawOrder 변경을 적용했습니다.</LillyApparelLayerManager.AppliedCount>
+  <LillyApparelLayerManager.ResetDone>저장된 레이어 변경값을 초기화했습니다. 런타임 변경 {0}개.</LillyApparelLayerManager.ResetDone>
+  <LillyApparelLayerManager.InvalidDrawOrder>모든 레이어 설정값은 정수여야 합니다. 입력값을 확인하세요.</LillyApparelLayerManager.InvalidDrawOrder>
+  <LillyApparelLayerManager.PendingCount>변경/오류: {0}</LillyApparelLayerManager.PendingCount>
+  <LillyApparelLayerManager.AllMods>전체 모드</LillyApparelLayerManager.AllMods>
+  <LillyApparelLayerManager.Mods>모드 목록</LillyApparelLayerManager.Mods>
+  <LillyApparelLayerManager.Layers>레이어 목록</LillyApparelLayerManager.Layers>
+  <LillyApparelLayerManager.Apparel>해당 레이어 의류</LillyApparelLayerManager.Apparel>
+  <LillyApparelLayerManager.Search>검색 : </LillyApparelLayerManager.Search>
+  <LillyApparelLayerManager.OriginalValue>원본: {0}</LillyApparelLayerManager.OriginalValue>
+  <LillyApparelLayerManager.NoLayers>표시할 ApparelLayerDef가 없습니다.</LillyApparelLayerManager.NoLayers>
+  <LillyApparelLayerManager.NoApparel>이 레이어를 사용하는 의류가 없습니다.</LillyApparelLayerManager.NoApparel>
+  <LillyApparelLayerManager.NoLayerSelected>왼쪽에서 모드를 선택한 뒤 중앙에서 레이어를 선택하세요.</LillyApparelLayerManager.NoLayerSelected>
+</LanguageData>
