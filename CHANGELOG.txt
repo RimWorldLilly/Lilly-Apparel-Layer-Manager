@@ -1,3 +1,6 @@
+v1.0.11
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 v1.0.10
 - [진단] 레이어 적용 시 변경된 ApparelLayerDef와 drawOrder, 폰별 의류 정렬/렌더 캐시 갱신 수, 의류 진열대 그래픽 갱신 수를 추적 로그로 기록.
 
