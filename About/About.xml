@@ -9,16 +9,36 @@
     <li>1.7</li>
   </supportedVersions>
   <description>[한국어]
-RimWorld 1.7에서 여러 모드가 추가한 의류 레이어를 한곳에서 관리하고, 의류가 그려지는 순서를 원하는 대로 조정하는 모드입니다. 설정한 레이어 순서는 게임 실행 중 적용할 수 있으며 다음 실행에도 유지됩니다.
+RimWorld 1.7에서 여러 모드가 추가한 의류 레이어를 한곳에서 탐색하고 의류가 그려지는 순서를 조정합니다. 레이어별 원본 drawOrder와 편집값을 비교하고, 해당 레이어를 사용하는 의류를 아이콘으로 확인할 수 있습니다.
+
+[사용 방법]
+1. 옵션 > 모드 설정 > **의류 레이어 관리자**를 엽니다.
+2. **레이어 관리자 열기**를 눌러 편집 창을 엽니다.
+3. 왼쪽에서 전체 모드 또는 특정 모드를 선택하고, 중앙에서 편집할 ApparelLayerDef를 선택합니다. 원하는 정수 drawOrder 값을 입력합니다.
+4. 오른쪽에서 해당 레이어를 사용하는 의류 아이콘을 확인합니다.
+5. **즉시 적용**을 눌러 모든 변경값을 검증하고 저장한 뒤 현재 게임에 반영합니다. 아직 적용하지 않은 입력을 되돌리려면 **변경 취소**를, 저장된 모든 변경값을 원본으로 돌리려면 **전체 초기화**를 사용합니다.
+
+[적용 범위 및 제한]
+수정 대상은 ApparelLayerDef의 drawOrder이며 의류 Def별 순서가 아닙니다. 현재 게임의 의류 정렬과 렌더링 캐시를 갱신하고 설정은 다음 실행에도 유지됩니다. 외부 필수 모드는 없습니다.
 
 [English]
-Manage apparel layers added by different mods in one place and adjust the order in which apparel is drawn in RimWorld 1.7. Layer order changes can be applied during gameplay and are preserved for later launches.
+Browse apparel layers added by different mods and change their draw order in RimWorld 1.7. Compare each ApparelLayerDef's original and edited drawOrder values, and view apparel that uses the selected layer.
 
-[설명서 / Documentation]
+[How to use]
+1. Open **Options > Mod Settings > Lilly Apparel Layer Manager**.
+2. Click **Open Layer Manager** to open the editor.
+3. Select all mods or an individual mod on the left, then select an ApparelLayerDef in the middle. Enter the desired integer drawOrder.
+4. Review the apparel icons on the right to see which clothing definitions use that layer.
+5. Click **Apply Now** to validate, save, and apply all changes to the current game. Use **Discard Changes** to revert unapplied input, or **Reset All** to remove every saved override and restore original values.
+
+[Scope and limitations]
+The mod changes ApparelLayerDef drawOrder, not per-apparel ThingDef ordering. It refreshes current apparel sorting and rendering caches, and saves settings for later launches. No external mod dependency is required.
+
+[Documentation]
 한국어: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/README.ko.md
 English: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/README.en.md
 
-[저작권 및 라이선스 / Copyright and License]
-Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-only). 라이선스 전문 / License text: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/LICENSE</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.0.11</modVersion>
+[Copyright and License]
+Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-only). License text: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/LICENSE</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.12</modVersion>
 </ModMetaData>
