@@ -44,8 +44,10 @@ v1.0.19
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
 Unreleased
+- [수정/렌더 캐시] 가려진 Apparel 요청을 영구 삭제하지 않도록 ParallelPreDraw Prefix에서 비필터 원본 drawRequests를 복원한 뒤 vanilla 행렬 계산과 Postfix 재판정을 수행. 숨겨진 장비의 외부 drawOrder 변경도 다음 프레임에 감지.
+- [호환/렌더 캐시] 다른 Harmony 패치가 필터된 요청 목록을 변경한 경우 원본 요청을 복원하고 해당 프레임의 영역 가림을 fail-open 처리. 오류 시 렌더 요청 캐시를 무효화.
 - [추가/렌더링] Stage 6 semantic area occlusion: 같은 렌더 중심에서 더 큰 LastLayer.drawOrder의 비-Behind 의류가 하위 의류의 모든 영역을 포함할 때만 하위 Apparel 그래픽 요청을 제거. Extension 우선, Extension 없는 의류 전체 영역 옵션 및 모든 apparel.layers 기본값 합집합 처리.
-- [개선/렌더 캐시] PawnRenderTree.ParallelPreDraw 이후 캐시에서 Apparel 자신의 요청만 필터링해 사용자 지정 자식 요청과 다른 렌더 노드를 보존. immutable rules snapshot, per-tree WeakTable 캐시 및 settings/drawOrder revision invalidation 추가.
+- [개선/렌더 캐시] PawnRenderTree.ParallelPreDraw 전 원본 요청을 복원하고 vanilla의 매 프레임 행렬 계산 뒤 Apparel 자신의 요청만 필터링. 사용자 지정 자식 요청과 다른 렌더 노드는 보존. immutable rules snapshot 및 per-tree WeakTable 캐시 사용.
 - [개선/성능] 안정된 PawnRenderTree 요청 목록에서는 매 프레임 영역 집합과 컬렉션을 새로 만들지 않고 node reference 순서와 각 표시 의류의 LastLayer.drawOrder snapshot을 비교. 외부 모드의 drawOrder 직접 변경도 재판정 조건에 포함.
 - [검증/렌더링] Stage 6 GitHub Actions run #32(기능), #33(캐시 최적화), #34(LastLayer.drawOrder 변경 감지)에서 C# Release 빌드, DLL 검증, 버전 메타데이터 커밋 및 아티팩트 업로드 모두 성공. 자동 빌드 버전 1.3.55.
 - [검증/렌더링] 실제 게임의 가림 방향, 네 방향 표시, 자식 노드 보존, 초상화/침대/크롤링 및 다른 렌더 패치 조합 테스트는 아직 미실행.

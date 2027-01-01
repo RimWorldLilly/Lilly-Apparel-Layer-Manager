@@ -36,7 +36,7 @@
 | Source/Runtime/ApparelLayerOrderController.cs | 원본 drawOrder 캡처, 설정 적용, 폰 및 의류 진열대 갱신 |
 | Source/Runtime/ApparelLayerRenderUtility.cs | 공개 커스텀 head-attached 레이어 glob 판별 API |
 | Source/Runtime/ApparelRenderCoverageUtility.cs | immutable settings snapshot을 통해 영역 합집합, 전역 전체 영역 및 Behind 값 판정 |
-| Source/Patches/PawnRenderTreeApparelOcclusionPatch.cs | ParallelPreDraw 뒤의 draw-request 캐시에서 완전히 가려진 Apparel 자신의 요청만 제거 |
+| Source/Patches/PawnRenderTreeApparelOcclusionPatch.cs | ParallelPreDraw 전 원본 drawRequests 복원, 전체 요청/LastLayer.drawOrder snapshot 비교 및 완전히 가려진 Apparel 자신의 요청만 제거 |
 | Source/Patches/PawnRenderNodeWorkerAltitudeForBehindPatch.cs | Apparel 노드의 최종 AltitudeFor 결과를 해당 Head/Body 중심 뒤로 제한 |
 | Source/Patches/DynamicPawnRenderNodeSetupApparelPatch.cs | ProcessApparel iterator MoveNext의 Harmony 머리 레이어 분류 패치 |
 | Source/UI/SettingsCheckboxRow.cs | 체크박스 왼쪽 및 라벨 오른쪽의 공통 설정 행 |
@@ -57,6 +57,10 @@
 - 즉시 적용 후 Pawn_ApparelTracker의 현재 착용 의류 정렬을 갱신한다. RimWorld 1.7 소스에서 SortWornApparelIntoDrawOrder가 private임을 확인했으므로 메서드 이름으로 Reflection 호출한다.
 - Pawn_ApparelTracker 정렬 후 public Notify_ApparelChanged()를 호출해 vanilla 렌더 트리와 폰 그래픽 캐시를 무효화한다. 이 알림은 능력 및 메카니터 의류 변경 통지도 수행한다.
 - `[Lilly Apparel Layer Manager][Trace]` 로그는 실제 drawOrder 변경된 레이어 DefName과 변경 수, 정렬/Notify_ApparelChanged 대상 Pawn 수, 의류 진열대 그래픽 갱신 수를 집계한다. 이 값은 Random-Apparel의 렌더 경로 진단 로그와 함께 두 모드의 캐시 갱신 시점과 영향을 대조하는 데 사용한다.
+- `PawnRenderTreeApparelOcclusionPatch`는 `ParallelPreDraw` Prefix에서 직전 프레임의 비필터 원본 요청을 복원한다. vanilla 메서드는 복원된 모든 요청의 행렬을 다시 계산한 뒤 실행되므로, 이전에 숨겨졌던 의류의 drawOrder 변경도 Postfix에서 감지할 수 있다.
+- 빠른 경로는 전체 draw request node 참조 순서, 전체 Apparel node 참조 순서, 각 Apparel의 현재 LastLayer.drawOrder 및 render-rule revision이 모두 같을 때만 SuppressedApparel 집합을 재사용한다.
+- 다른 Harmony 패치가 필터된 요청 목록을 바꾼 흔적이 있으면 저장한 비필터 요청 목록을 복원하고 해당 프레임은 가림을 적용하지 않는다. 자식 요청을 잃은 상태로 영구 캐시하지 않는다.
+- 가림 집합 계산에 실패하면 가능한 원본 요청을 복원하고 해당 PawnRenderTree 캐시를 무효화한다. 실패 상태를 다음 프레임까지 끌고 가지 않는다.
 - 현재 지도에 배치된 Building_OutfitStand도 RecacheGraphics를 호출해 진열 의류 그래픽 캐시를 재생성한다. 이 메서드 역시 private이므로 Reflection을 사용한다.
 - Reflection 대상 메서드가 없으면 한 번만 경고하고 Def의 drawOrder 적용은 유지한다.
 - 의류 목록은 ThingDef.IsApparel이 true이고 ThingDef.apparel.layers에 선택한 ApparelLayerDef가 포함된 항목이다. LastLayer만을 기준으로 제한하지 않는다.

@@ -419,15 +419,18 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - Behind 의류는 다른 의류를 숨기지 않는다. 다만 더 높은 일반 의류에 의해 자신의 모든 영역이 포함되는 경우에는 숨겨질 수 있다.
 
 ### 렌더 요청 처리 및 캐시
-- `PawnRenderTree.ParallelPreDraw` Postfix에서 vanilla가 만든 `drawRequests`를 검사한다. `CanDrawNow`를 false로 바꾸지 않는다.
+- `PawnRenderTree.ParallelPreDraw` Prefix에서 이전 프레임의 비필터 `drawRequests` snapshot을 복원한다. vanilla 메서드는 복원된 모든 요청의 행렬과 material 상태를 다시 계산한다. Postfix에서 현재 요청을 다시 평가하고 필터링한다. `CanDrawNow`는 false로 바꾸지 않는다.
 - 가려진 `PawnRenderNode_Apparel` 자신의 `PawnGraphicDrawRequest`만 제거하고, 자식 노드 요청 및 비의류 렌더 요청은 유지한다.
-- 렌더 트리별 `ConditionalWeakTable` 캐시로 현재 표시 의류 노드 목록과 렌더 규칙 revision을 기억한다. 동일 입력에서는 집합 비교를 반복하지 않는다.
+- 렌더 트리별 `ConditionalWeakTable` 캐시는 비필터 전체 요청의 node-reference 순서, Apparel node 순서, 각 Apparel의 현재 LastLayer.drawOrder, render-rule revision 및 필터 결과를 기억한다. 동일 입력이면 비싼 영역 집합 계산을 생략하지만, 숨겨진 Apparel의 drawOrder도 비교 대상에서 누락되지 않는다.
+- 다른 Harmony 패치가 필터 적용 후 request 목록을 변경했다면 저장된 비필터 요청을 복원하고 그 프레임은 가림을 생략하는 fail-open 정책을 사용한다. 필터 오류 때도 원본 요청을 복원하고 해당 트리 캐시를 무효화한다.
 - Mod Options의 전역 영역 옵션, 레이어 기본값, 머리 패턴 및 drawOrder가 바뀌면 snapshot/revision을 갱신하고 Pawn graphics cache를 무효화한다.
 - 설정은 immutable snapshot으로 렌더 경로에 제공한다. 렌더 호출 중 ModSettings 컬렉션을 직접 순회하거나 수정하지 않는다.
 
 ### 검증 경계
 - 이 단계는 영역 집합의 완전 포함 관계만 사용한다. 투명 픽셀, 텍스처 마스크, 방향별 실루엣 분석은 하지 않는다.
-- 안정된 요청 목록에서는 node-reference 순서와 각 표시 의류의 LastLayer.drawOrder snapshot을 비교해 영역 집합 재계산과 컬렉션 할당을 생략한다. 의류 요청, drawOrder 또는 규칙 revision이 바뀌면 가림 집합을 다시 계산한다. 지원되는 외부 drawOrder 변경으로 감지된 항목이 있으면 다시 판정한다.
+- 비필터 요청 목록을 매 프레임 복원한 뒤 vanilla가 행렬을 재계산한다. 빠른 경로는 비필터 전체 node-reference 순서, 모든 Apparel node reference와 LastLayer.drawOrder, render-rule revision을 비교한다. 이전 프레임에 숨겨졌던 Apparel도 비교 대상이다. 변경이 있으면 영역 집합과 가림 집합을 다시 계산한다.
+- RimWorld 1.7 `PawnRenderTree.ParallelPreDraw` 소스를 다시 대조했다. 이 메서드는 `oldParms.ShouldRecache`가 false여도 `drawRequests` 전체에 대해 `TryGetMatrix` 및 material 갱신 루프를 실행한다. 따라서 Prefix에서 복원한 원본 요청의 행렬은 현재 프레임 값으로 다시 기록된다.
+- 다른 Harmony 패치가 필터된 request list를 바꾼 경우 원본 비필터 snapshot을 복원하고 현재 프레임은 가림을 생략한다. 이 충돌 보호 경로도 실제 모드 조합 테스트가 필요하다.
 - GitHub Actions run #32(기능 구현), #33(요청 캐시 최적화), #34(LastLayer.drawOrder 변경 감지)가 모두 C# Release 빌드, DLL 확인, 버전 메타데이터 커밋 및 아티팩트 업로드에 성공했다. 최종 자동 빌드 버전은 1.3.55다.
 - CI 컴파일은 Harmony 런타임 필터 적용, 자식 요청 보존 또는 네 방향의 실제 표시를 보증하지 않으므로 게임 내 검증이 별도로 필요하다.
 
@@ -475,7 +478,9 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | TEST-11 | 구버전 설정 로드 및 미설치 모드 Def 설정 보존 | 대기 |
 | TEST-12 | Lilly Framework, Lilly-Clothes 및 다른 렌더 패치 모드 조합 | 대기 |
 | TEST-13 | GitHub Actions Release 빌드 및 DLL 반영 | 대기 |
-| TEST-14 | 실제 RimWorld 1.7 게임 로드 및 장착 렌더링 | 대기 |
+| TEST-14 | 실제 RimWorld 1.7 게임 로드 및 장착 렌더링 | 실제 게임 환경 필요, 대기 |
+| TEST-15 | 이전 프레임에 숨겨진 Apparel의 LastLayer.drawOrder를 외부에서 변경하고 SetAllGraphicsDirty 없이 재표시 | 코드 보완 및 CI 빌드 대기, 게임 검증 대기 |
+| TEST-16 | 다른 Harmony 패치가 drawRequests를 필터 후 변경하는 충돌 상황에서 원본 요청 복원 및 해당 프레임 fail-open | 코드 보완 및 CI 빌드 대기, 모드 조합 게임 검증 대기 |
 
 빌드 성공, 모드 로드 성공, 실제 렌더링 동작 확인은 각각 별도로 보고한다.
 
@@ -486,3 +491,13 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - Clothes: 몸체 숨김/악세사리/텍스처 경로/카테고리 분류를 Manager API로 통일, 커스텀 레이어 등록을 Framework 공통 API에 위임, 기존 drawOrder override 보존과 함께 Framework 공통 Extension으로 이관. Manager 의존성 및 로컬/CI 참조 경로 추가. Clothes CI run #272 성공.
 - 변경 범위는 C# 코드, About 의존성 메타데이터, 빌드 설정과 문서다. `Lilly-Clothes`의 Def/XML 파일은 수정하지 않았다.
 - 남은 검증: 실제 RimWorld 1.7에서 Manager 포함 조합의 머리/몸통 장착 렌더링, 사용자 패턴 변경, Clothes 기본 몸체 숨김, 프리셋 drawOrder, Framework 단독 설치 및 Manager 제거 시 vanilla 동작을 확인한다.
+
+
+### 2027-01-01 렌더 요청 캐시 복원 보완
+
+- [x] 이전 구현은 가려진 Apparel 요청을 drawRequests에서 제거한 채 다음 ParallelPreDraw 호출에 넘겼다. 숨겨진 항목의 LastLayer.drawOrder가 외부 모드에서 바뀌면 해당 요청이 캐시에 없어져 재표시하지 못할 수 있는 문제를 코드 검토로 확인했다.
+- [x] Prefix에서 이전 프레임의 전체 비필터 drawRequests snapshot을 복원한다. vanilla의 ParallelPreDraw는 recache 여부와 무관하게 각 요청의 matrix 계산 루프를 실행하므로 현재 프레임의 행렬을 다시 채운다.
+- [x] Postfix는 전체 unfiltered request node 순서, 모든 Apparel node 및 현재 drawOrder, render-rule revision이 동일할 때만 이전 SuppressedApparel 집합을 재사용한다.
+- [x] 다른 Harmony 패치가 filtered request list를 바꾼 경우 unfiltered snapshot을 복원하고 현재 프레임 가림을 생략하는 fail-open 경로를 추가했다.
+- [ ] CI Release 빌드 및 DLL 반영 결과 확인.
+- [ ] TEST-15/16 및 네 방향 렌더링 실제 게임 검증.
