@@ -18,12 +18,13 @@
 - 로드된 ApparelLayerDef를 소유 모드별로 묶어 탐색한다.
 - 전체 모드 또는 특정 모드를 선택하면 해당 레이어 목록을 표시한다.
 - 각 레이어의 원본 drawOrder와 편집값을 표시한다.
-- 오른쪽 가변 영역은 선택 레이어를 apparel.layers에 포함하는 모든 의류 ThingDef의 아이콘을 바둑판식으로 표시한다.
-- 모드 목록과 레이어 목록은 고정 폭이며, 편집 창은 화면에 맞춰 크게 열린다.
+- 레이어 목록 오른쪽에는 선택 ApparelLayerDef의 가림 영역, 공통 Behind 및 방향별 Behind를 편집하는 렌더링 기본값 열을 둔다.
+- 가장 오른쪽 가변 영역은 선택 레이어를 apparel.layers에 포함하는 모든 의류 ThingDef의 아이콘을 바둑판식으로 표시한다.
+- 모드/레이어/렌더링 기본값 열은 화면 너비에 맞춰 배분하며, 편집 창은 화면에 맞춰 크게 열린다.
 - 목록 항목은 버튼 모양으로 렌더링하지 않는다. 모드/레이어는 일반 선택 행, 의류는 체크박스 없는 아이콘 그리드로 표시한다.
-- 즉시 적용 버튼을 눌렀을 때 입력 중인 값을 저장하고 런타임 Def에 반영한다.
-- 변경 취소는 아직 적용하지 않은 입력을 현재 런타임 값으로 되돌린다.
-- 전체 초기화는 저장된 override를 제거하고 최초 캡처 값을 복원한다.
+- 즉시 적용 버튼을 누르면 drawOrder와 렌더링 기본값 draft를 한 번에 저장하고 런타임 Def/렌더 규칙에 반영한다.
+- 변경 취소는 아직 적용하지 않은 drawOrder 및 렌더링 기본값 draft를 모두 마지막 적용 상태로 되돌린다.
+- 순서 초기화는 drawOrder override만 제거하고 최초 캡처 값을 복원하며, 렌더링 기본값은 유지한다.
 - 저장된 override는 게임 시작 시 Def 로드가 끝난 뒤 자동 적용한다.
 - 로드되지 않은 모드의 레이어 설정 항목은 보존한다. 해당 모드가 다시 로드되면 적용한다.
 
@@ -40,9 +41,8 @@
 | Source/Patches/PawnRenderNodeWorkerAltitudeForBehindPatch.cs | Apparel 노드의 최종 AltitudeFor 결과를 해당 Head/Body 중심 뒤로 제한 |
 | Source/Patches/DynamicPawnRenderNodeSetupApparelPatch.cs | ProcessApparel iterator MoveNext의 Harmony 머리 레이어 분류 패치 |
 | Source/UI/SettingsCheckboxRow.cs | 체크박스 왼쪽 및 라벨 오른쪽의 공통 설정 행 |
-| Source/UI/ApparelLayerRenderDefaultsWindow.cs | 모드별 ApparelLayerDef 탐색, 영역/Behind draft 편집 및 저장 |
 | Source/UI/HeadAttachedLayerPatternsWindow.cs | 커스텀 머리 레이어 glob 패턴 편집 및 저장 |
-| Source/UI/ApparelLayerManagerWindow.cs | 3열 편집기, 검색, 모드/레이어 선택, 의류 아이콘 그리드 |
+| Source/UI/ApparelLayerManagerWindow.cs | 4열 통합 편집기, 검색, 모드/레이어 선택, 렌더링 기본값 draft 및 의류 아이콘 그리드 |
 | Languages/Korean/Keyed/ApparelLayerManager.xml | 한국어 UI 번역 |
 | Languages/English/Keyed/ApparelLayerManager.xml | 영어 UI 번역 |
 | About/About.xml | 모드 메타데이터와 버전 |

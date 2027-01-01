@@ -6,7 +6,9 @@ A RimWorld 1.7 mod for browsing and editing the drawOrder values of loaded Appar
 - Lists vanilla and mod-added ApparelLayerDefs by their source mod.
 - Lets you browse all layers or restrict the layer list to one source mod.
 - Shows each layer's original drawOrder alongside its editable value.
-- Displays an icon grid of every apparel ThingDef whose apparel.layers contains the selected layer.
+- Adds a rendering-defaults column immediately to the right of the layer list for coverage areas, common Behind, and directional Behind.
+- Rendering-default edits share the same Apply and Discard lifecycle as drawOrder edits.
+- Displays an icon grid of every apparel ThingDef whose apparel.layers contains the selected layer in the far-right column.
 - Uses the game's apparel UI icons and labels. Apparel tiles are not rendered as button rows or checkbox lists.
 - Apply Now updates loaded layer values, re-sorts worn-apparel lists, invalidates pawn render caches through the vanilla apparel-change notification, and refreshes outfit-stand graphics caches. `[Lilly Apparel Layer Manager][Trace]` logs report changed layer DefNames and the number of pawn/outfit-stand refreshes.
 - Settings are saved and applied automatically after Def loading on later launches.
@@ -16,22 +18,24 @@ A RimWorld 1.7 mod for browsing and editing the drawOrder values of loaded Appar
 1. Open Lilly Apparel Layer Manager under Options > Mod Settings.
 2. Select Open Layer Manager to open the large editor window.
 3. Select All Mods or a source mod in the left column.
-4. Select an ApparelLayerDef in the center column and enter an integer drawOrder value.
-5. Inspect the apparel icons in the right column.
-6. Select Apply Now to validate, save, and apply all edited values to the running game.
+4. Select an ApparelLayerDef in the layer column and enter an integer drawOrder value.
+5. Edit coverage areas, common Behind, and North/East/South/West Behind defaults in the adjacent rendering-defaults column.
+6. Inspect apparel icons in the far-right column.
+7. Select Apply Now to validate, save, and apply drawOrder and rendering-default changes together.
 
 ## Layout
-- Left column: fixed-width source-mod list.
-- Center column: fixed-width layer list with original and editable values.
-- Right column: uses the remaining window width for an icon grid of apparel using the selected layer.
-- Each column has its own search field and scroll area. Mod and layer rows use ordinary selectable-list presentation rather than button tiles.
+- Left column: source-mod list.
+- Center-left column: layer list with original and editable drawOrder values.
+- Center-right column: rendering defaults for the selected layer, including coverage areas and common/directional Behind.
+- Far-right column: icon grid of apparel using the selected layer.
+- Each column keeps its own required search or scroll area. Mod and layer rows remain ordinary selectable rows rather than button tiles.
 
 ## Actions
-- Apply Now validates all current layer inputs, stores the overrides, and applies them to loaded Defs.
-- Reset All removes every saved layer override and restores the values captured before this mod applied its settings.
-- Discard Changes reloads the input fields from the current runtime values without applying the pending edits.
+- Apply Now validates and saves drawOrder inputs together with all pending rendering-default changes, then applies them to loaded Defs.
+- Reset Order removes saved drawOrder overrides and restores the values captured before this mod applied its settings. Rendering defaults are kept.
+- Discard Changes restores both drawOrder inputs and rendering-default drafts to their last applied state.
 
-Closing the editor without applying discards edits made in that editor session.
+Closing the editor without applying discards all pending changes from that editor session.
 
 ## Scope and compatibility
 - This mod edits ApparelLayerDef.drawOrder only. It does not assign a separate draw order to each ThingDef.
