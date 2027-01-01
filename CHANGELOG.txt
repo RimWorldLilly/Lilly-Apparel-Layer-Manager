@@ -1,3 +1,6 @@
+v1.3.125
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 Unreleased
 - [개선/가림 영역] ThingDef 확장의 areas 생략(null)은 모든 apparel.layers Def 기본 영역 합집합을 상속하고, 명시적 빈 목록은 무가림으로 처리. 전역 전체 영역 옵션은 ThingDef 확장 자체가 없는 의류에만 적용.
 - [개선/Def 기본값] 바닐라 레이어의 가림 영역/Behind 기본값을 C# 하드코딩에서 ApparelLayerDef DefModExtension 패치 XML로 이동. ModSettings에는 사용자 오버라이드만 보존.
