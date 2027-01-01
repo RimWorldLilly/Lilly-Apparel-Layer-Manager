@@ -99,13 +99,13 @@
 | `Middle` | Middle | 100 | 두 번째 의류 레이어. 어깨, 팔, 몸통, 다리 등에 사용 | 미설정 | false |
 | `Shell` | Outer | 200 | 외투/갑옷 등에 쓰이는 바깥 의류 레이어. 어깨, 팔, 몸통, 다리 등에 사용 | 미설정 | false |
 | `Belt` | Utility | 300 | 의류와 별도로 착용하는 유틸리티 슬롯. 바닐라 부위 표에서는 허리(Waist)에 대응 | `WaistAccessory` | false |
-| `Overhead` | Headgear | 400 | 모자/헬멧 등 머리 장비. Upper Head 또는 Full Head를 점유하며 귀를 포함할 수 있음 | `HeadTop`, `Ears` | false |
+| `Overhead` | Headgear | 400 | 모자/헬멧 등 머리 장비. Upper Head 또는 Full Head를 점유하며 귀를 포함할 수 있음 | `HeadTop` (Ears 미설정) | false |
 | `EyeCover` | Eyes | 500 | 안대 등 눈 슬롯 장비 | `Eyes` | false |
 
 초기 기본값 선정 근거와 제한:
 - `OnSkin`, `Middle`, `Shell`은 레이어 자체가 상의/하의를 구분하지 않는다. 같은 `OnSkin`에 셔츠와 바지가 모두 존재하며, 세 레이어 모두 어깨·팔·몸통·다리 등 서로 다른 부위에 사용된다. `bodyPartGroups`를 판정에 사용하지 않기로 했으므로 이 세 레이어는 자동으로 상의 또는 하의 영역을 채우지 않는다. 기본 가림 영역을 미설정으로 두어 잘못된 의류 전체 숨김을 방지하고, 사용자가 Mod Options에서 직접 선택한다.
 - `Belt`는 바닐라 부위 표에서 Waist에 해당하므로 `WaistAccessory`를 초기 선택한다. 다만 모든 유틸리티 장비가 같은 그래픽 위치를 사용하는 것은 아니므로, 등 장비 등 예외는 ThingDef 확장 속성 또는 사용자 조정으로 처리한다.
-- `Overhead`는 Upper Head와 Full Head를 사용하는 머리 장비 레이어이며 귀 부위가 포함될 수 있으므로 `HeadTop`과 `Ears`를 초기 선택한다. `Eyes`는 별도의 바닐라 `EyeCover` 슬롯을 위해 여기에 포함하지 않는다.
+- `Overhead`는 Upper Head와 Full Head를 사용하는 머리 장비 레이어다. Full Head/Upper Head에 귀가 포함될 수 있지만 모든 모자 그래픽이 귀를 덮는 것은 아니며 레이어만으로 개별 장비를 구분할 수 없다. 따라서 안전한 기본값은 `HeadTop`만 선택하고 `Ears`는 미설정으로 둔다. 귀까지 덮는 헬멧/후드는 ThingDef 확장 속성 또는 사용자의 레이어별 설정으로 명시한다. `Eyes`는 별도의 바닐라 `EyeCover` 슬롯을 위해 여기에 포함하지 않는다.
 - `EyeCover`는 눈 슬롯이므로 `Eyes`만 초기 선택한다.
 - 모든 바닐라 레이어의 `Behind` 기본값은 false다. `Belt`가 유틸리티 슬롯이라는 사실만으로 모든 항목을 등 뒤에 그려야 한다고 단정할 수 없으며, 머리 뒤 장식도 바닐라 레이어 종류만으로 판정할 수 없다.
 - 이 값들은 최초 설치 시 사용할 시작 프리셋이다. 사용자가 Mod Options에서 변경할 수 있으며 XML `ApparelRenderCoverageExtension`이 있는 ThingDef의 설정을 덮어쓰지 않는다.
@@ -269,7 +269,7 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
   - 머리 레이어 패턴: `*_Overhead`, `*_EyeCover`
   - 바닐라 OnSkin / Middle / Shell: 미설정(가림 영역 없음)
   - 바닐라 Belt: WaistAccessory
-  - 바닐라 Overhead: HeadTop + Ears
+  - 바닐라 Overhead: HeadTop (Ears 미설정)
   - 바닐라 EyeCover: Eyes
   - 모든 바닐라 ApparelLayerDef Behind: false
   - 그 외 모드 추가 레이어: 미설정(가림 영역 없음), Behind=false
