@@ -42,10 +42,35 @@ Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하
 ```
 
 - `areas`: 해당 의류가 가리는 의미 영역 목록입니다. 여러 영역을 지정할 수 있습니다.
-- `Behind`: 해당 의류를 같은 머리/몸통 렌더 중심의 기본 폰 그래픽 뒤에 배치하도록 요청합니다.
-- `areas`를 비우면 가림 영역이 없는 명시적 예외가 됩니다. ApparelLayerDef 기본값으로 돌아가지 않습니다.
-- `Behind`를 생략하면 C# bool 기본값인 `false`입니다.
-- 확장 자체를 생략하면 Mod Options의 ApparelLayerDef별 기본값 또는 전역 Extension 없는 의류 처리 옵션을 사용합니다.
+- `areas` 요소를 생략하면 값이 `null`로 유지되어 의류의 모든 `apparel.layers` 기본 영역을 합집합으로 상속합니다.
+- `<areas />`처럼 요소를 명시하되 비워 두면 빈 목록이므로 가림 영역이 없는 명시적 예외입니다. 레이어 기본값을 사용하지 않습니다.
+- `Behind`: 해당 의류를 같은 머리/몸통 렌더 중심의 기본 폰 그래픽 뒤에 배치하도록 요청합니다. 생략하면 C# bool 기본값인 `false`입니다.
+- 확장 자체가 없으면 전역 전체 영역 옵션이 켜진 경우 해당 렌더 중심의 모든 영역을 사용하고, 꺼진 경우 레이어 기본 영역 합집합을 사용합니다.
+
+### ApparelLayerDef에 기본 가림 영역 선언
+
+개별 의류가 아니라 레이어 자체의 기본값은 해당 모드가 정의한 `ApparelLayerDef`의 `modExtensions`에 선언합니다.
+
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>false</Behind>
+  </li>
+</modExtensions>
+```
+
+이 확장은 레이어를 사용하는 의류가 ThingDef에서 영역을 직접 지정하지 않았을 때 적용됩니다. Manager Mod Options에서 사용자 오버라이드를 저장할 수 있으며, 오버라이드를 제거하면 Def에 선언한 값으로 돌아갑니다.
+
+레이어 기본값 우선순위는 다음과 같습니다.
+
+1. Manager Mod Options의 레이어별 사용자 오버라이드
+2. `ApparelLayerDef`의 `ApparelLayerRenderDefaultsExtension`
+3. 어느 쪽에도 값이 없으면 가림 영역 없음
+
+ThingDef 확장에 `areas`가 명시되면 레이어 기본값보다 우선합니다. ThingDef 확장은 있지만 `areas` 요소를 생략한 경우에는 그 의류의 모든 `apparel.layers` 기본 영역을 합집합으로 상속합니다.
 
 ## 3. 지원 영역 ID
 
@@ -104,18 +129,18 @@ Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하
 
 위 예시는 XML 스키마 예시입니다. Behind는 Harmony 렌더 워커의 최종 고도 계산 후처리에, 영역 가림은 PawnRenderTree의 요청 캐시 후처리에 연결되어 있습니다. 영역 가림은 가려지는 Apparel 노드 자신의 그래픽 요청만 제거하며 자식 노드 요청은 보존합니다. 실제 게임 렌더링 검증은 진행 중입니다.
 
-## 5. 확장이 없는 의류
+## 5. 가림 영역 및 Behind 기본값 적용 순서
 
-ThingDef에 확장이 없으면 사용자의 Manager 설정이 적용됩니다.
+가림 영역은 ThingDef의 명시적 설정, 레이어 Def 기본값, 전역 옵션 순서로 해석합니다.
 
-1. 전역 옵션 **Extension이 없는 의류는 전체 영역을 가리는 것으로 취급**이 켜져 있으면 해당 머리/몸통 렌더 중심의 전체 영역으로 간주합니다.
-2. 전역 옵션이 꺼져 있으면 의류의 모든 `apparel.layers`에 설정된 기본 영역을 합집합으로 사용합니다.
-3. 연결된 레이어 기본 영역이 하나도 없으면 가림 영역이 없는 것으로 취급합니다.
-4. 확장이 없는 의류의 Behind 값은 `apparel.layers`의 마지막 ApparelLayerDef(`LastLayer`) 기본값을 사용합니다. 여러 레이어가 있어도 Behind fallback은 마지막 레이어 하나이며 전역 전체 가림 옵션과 독립적입니다.
+1. ThingDef 확장에 `areas`가 명시되어 있으면 해당 목록만 사용합니다. 명시적으로 비어 있으면 가림 영역이 없습니다.
+2. ThingDef 확장이 없거나 확장은 있지만 `areas` 요소를 생략했다면, 의류의 모든 `apparel.layers`에 선언된 기본 영역을 합집합으로 사용합니다.
+3. 연결된 레이어에 영역 기본값이 하나도 없으면 가림 영역이 없는 것으로 취급합니다.
+4. 전역 옵션 **Extension이 없는 의류는 전체 영역을 가리는 것으로 취급**은 ThingDef 확장 자체가 없는 의류에만 적용됩니다. 켜져 있으면 해당 머리/몸통 렌더 중심의 모든 영역을 사용합니다. 확장은 존재하지만 `areas`가 생략된 경우에는 이 옵션보다 레이어 기본 영역 합집합이 우선합니다.
 
-ThingDef 확장이 있으면 확장의 `Behind` 값이 항상 우선합니다. 명시적인 `false`도 레이어 기본값을 덮어씁니다.
+Behind는 가림 영역과 별도입니다. ThingDef 확장이 있으면 ThingDef의 공통/방향별 Behind 설정이 우선하고, 확장이 없으면 `apparel.layers`의 마지막 레이어(`LastLayer`) 기본값을 사용합니다. 전역 전체 영역 옵션은 Behind에 영향을 주지 않습니다.
 
-초기 바닐라 기본값:
+바닐라 시작 기본값은 Manager의 C# 하드코딩이 아니라 `Patches/ApparelLayerRenderDefaults.xml`에서 Core ApparelLayerDef에 `ApparelLayerRenderDefaultsExtension`을 추가해 선언합니다.
 
 | ApparelLayerDef | 초기 영역 | Behind |
 |---|---|---|
@@ -126,7 +151,7 @@ ThingDef 확장이 있으면 확장의 `Behind` 값이 항상 우선합니다. �
 | `Overhead` | `HeadTop` | false |
 | `EyeCover` | `Eyes` | false |
 
-이는 레이어 단위 시작값입니다. 특정 의류의 영역이 다르면 ThingDef 확장으로 명시적인 예외를 지정하세요.
+이는 레이어 단위 기본값입니다. 특정 의류의 영역이 다르면 ThingDef의 `ApparelRenderCoverageExtension`으로 예외를 선언하십시오.
 
 ## 6. 커스텀 머리 레이어
 

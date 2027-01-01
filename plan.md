@@ -68,7 +68,7 @@
 - `areas`: 가리는 영역의 목록. 여러 개 지정 가능.
 - `Behind`: 의류를 해당 머리/몸통 렌더 중심 뒤에 배치할지 여부.
 
-확장 속성이 존재하면 해당 ThingDef의 영역과 Behind 값이 명시적 설정으로 사용된다. 확장 속성이 존재하지만 areas가 비어 있으면 가림 영역이 없는 것으로 취급한다. 이 경우 ApparelLayerDef 기본 영역으로 대체하지 않는다.
+ThingDef 확장에 `areas` 요소가 명시되면 ThingDef 전용 영역으로 사용한다. XML에서 `areas` 요소 자체를 생략하면 null로 유지되어 모든 `apparel.layers`의 Def 기본 영역을 합집합으로 상속한다. `<areas />`처럼 요소를 명시하고 비우면 가림 영역 없음으로 처리한다. ThingDef 확장 자체가 없을 때만 전역 전체 영역 옵션을 적용한다.
 
 ### 3.2 의미 영역 목록
 
@@ -118,50 +118,41 @@
 - 레이어의 목적, drawOrder, 각 레이어와 신체 부위의 관계: https://rimworldwiki.com/wiki/Apparel_layers
 - 레이어 이름별 drawOrder 값: https://rimworldwiki.com/wiki/Property:Layer
 
-## 4. ApparelRenderCoverageExtension이 없는 의류의 기본값
+## 4. 가림 영역 기본값 및 우선순위
 
-### 4.1 ApparelLayerDef별 기본값
+### 4.1 ApparelLayerDef 기본값
 
-Extension이 없는 의류는 Mod Options에서 사용자가 지정한 ApparelLayerDef별 기본값을 사용한다.
+각 ApparelLayerDef는 `ApparelLayerRenderDefaultsExtension`을 통해 공통 가림 영역과 Behind 기본값을 제공한다. 모드가 정의한 레이어라면 해당 ApparelLayerDef의 Def XML에 선언한다. 바닐라 Core 레이어의 초기값은 `Patches/ApparelLayerRenderDefaults.xml`에서 같은 확장을 추가하는 방식으로 제공한다.
 
-레이어 기본값은 다음을 저장한다.
-- 해당 ApparelLayerDef의 DefName
-- 복수 선택 가능한 기본 가림 영역
-- Behind 기본값
+Manager Mod Options는 레이어별 사용자 오버라이드만 ModSettings에 저장한다. 사용자가 오버라이드를 제거하면 해당 Def의 기본값으로 복귀한다. Manager는 기본 가림 영역을 C#의 DefName switch 또는 최초 설치용 설정 seed로 만들지 않는다.
 
-기본값은 DefName으로 저장한다. 해당 모드나 ApparelLayerDef가 일시적으로 로드되지 않아도 저장 데이터를 보존하고, 다시 로드되면 적용한다.
+레이어 기본값의 소스 우선순위:
+1. Manager Mod Options의 사용자 오버라이드
+2. 해당 ApparelLayerDef의 `ApparelLayerRenderDefaultsExtension`
+3. 어느 쪽에도 선언이 없으면 가림 영역 없음 및 Behind=false
 
-판정 시 `bodyPartGroups`를 읽거나 추론하지 않는다. 자동 영역 추정도 하지 않는다. 사용자가 설정한 ApparelLayerDef 기본값만 사용한다.
+### 4.2 ThingDef의 영역 설정
 
-### 4.2 Extension 없는 의류 전체 가림 옵션
+`ApparelRenderCoverageExtension`에서 `areas` 필드를 다음과 같이 해석한다.
 
-Mod Options에 다음 전역 옵션을 추가한다.
+- 요소가 없으면 C# 필드는 null이며, 모든 `apparel.layers`의 기본 가림 영역을 합집합으로 상속한다.
+- 영역 항목이 있는 목록이면 ThingDef의 명시적 영역으로 사용한다.
+- 요소를 명시하되 비운 `<areas />`는 빈 목록이므로 가림 영역 없음이다. 레이어 기본값으로 fallback하지 않는다.
 
-- 한국어: **ApparelRenderCoverageExtension이 없는 의류는 전체 영역을 가리는 것으로 취급**
-- 영어: **Treat apparel without ApparelRenderCoverageExtension as covering all areas**
+따라서 하나의 의류가 여러 레이어를 사용하더라도 영역을 직접 지정하지 않았다면 모든 레이어 Def 기본값을 합집합으로 받는다. 사용자 오버라이드는 각 레이어의 Def 기본값을 대체한 후 이 합집합에 반영된다.
 
-옵션이 켜져 있으면:
-- Extension이 없는 의류의 가림 영역을 해당 렌더 중심의 모든 영역으로 취급한다.
-- 이 규칙은 ApparelLayerDef별 가림 영역 기본값보다 우선한다.
-- Behind 값은 별도 설정으로 유지하며, ThingDef 확장 속성이 없으므로 ApparelLayerDef 기본값을 따른다.
-- 머리 의류는 머리 영역 전체만, 몸통 의류는 몸통 영역 전체만 가린다. 서로 다른 렌더 중심 사이에는 가림을 적용하지 않는다.
+### 4.3 ThingDef Extension 없는 의류의 전체 영역 옵션
 
-옵션이 꺼져 있으면:
-- Extension이 없는 의류는 ThingDef의 apparel.layers에 연결된 ApparelLayerDef 기본값을 사용한다.
-- 연결된 레이어에 기본값이 없으면 가림 영역이 없는 것으로 처리한다. 이 의류는 정상적으로 그려지며 다른 의류를 숨기지 않는다.
-- 여러 레이어가 연결된 경우 가림 영역은 설정된 레이어 기본 영역의 합집합으로 구성한다.
-- Behind 충돌 해결은 렌더링 조사 단계에서 확정한다. 잠정 기준은 실제 렌더 순서에 사용되는 LastLayer 설정이다.
+전역 옵션 **ApparelRenderCoverageExtension이 없는 의류는 전체 영역을 가리는 것으로 취급**은 ThingDef 확장 자체가 없을 때만 적용한다.
 
-### 4.3 설정 우선순위
+- 켜져 있으면 해당 의류의 머리/몸통 렌더 중심에서 가능한 의미 영역 전체를 사용한다.
+- 꺼져 있으면 연결된 모든 `apparel.layers` 기본 영역을 합집합으로 사용한다.
+- ThingDef 확장이 있지만 `areas` 요소가 생략된 경우에는 전역 옵션을 사용하지 않고 레이어 기본 영역 합집합을 적용한다.
+- ThingDef 확장이 있고 `areas`가 명시된 경우에는 전역 옵션과 레이어 기본값을 모두 무시하고 ThingDef 목록만 사용한다.
 
-최종 판정 순서는 다음과 같다.
+### 4.4 Behind 기본값
 
-1. ThingDef에 ApparelRenderCoverageExtension이 있으면 해당 확장의 areas와 Behind를 사용한다.
-2. Extension이 없고 전역 전체 가림 옵션이 켜져 있으면 해당 좌표 영역 전체를 가림 영역으로 사용한다. Behind는 ApparelLayerDef 기본값에서 가져온다.
-3. Extension이 없고 전체 가림 옵션이 꺼져 있으면 ApparelLayerDef별 기본 영역 및 Behind 설정을 사용한다.
-4. 해당 레이어에 기본값이 없으면 가림 영역 없음, Behind=false로 처리한다.
-
-이 우선순위는 XML에 명시된 예외 설정이 Mod Options의 일반 기본값에 의해 덮어써지지 않도록 한다.
+Behind는 의미 영역과 독립된 렌더 깊이 설정이다. ThingDef 확장이 있으면 ThingDef의 공통/방향별 Behind 값이 우선한다. ThingDef 확장이 없으면 `apparel.layers`의 마지막 ApparelLayerDef(`LastLayer`) 설정을 사용한다. 전역 전체 영역 옵션은 Behind 판정에 영향을 주지 않는다.
 
 ## 5. 가림 판정 규칙
 
@@ -565,3 +556,15 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - [x] Each semantic area checkbox has a meaningful tooltip; the text clarifies these values describe what a layer's apparel can cover, not whether that apparel is hidden.
 - [x] Common and directional Behind controls explain the on/off effect and three-state directional cycle.
 - [x] Corrected occlusion explanations to refer to final render depth instead of stale drawOrder wording.
+
+
+## 2027-01-01 Def 기반 가림 영역 기본값 개선
+
+- [x] ThingDef `ApparelRenderCoverageExtension.areas`에서 XML 요소 생략(null)과 명시적 빈 목록을 구분한다.
+- [x] ThingDef 확장이 존재하지만 `areas`를 생략하면 모든 `apparel.layers`의 가림 영역 기본값을 합집합으로 상속한다.
+- [x] 전역 전체 영역 옵션은 ThingDef 확장 자체가 없는 의류에만 적용한다.
+- [x] 레이어 기본값 소스를 Settings 사용자 오버라이드 → ApparelLayerDef DefModExtension → 미설정으로 통일한다.
+- [x] 바닐라 Middle/Shell/Belt/Overhead/EyeCover의 영역 및 Behind 기본값을 `Patches/ApparelLayerRenderDefaults.xml`로 이동한다.
+- [x] ModSettings에는 사용자 오버라이드만 저장하며, C# 설정 seed 및 UI DefName 기본값 표를 제거한다.
+- [x] 영역 소스 선택과 레이어 기본값 우선순위에 대한 의존성 없는 회귀 테스트를 추가한다.
+- [ ] RimWorld 1.7에서 PatchOperation 적용, XML null/empty 변환, 멀티 레이어 합집합 및 세이브 마이그레이션을 실제 게임에서 검증한다.

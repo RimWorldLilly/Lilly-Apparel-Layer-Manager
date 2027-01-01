@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationConditional">
+        <xpath>Defs/ApparelLayerDef[defName="Middle"]/modExtensions</xpath>
+        <match Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Middle"]/modExtensions</xpath>
+          <value>
+            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>TorsoUpper</li>
+                <li>TorsoLower</li>
+              </areas>
+              <Behind>true</Behind>
+            </li>
+          </value>
+        </match>
+        <nomatch Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Middle"]</xpath>
+          <value>
+            <modExtensions>
+              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>TorsoUpper</li>
+                <li>TorsoLower</li>
+              </areas>
+              <Behind>true</Behind>
+            </li>
+            </modExtensions>
+          </value>
+        </nomatch>
+      </li>
+      <li Class="PatchOperationConditional">
+        <xpath>Defs/ApparelLayerDef[defName="Shell"]/modExtensions</xpath>
+        <match Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Shell"]/modExtensions</xpath>
+          <value>
+            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>TorsoUpper</li>
+                <li>TorsoLower</li>
+              </areas>
+              <Behind>true</Behind>
+            </li>
+          </value>
+        </match>
+        <nomatch Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Shell"]</xpath>
+          <value>
+            <modExtensions>
+              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>TorsoUpper</li>
+                <li>TorsoLower</li>
+              </areas>
+              <Behind>true</Behind>
+            </li>
+            </modExtensions>
+          </value>
+        </nomatch>
+      </li>
+      <li Class="PatchOperationConditional">
+        <xpath>Defs/ApparelLayerDef[defName="Belt"]/modExtensions</xpath>
+        <match Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Belt"]/modExtensions</xpath>
+          <value>
+            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>WaistAccessory</li>
+              </areas>
+              <Behind>false</Behind>
+            </li>
+          </value>
+        </match>
+        <nomatch Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Belt"]</xpath>
+          <value>
+            <modExtensions>
+              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>WaistAccessory</li>
+              </areas>
+              <Behind>false</Behind>
+            </li>
+            </modExtensions>
+          </value>
+        </nomatch>
+      </li>
+      <li Class="PatchOperationConditional">
+        <xpath>Defs/ApparelLayerDef[defName="Overhead"]/modExtensions</xpath>
+        <match Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Overhead"]/modExtensions</xpath>
+          <value>
+            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>HeadTop</li>
+              </areas>
+              <Behind>false</Behind>
+            </li>
+          </value>
+        </match>
+        <nomatch Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="Overhead"]</xpath>
+          <value>
+            <modExtensions>
+              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>HeadTop</li>
+              </areas>
+              <Behind>false</Behind>
+            </li>
+            </modExtensions>
+          </value>
+        </nomatch>
+      </li>
+      <li Class="PatchOperationConditional">
+        <xpath>Defs/ApparelLayerDef[defName="EyeCover"]/modExtensions</xpath>
+        <match Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="EyeCover"]/modExtensions</xpath>
+          <value>
+            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>Eyes</li>
+              </areas>
+              <Behind>false</Behind>
+            </li>
+          </value>
+        </match>
+        <nomatch Class="PatchOperationAdd">
+          <xpath>Defs/ApparelLayerDef[defName="EyeCover"]</xpath>
+          <value>
+            <modExtensions>
+              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+              <areas>
+                <li>Eyes</li>
+              </areas>
+              <Behind>false</Behind>
+            </li>
+            </modExtensions>
+          </value>
+        </nomatch>
+      </li>
+    </operations>
+  </Operation>
+</Patch>

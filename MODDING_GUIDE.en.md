@@ -42,10 +42,35 @@ Add the extension to the apparel ThingDef's `modExtensions`:
 ```
 
 - `areas`: the semantic regions this apparel covers. Multiple values are allowed.
-- `Behind`: requests rendering behind the base pawn graphic in the matching head/body render center.
-- An empty `areas` list is an explicit no-coverage override. It does not fall back to the ApparelLayerDef default.
-- If `Behind` is omitted, its C# bool default is `false`.
-- If the extension is omitted entirely, the user's ApparelLayerDef defaults or global extension-less-apparel option apply.
+- Omitting the `areas` element leaves the field `null` and inherits the union of all defaults from the apparel's `apparel.layers`.
+- An explicitly present empty element such as `<areas />` creates an empty list and intentionally declares no coverage. It does not fall back to layer defaults.
+- `Behind` requests rendering behind the base pawn graphic in the matching head/body render center. If omitted, its C# bool default is `false`.
+- If the extension itself is absent, the global all-area option applies when enabled; otherwise the apparel inherits the union of its layer defaults.
+
+### Declare default coverage on an ApparelLayerDef
+
+Declare shared defaults inside the `modExtensions` element of the mod's `ApparelLayerDef`:
+
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>false</Behind>
+  </li>
+</modExtensions>
+```
+
+This extension supplies defaults to apparel using the layer when the apparel does not explicitly define its own areas. Manager Mod Options can save a user override. Removing that override restores the Def-authored values.
+
+Layer-default precedence:
+
+1. The layer's user override saved by Manager Mod Options.
+2. The `ApparelLayerRenderDefaultsExtension` on the `ApparelLayerDef`.
+3. No coverage areas when neither source defines a value.
+
+Explicit ThingDef `areas` take priority over layer defaults. If the ThingDef extension exists but omits the `areas` element, the apparel inherits the union of defaults from all of its `apparel.layers`.
 
 ## 3. Supported area identifiers
 
@@ -104,18 +129,18 @@ These are not inferred from texture pixels or anatomical body parts. They are se
 
 These snippets document the XML schema. Behind is connected through a postfix on the final Harmony render-worker altitude calculation. Area occlusion is connected after PawnRenderTree builds its draw-request cache. The patch removes only the occluded Apparel node's own graphic request and preserves child-node requests. In-game rendering validation is still pending.
 
-## 5. Apparel without the extension
+## 5. Coverage and Behind default resolution
 
-When a ThingDef has no extension, the user's Manager settings apply.
+Coverage areas use the following precedence:
 
-1. When **Treat apparel without ApparelRenderCoverageExtension as covering all areas** is enabled, the apparel is treated as covering every area within its own head/body render center.
-2. When the global option is disabled, the apparel unions the configured areas from every entry in `apparel.layers`.
-3. If none of those layers has configured coverage areas, the apparel has no coverage areas.
-4. For apparel without an extension, the Behind fallback comes from the last ApparelLayerDef in `apparel.layers` (`LastLayer`). Multi-layer apparel uses only that final layer for Behind; the global all-area coverage option is independent.
+1. If the ThingDef extension explicitly contains `areas`, only that list is used. An explicitly empty list means no coverage.
+2. If the ThingDef extension is absent, or exists but omits the `areas` element, the union of defaults declared on every ApparelLayerDef in `apparel.layers` is used.
+3. If none of those layers declares areas, the apparel has no coverage areas.
+4. The global option **Treat apparel without ApparelRenderCoverageExtension as covering all areas** applies only when the ThingDef extension itself is absent. When enabled, it uses all semantic areas in that apparel's head/body render center. If the extension exists but omits `areas`, the layer-default union takes precedence over the global option.
 
-When a ThingDef extension exists, its `Behind` value always wins, including an explicit `false`.
+Behind is independent of coverage. When the ThingDef extension exists, its common and directional Behind values are authoritative. Without the extension, the final ApparelLayerDef in `apparel.layers` (`LastLayer`) supplies the fallback. The global all-area option does not affect Behind.
 
-Initial vanilla defaults:
+Vanilla starting values are declared as data in `Patches/ApparelLayerRenderDefaults.xml`, which adds `ApparelLayerRenderDefaultsExtension` to Core ApparelLayerDefs. They are not seeded by C# hard-coded tables:
 
 | ApparelLayerDef | Initial areas | Behind |
 |---|---|---|
@@ -126,7 +151,7 @@ Initial vanilla defaults:
 | `Overhead` | `HeadTop` | false |
 | `EyeCover` | `Eyes` | false |
 
-These are starting defaults by layer. Use the ThingDef extension to specify apparel-specific exceptions.
+These are layer defaults. Use `ApparelRenderCoverageExtension` on the ThingDef for apparel-specific exceptions.
 
 ## 6. Custom head layers
 

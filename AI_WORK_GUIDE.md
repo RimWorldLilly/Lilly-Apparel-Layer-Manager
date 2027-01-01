@@ -36,7 +36,10 @@
 | Source/Settings/ApparelLayerManagerSettings.cs | Scribe 저장 모델 및 중복 항목 정리 |
 | Source/Runtime/ApparelLayerOrderController.cs | 원본 drawOrder 캡처, 설정 적용, 폰 및 의류 진열대 갱신 |
 | Source/Runtime/ApparelLayerRenderUtility.cs | 공개 커스텀 head-attached 레이어 glob 판별 API |
-| Source/Runtime/ApparelRenderCoverageUtility.cs | immutable settings snapshot을 통해 영역 합집합, 전역 전체 영역 및 Behind 값 판정 |
+| Source/Runtime/ApparelRenderCoverageUtility.cs | immutable settings snapshot을 통해 ThingDef/레이어 기본값/전역 전체 영역 및 Behind 값 판정 |
+| Source/Runtime/ApparelLayerDefaultSourceResolver.cs | 사용자 레이어 오버라이드와 ApparelLayerDef 확장 기본값의 우선순위 판정 |
+| Source/Runtime/ApparelRenderCoverageSourceResolver.cs | ThingDef 영역 명시/생략/전역 fallback 소스 선택 |
+| Patches/ApparelLayerRenderDefaults.xml | 바닐라 Core ApparelLayerDef의 초기 영역 및 Behind 기본값 선언 |
 | Source/Patches/PawnRenderTreeApparelOcclusionPatch.cs | ParallelPreDraw 전 원본 drawRequests 복원, 전체 요청/LastLayer.drawOrder snapshot 비교 및 완전히 가려진 Apparel 자신의 요청만 제거 |
 | Source/Patches/PawnRenderNodeWorkerAltitudeForBehindPatch.cs | Apparel 노드의 최종 AltitudeFor 결과를 해당 Head/Body 중심 뒤로 제한 |
 | Source/Patches/DynamicPawnRenderNodeSetupApparelPatch.cs | ProcessApparel iterator MoveNext의 Harmony 머리 레이어 분류 패치 |
@@ -70,7 +73,9 @@
   - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Building_OutfitStand.cs
 - Stage 5 Behind 처리: `ApparelRenderCoverageUtility.IsBehind`는 ThingDef Extension이 있으면 해당 Behind 값을 사용하며, 없으면 `ApparelProperties.LastLayer`의 레이어 기본값을 사용한다. 다중 레이어 의류도 Behind fallback은 마지막 레이어 하나다. 전역 전체 가림 옵션은 이 판정에 영향을 주지 않는다.
 - `PawnRenderNodeWorkerAltitudeForBehindPatch`는 원본 AltitudeFor 계산 후 ApparelHead/ApparelBody에 대응하는 Head/Body 기준 노드 뒤로 최종 고도를 제한한다. 바닐라 `Layer_Carried_Behind`도 기준으로 사용한다. parent tag, mesh, 방향별 worker, RenderAsPack 오프셋/스케일은 유지한다.
-- Stage 6 coverage resolver: ThingDef Extension이 있으면 `areas`를 그대로 사용하며 빈 값은 무가림이다. Extension이 없으면 전역 all-areas 옵션 또는 모든 `apparel.layers` 설정의 영역 합집합을 사용한다. Behind fallback은 계속 LastLayer 기준이다.
+- Stage 6 coverage resolver: ThingDef Extension의 `areas`가 null이면 XML에서 생략된 것이므로 모든 `apparel.layers` Def 기본 영역의 합집합을 사용한다. 비어 있지 않은 목록은 ThingDef 전용 영역이고, 명시적 빈 목록은 무가림이다. ThingDef Extension 자체가 없을 때만 전역 all-areas 옵션을 적용한다. Behind fallback은 계속 LastLayer 기준이다.
+- 레이어 기본값 소스 우선순위는 Settings 사용자 오버라이드 → ApparelLayerDef의 `ApparelLayerRenderDefaultsExtension` → 기본값 없음이다. ModSettings에는 사용자 오버라이드만 저장한다.
+- 바닐라 Middle/Shell/Belt/Overhead/EyeCover의 초기 영역과 Behind 값은 `Patches/ApparelLayerRenderDefaults.xml`의 Def patch data로 선언한다. C# Settings 기본값 seed 함수나 UI의 DefName switch를 다시 추가하지 않는다.
 - Stage 6 occlusion: 같은 렌더 중심에서 비-Behind source의 LastLayer.drawOrder가 target보다 크고 source 영역이 target 영역 전체를 포함할 때 target 그래픽 요청을 제외한다. 빈 영역, 부분 중첩, 동순위는 제외하지 않는다. Behind apparel은 가림 source가 되지 않는다.
 - 필터는 `PawnRenderTree.ParallelPreDraw` 후에 `PawnGraphicDrawRequest`에서 Apparel 노드 자신만 제거하고 자식 요청을 보존한다. `CanDrawNow`를 false로 설정하지 않는다. 렌더 규칙은 immutable snapshot으로 제공하며 settings 변경과 drawOrder 갱신 시 graphics cache를 무효화한다. 안정된 요청 목록에서는 할당 없이 노드 참조 순서와 표시 의류의 LastLayer.drawOrder snapshot을 비교하고, 변경 시에만 영역 집합을 다시 계산한다. 이로써 LastLayer 값을 런타임에 직접 바꾸는 외부 모드도 다음 PreDraw에서 변경된 우선순위를 감지할 수 있다.
 - 실제 설치 게임과 다른 모드 조합에서의 런타임 동작은 별도 테스트가 필요하다.
@@ -123,7 +128,7 @@
 
 - Run with `dotnet run --project Tests/Lilly.ApparelLayerManager.Tests.csproj --configuration Release`.
 - The project links the production matcher, area enum, and area-set utility source directly; it has no NuGet or RimWorld/Unity DLL dependency.
-- Tests cover `*`, `?`, case-insensitive full-string matching, exact and subset containment, partial overlap rejection, empty-set rejection, and head/body semantic-area separation.
+- Tests cover `*`, `?`, case-insensitive full-string matching, exact and subset containment, partial overlap rejection, empty-set rejection, head/body semantic-area separation, ThingDef coverage-source selection, and layer-default source precedence.
 - Passing these tests does not validate Harmony transpilers, PawnRenderTree cache interactions, four-facing draw order, or in-game behavior.
 
 

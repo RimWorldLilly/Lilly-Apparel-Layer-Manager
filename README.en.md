@@ -77,7 +77,7 @@ See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML ext
 - When a ThingDef has `ApparelRenderCoverageExtension`, its `Behind` value takes priority. Without the extension, the default comes from the final ApparelLayerDef (`LastLayer`). Multi-layer apparel uses only that last layer for its Behind fallback.
 - The original head/body parent tags, meshes, and directional render-worker offset/scale calculations are preserved.
 - In the same head/body center, non-Behind apparel with a higher LastLayer.drawOrder suppresses a lower apparel graphic only when it contains every semantic area of the lower item. Exact matches qualify; partial overlap and equal drawOrder do not hide.
-- Apparel without an extension uses the global all-area option or the union of configured defaults from all apparel.layers. An extension takes priority, and an empty areas list explicitly means no coverage.
+- Explicit ThingDef areas take priority; omitted areas (null) inherit the union of defaults from all apparel.layers, while an explicitly empty areas list means no coverage. The global all-area option applies only when the ThingDef extension itself is absent.
 - Filtering removes only the apparel node's own draw request and preserves custom child nodes and unrelated render nodes.
 - Suppressed apparel requests are restored before vanilla `ParallelPreDraw` recalculates matrices, then filtered again. This keeps hidden apparel in the next evaluation when an external mod changes its LastLayer.drawOrder.
 - If another Harmony patch changes the request list after Manager filtering, the Manager restores its unfiltered snapshot and skips occlusion for that frame.
