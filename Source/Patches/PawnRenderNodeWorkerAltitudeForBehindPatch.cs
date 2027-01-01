@@ -14,6 +14,55 @@ namespace Lilly.ApparelLayerManager.Patches
     {
         private const int MissingCenterWarningId = 184731920;
 
+        private static bool Prefix(
+            PawnRenderNodeWorker __instance,
+            PawnRenderNode node,
+            PawnDrawParms parms,
+            ref float __result)
+        {
+            PawnRenderNode_Apparel apparelNode = node as PawnRenderNode_Apparel;
+            if (apparelNode == null || apparelNode.apparel == null)
+                return true;
+
+            try
+            {
+                Rot4 orderFacing = parms.facing;
+                if (parms.flipHead && node.Props != null
+                    && node.Props.oppositeFacingLayerWhenFlipped)
+                {
+                    orderFacing = orderFacing.Opposite;
+                }
+
+                int renderOrder;
+                if (!ApparelRenderCoverageUtility.TryGetRenderOrder(
+                    apparelNode.apparel, orderFacing, out renderOrder))
+                {
+                    return true;
+                }
+
+                // Match vanilla AltitudeFor: preserve the worker's virtual LayerFor
+                // implementation (including directional DrawData and flip handling),
+                // then run each registered TransformLayer subworker exactly once.
+                float layer = __instance.LayerFor(node, parms);
+                if (node.Props != null)
+                {
+                    foreach (PawnRenderSubWorker subWorker in node.Props.SubWorkers)
+                        subWorker.TransformLayer(node, parms, ref layer);
+                }
+
+                __result = PawnRenderUtility.AltitudeForLayer(layer);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Log.WarningOnce(
+                    "[Lilly Apparel Layer Manager] Custom directional apparel render order failed. "
+                    + "Vanilla AltitudeFor was allowed to run.\n" + ex,
+                    MissingCenterWarningId + 2);
+                return true;
+            }
+        }
+
         private static void Postfix(
             PawnRenderNode node,
             PawnDrawParms parms,
@@ -24,21 +73,6 @@ namespace Lilly.ApparelLayerManager.Patches
                 PawnRenderNode_Apparel apparelNode = node as PawnRenderNode_Apparel;
                 if (apparelNode == null || apparelNode.apparel == null)
                     return;
-
-                int renderOrder;
-                if (ApparelRenderCoverageUtility.TryGetRenderOrder(
-                    apparelNode.apparel, parms.facing, out renderOrder))
-                {
-                    // RenderOrder uses the same 0..100 layer scale as DrawData.LayerForRot.
-                    // A missing setting leaves the vanilla node and DrawData result untouched.
-                    float customLayer = renderOrder;
-                    if (node.Props != null && node.Props.SubWorkers != null)
-                    {
-                        foreach (PawnRenderSubWorker subWorker in node.Props.SubWorkers)
-                            subWorker.TransformLayer(node, parms, ref customLayer);
-                    }
-                    __result = PawnRenderUtility.AltitudeForLayer(customLayer);
-                }
 
                 if (!ApparelRenderCoverageUtility.IsBehind(apparelNode.apparel, parms.facing))
                     return;
