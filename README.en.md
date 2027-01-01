@@ -50,3 +50,8 @@ The output assembly is Assemblies/Lilly.ApparelLayerManager.dll.
 
 ## License
 Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-only). See LICENSE.
+
+
+## Modder integration guide
+
+See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML extension schema and its current development status. Rendering integration is still in development.

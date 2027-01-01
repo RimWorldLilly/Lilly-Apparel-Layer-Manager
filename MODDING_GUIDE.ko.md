@@ -1,0 +1,149 @@
+# Lilly Apparel Layer Manager - 모더 통합 가이드
+
+> **개발 중 API 안내:** 이 문서는 현재 구현된 XML 확장 타입과 최종 목표 동작을 설명합니다. 현 단계에서는 데이터 타입과 설정 저장만 준비되어 있으며 실제 렌더 노드 연결, 가림 처리, Behind 렌더링은 아직 완성되지 않았습니다. 이 기능에 의존하는 모드를 Workshop이나 정식 릴리스로 배포하지 마세요. 렌더링 단계와 실제 RimWorld 1.7 테스트가 완료되면 이 안내의 개발 중 표시를 제거합니다.
+
+## 1. 지원 환경 및 의존성
+
+- 대상 게임: RimWorld 1.7
+- Manager PackageId: `Lilly.ApparelLayerManager`
+- 현재 제공하는 데이터 확장 클래스: `Lilly.ApparelLayerManager.ApparelRenderCoverageExtension`
+- 소비 모드는 Manager를 필수 의존성으로 선언하고 Manager보다 나중에 로드되도록 지정해야 합니다.
+
+About.xml 의존성 예시:
+
+```xml
+<modDependencies>
+  <li>
+    <packageId>Lilly.ApparelLayerManager</packageId>
+    <displayName>Lilly Apparel Layer Manager</displayName>
+    <downloadUrl>https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager</downloadUrl>
+  </li>
+</modDependencies>
+<loadAfter>
+  <li>Lilly.ApparelLayerManager</li>
+</loadAfter>
+```
+
+Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하는 Def를 로드하면 클래스를 해석할 수 없습니다. 선택적 의존성으로 선언하지 마세요.
+
+## 2. ThingDef에 가림 영역 지정
+
+의류 ThingDef의 `modExtensions`에 다음 클래스를 추가합니다.
+
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>true</Behind>
+  </li>
+</modExtensions>
+```
+
+- `areas`: 해당 의류가 가리는 의미 영역 목록입니다. 여러 영역을 지정할 수 있습니다.
+- `Behind`: 해당 의류를 같은 머리/몸통 렌더 중심의 기본 폰 그래픽 뒤에 배치하도록 요청합니다.
+- `areas`를 비우면 가림 영역이 없는 명시적 예외가 됩니다. ApparelLayerDef 기본값으로 돌아가지 않습니다.
+- `Behind`를 생략하면 C# bool 기본값인 `false`입니다.
+- 확장 자체를 생략하면 Mod Options의 ApparelLayerDef별 기본값 또는 전역 Extension 없는 의류 처리 옵션을 사용합니다.
+
+## 3. 지원 영역 ID
+
+| 영역 ID | 적용 중심 | 의미 |
+|---|---|---|
+| `TorsoUpper` | 몸통 | 상의 |
+| `TorsoLower` | 몸통 | 하의 |
+| `ChestAccessory` | 몸통 | 가슴 악세서리 |
+| `WaistAccessory` | 몸통 | 허리 악세서리 |
+| `BackAccessory` | 몸통 | 등 악세서리 |
+| `Eyes` | 머리 | 눈 |
+| `Ears` | 머리 | 귀 |
+| `HeadTop` | 머리 | 머리 위 및 모자 |
+
+영역은 텍스처 픽셀이나 실제 신체 부위를 자동 분석하는 데이터가 아닙니다. 모더가 의류 그래픽의 용도에 맞게 직접 선택하는 의미적 분류입니다. `bodyPartGroups`는 가림 영역 추론에 사용하지 않습니다.
+
+## 4. 권장 예제
+
+### 등 악세서리
+
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>true</Behind>
+  </li>
+</modExtensions>
+```
+
+### 가슴 악세서리
+
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>ChestAccessory</li>
+    </areas>
+  </li>
+</modExtensions>
+```
+
+### 상의와 하의 영역을 모두 덮는 외투
+
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>TorsoUpper</li>
+      <li>TorsoLower</li>
+    </areas>
+  </li>
+</modExtensions>
+```
+
+위 예시는 API 스키마 예시이며 현재 개발 중 빌드에서는 아직 렌더링 효과가 적용되지 않습니다.
+
+## 5. 확장이 없는 의류
+
+ThingDef에 확장이 없으면 사용자의 Manager 설정이 적용됩니다.
+
+1. 전역 옵션 **Extension이 없는 의류는 전체 영역을 가리는 것으로 취급**이 켜져 있으면 해당 머리/몸통 렌더 중심의 전체 영역으로 간주합니다.
+2. 전역 옵션이 꺼져 있으면 사용자가 설정한 ApparelLayerDef별 영역과 Behind 기본값을 사용합니다.
+3. 설정된 레이어 기본값이 없다면 가림 영역이 없는 것으로 취급합니다.
+
+초기 바닐라 기본값:
+
+| ApparelLayerDef | 초기 영역 | Behind |
+|---|---|---|
+| `OnSkin` | 미설정 | false |
+| `Middle` | `TorsoUpper`, `TorsoLower` | true |
+| `Shell` | `TorsoUpper`, `TorsoLower` | true |
+| `Belt` | `WaistAccessory` | false |
+| `Overhead` | `HeadTop` | false |
+| `EyeCover` | `Eyes` | false |
+
+이는 레이어 단위 시작값입니다. 특정 의류의 영역이 다르면 ThingDef 확장으로 명시적인 예외를 지정하세요.
+
+## 6. 커스텀 머리 레이어
+
+바닐라 `Overhead`와 `EyeCover`는 항상 머리 렌더 중심으로 취급합니다.
+
+기본 커스텀 패턴은 다음과 같습니다.
+
+- `*_Overhead`
+- `*_EyeCover`
+
+따라서 DefName을 `MyMod_Overhead` 또는 `MyMod_EyeCover`로 지정한 커스텀 ApparelLayerDef를 기본 머리 레이어 규칙에 연결할 수 있습니다. 패턴은 사용자가 Mod Options에서 변경할 수 있으므로 모더는 기본 규칙을 전제로만 사용하고, 사용자 설정 변경 가능성을 안내해야 합니다.
+
+## 7. 동작상 한계
+
+- 가림 판정은 의미 영역의 완전 포함 규칙을 사용합니다. 실제 투명 픽셀, 방향별 실루엣, 텍스처 마스크를 분석하지 않습니다.
+- 머리 영역과 몸통 영역은 별개의 렌더 중심이며 서로 가리지 않습니다.
+- 이 API는 렌더링 전용입니다. 착용 가능 여부, 레이어 충돌, 방어력, 보온성, 제작, 인벤토리, 세이브 데이터는 변경하지 않습니다.
+- 같은 drawOrder 항목은 서로 가리지 않습니다. 부분 영역 겹침만으로 의류 전체를 숨기지 않습니다.
+- 실제 배포 전에 네 방향, 초상화, 침대, 크롤링, 변형된 Pawn 렌더 트리 및 다른 렌더 패치 모드와 조합을 테스트해야 합니다.
+
+## 8. API 변경 정책
+
+이 문서의 XML 클래스 이름, enum 식별자 및 필드명은 외부 Def에서 사용하는 공개 계약입니다. 이름을 변경하거나 영역 값을 제거할 때는 호환성 영향을 검토하고 이 문서와 소비 모드 예제를 같은 변경에서 갱신합니다. 공개 C# 유틸리티 API가 추가되면 이 문서에 메서드 시그니처와 사용 조건을 함께 기록합니다.

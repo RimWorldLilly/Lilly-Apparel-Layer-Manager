@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Lilly.ApparelLayerManager;
 using Verse;
 
 namespace Lilly.ApparelLayerManager.Settings
@@ -24,15 +25,81 @@ namespace Lilly.ApparelLayerManager.Settings
         }
     }
 
+    public sealed class ApparelLayerRenderDefault : IExposable
+    {
+        public string DefName;
+        public List<ApparelRenderArea> Areas = new List<ApparelRenderArea>();
+        public bool Behind;
+
+        public ApparelLayerRenderDefault() { }
+
+        public ApparelLayerRenderDefault(
+            string defName,
+            bool behind,
+            params ApparelRenderArea[] areas)
+        {
+            DefName = defName ?? string.Empty;
+            Behind = behind;
+            Areas = areas == null
+                ? new List<ApparelRenderArea>()
+                : areas.Distinct().ToList();
+        }
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref DefName, "defName", string.Empty);
+            Scribe_Collections.Look(ref Areas, "areas", LookMode.Value);
+            Scribe_Values.Look(ref Behind, "behind", false);
+
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                EnsureDefaults();
+        }
+
+        public void EnsureDefaults()
+        {
+            DefName ??= string.Empty;
+            Areas ??= new List<ApparelRenderArea>();
+            Areas = Areas
+                .Where(area => Enum.IsDefined(typeof(ApparelRenderArea), area))
+                .Distinct()
+                .ToList();
+        }
+    }
+
     public sealed class ApparelLayerManagerSettings : ModSettings
     {
         public List<ApparelLayerOrderOverride> LayerOrderOverrides =
             new List<ApparelLayerOrderOverride>();
 
+        public List<ApparelLayerRenderDefault> LayerRenderDefaults =
+            new List<ApparelLayerRenderDefault>();
+
+        public bool TreatApparelWithoutExtensionAsCoveringAllAreas;
+
+        public List<string> HeadAttachedLayerPatterns = new List<string>();
+
+        // This marker allows older settings files to receive the new defaults once,
+        // while preserving intentional empty lists in settings written by this version.
+        public bool RenderSettingsDefaultsInitialized;
+
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Collections.Look(ref LayerOrderOverrides, "layerOrderOverrides", LookMode.Deep);
+            Scribe_Collections.Look(ref LayerRenderDefaults, "layerRenderDefaults", LookMode.Deep);
+            Scribe_Values.Look(
+                ref TreatApparelWithoutExtensionAsCoveringAllAreas,
+                "treatApparelWithoutExtensionAsCoveringAllAreas",
+                false);
+            Scribe_Collections.Look(
+                ref HeadAttachedLayerPatterns,
+                "headAttachedLayerPatterns",
+                LookMode.Value);
+            Scribe_Values.Look(
+                ref RenderSettingsDefaultsInitialized,
+                "renderSettingsDefaultsInitialized",
+                false);
+
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
                 EnsureDefaults();
         }
@@ -46,6 +113,69 @@ namespace Lilly.ApparelLayerManager.Settings
                 .GroupBy(item => item.DefName, StringComparer.Ordinal)
                 .Select(group => group.First())
                 .ToList();
+
+            LayerRenderDefaults ??= new List<ApparelLayerRenderDefault>();
+            LayerRenderDefaults.RemoveAll(item =>
+                item == null || string.IsNullOrWhiteSpace(item.DefName));
+            foreach (ApparelLayerRenderDefault entry in LayerRenderDefaults)
+                entry.EnsureDefaults();
+
+            LayerRenderDefaults = LayerRenderDefaults
+                .GroupBy(item => item.DefName, StringComparer.Ordinal)
+                .Select(group => group.First())
+                .ToList();
+
+            HeadAttachedLayerPatterns ??= new List<string>();
+
+            if (!RenderSettingsDefaultsInitialized)
+            {
+                // Seed vanilla defaults only once. Existing user entries win, and
+                // unknown modded layer names are retained without inferred coverage.
+                AddLayerRenderDefault(
+                    "Middle", true,
+                    ApparelRenderArea.TorsoUpper,
+                    ApparelRenderArea.TorsoLower);
+                AddLayerRenderDefault(
+                    "Shell", true,
+                    ApparelRenderArea.TorsoUpper,
+                    ApparelRenderArea.TorsoLower);
+                AddLayerRenderDefault(
+                    "Belt", false,
+                    ApparelRenderArea.WaistAccessory);
+                AddLayerRenderDefault(
+                    "Overhead", false,
+                    ApparelRenderArea.HeadTop);
+                AddLayerRenderDefault(
+                    "EyeCover", false,
+                    ApparelRenderArea.Eyes);
+
+                if (HeadAttachedLayerPatterns.Count == 0)
+                {
+                    HeadAttachedLayerPatterns.Add("*_Overhead");
+                    HeadAttachedLayerPatterns.Add("*_EyeCover");
+                }
+
+                RenderSettingsDefaultsInitialized = true;
+            }
+
+            HeadAttachedLayerPatterns = HeadAttachedLayerPatterns
+                .Where(pattern => !string.IsNullOrWhiteSpace(pattern))
+                .Select(pattern => pattern.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private void AddLayerRenderDefault(
+            string defName,
+            bool behind,
+            params ApparelRenderArea[] areas)
+        {
+            if (LayerRenderDefaults.Any(entry =>
+                string.Equals(entry.DefName, defName, StringComparison.Ordinal)))
+                return;
+
+            LayerRenderDefaults.Add(
+                new ApparelLayerRenderDefault(defName, behind, areas));
         }
     }
 }

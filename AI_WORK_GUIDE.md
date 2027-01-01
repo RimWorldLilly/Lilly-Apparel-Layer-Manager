@@ -11,7 +11,7 @@
 - 지원 게임 버전: RimWorld 1.7 전용
 - 빌드: .NET SDK 10
 - 라이선스: GPL-3.0-only
-- 의존성: 없음. Harmony 패치는 사용하지 않는다.
+- 현재 기준 의존성: 없음. 현재 C# 기준선은 Harmony 패치를 사용하지 않지만, 계획된 렌더 노드 패치 단계에서 Harmony 3.0 필수 의존성을 추가하고 csproj/Build.bat/GitHub Actions/About.xml을 함께 갱신한다.
 
 ## 확정 기능 및 설계
 
@@ -68,3 +68,10 @@
 - 즉시 적용, 세이브 복원, 대량 아이콘 성능: 게임 내 확인 필요
 
 공통 개발 절차, 빌드, UI, 문서, 로깅, 버전 및 CHANGELOG 규칙은 RimWorldModBase README.MD와 해당 SKILL.md를 따른다. 이 파일에 공통 규칙을 복사하지 않는다.
+
+
+## 렌더링 확장 및 외부 모더 문서 상태
+
+- 공개 XML 타입은 `Source/ApparelRenderCoverageExtension.cs`의 `ApparelRenderCoverageExtension` 및 `ApparelRenderArea`다.
+- 사용 예제는 루트 `MODDING_GUIDE.ko.md`와 `MODDING_GUIDE.en.md`에 있다. 현재 두 문서는 개발 중 상태를 명시하며 렌더 기능이 완료되기 전에는 배포 의존 API로 간주하지 않는다.
+- Mod Options UI, 렌더 노드 연결, 가림 판정 및 Behind 동작은 단계별 계획을 따른다. API 계약을 변경하면 두 모더 가이드와 README를 함께 갱신한다.

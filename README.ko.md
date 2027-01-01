@@ -50,3 +50,8 @@ RimWorld 1.7에서 로드된 모든 ApparelLayerDef의 drawOrder를 모드별로
 
 ## 라이선스
 Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-only). 자세한 내용은 LICENSE를 확인하십시오.
+
+
+## 모더 통합 가이드
+
+ThingDef XML 확장 형식과 현재 개발 상태는 [모더 통합 가이드](MODDING_GUIDE.ko.md)에서 확인할 수 있습니다. 렌더링 연동은 아직 개발 중입니다.
