@@ -42,7 +42,6 @@ namespace Lilly.ApparelLayerManager
 
         public static bool ResolveBehind(
             bool hasThingExtension,
-            bool hasThingDirectionalSettings,
             bool hasThingDirectionalOverride,
             bool thingDirectionalBehind,
             bool inheritLayerDefaultsForMissingDirections,
@@ -59,7 +58,7 @@ namespace Lilly.ApparelLayerManager
 
                 // Preserve the old common ThingDef value unless the author explicitly
                 // requests that missing directional entries inherit the layer defaults.
-                if (!inheritLayerDefaultsForMissingDirections || !hasThingDirectionalSettings)
+                if (!inheritLayerDefaultsForMissingDirections)
                     return thingBehind;
 
                 if (hasLayerDirectionalOverride)

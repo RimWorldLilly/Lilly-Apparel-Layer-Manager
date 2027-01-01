@@ -182,7 +182,17 @@ namespace Lilly.ApparelLayerManager
         /// </summary>
         public static bool IsBehind(Apparel apparel)
         {
-            return IsBehind(apparel, Rot4.Invalid);
+            if (apparel == null || apparel.def == null || apparel.def.apparel == null)
+                return false;
+
+            ApparelRenderCoverageExtension extension =
+                apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
+            if (extension != null)
+                return extension.Behind;
+
+            LayerRenderRule layerRule =
+                GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
+            return layerRule != null && layerRule.HasBehindDefault && layerRule.Behind;
         }
 
         /// <summary>
@@ -215,12 +225,8 @@ namespace Lilly.ApparelLayerManager
             if (layerRule == null)
                 layerDirectionalBehind = false;
 
-            bool hasThingDirectionalSettings = extension != null
-                && ApparelRenderDirectionSettings.HasAnyEntry(extension.behindByRotation);
-
             return ApparelRenderRuleResolver.ResolveBehind(
                 extension != null,
-                hasThingDirectionalSettings,
                 hasThingDirectionalBehind,
                 thingDirectionalBehind,
                 extension != null && extension.inheritLayerBehindDefaultsForMissingRotations,
