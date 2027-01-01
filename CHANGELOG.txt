@@ -1,3 +1,6 @@
+v1.3.129
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 Unreleased
 - [수정/정렬 방어] 저장된 의류에 해석되지 않는 마지막 ApparelLayerDef 참조가 있으면 바닐라 비교자를 우회하고 마지막 유효 레이어 기준으로 안정 정렬. null 의류 항목은 착용 목록에서 제거하며 공유 ThingDef의 layers 목록은 변경하지 않음.
 
