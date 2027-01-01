@@ -26,12 +26,7 @@ namespace Lilly.ApparelLayerManager.Patches
 
             try
             {
-                Rot4 orderFacing = parms.facing;
-                if (parms.flipHead && node.Props != null
-                    && node.Props.oppositeFacingLayerWhenFlipped)
-                {
-                    orderFacing = orderFacing.Opposite;
-                }
+                Rot4 orderFacing = FacingUsedByLayerFor(__instance, node, parms);
 
                 int renderOrder;
                 if (!ApparelRenderCoverageUtility.TryGetRenderOrder(
@@ -64,6 +59,7 @@ namespace Lilly.ApparelLayerManager.Patches
         }
 
         private static void Postfix(
+            PawnRenderNodeWorker __instance,
             PawnRenderNode node,
             PawnDrawParms parms,
             ref float __result)
@@ -74,7 +70,8 @@ namespace Lilly.ApparelLayerManager.Patches
                 if (apparelNode == null || apparelNode.apparel == null)
                     return;
 
-                if (!ApparelRenderCoverageUtility.IsBehind(apparelNode.apparel, parms.facing))
+                Rot4 behindFacing = FacingUsedByLayerFor(__instance, node, parms);
+                if (!ApparelRenderCoverageUtility.IsBehind(apparelNode.apparel, behindFacing))
                     return;
 
                 if (node.Props == null || node.Props.parentTagDef == null)
@@ -118,6 +115,36 @@ namespace Lilly.ApparelLayerManager.Patches
                     + "Vanilla altitude was retained where possible.\n" + ex,
                     MissingCenterWarningId + 1);
             }
+        }
+
+        private static Rot4 FacingUsedByLayerFor(
+            PawnRenderNodeWorker worker,
+            PawnRenderNode node,
+            PawnDrawParms parms)
+        {
+            if (!parms.flipHead)
+                return parms.facing;
+
+            bool workerUsesOppositeFacing =
+                worker is PawnRenderNodeWorker_FlipWhenCrawling;
+
+            // Body apparel only flips its layer-facing when this property is enabled.
+            if (!workerUsesOppositeFacing
+                && worker is PawnRenderNodeWorker_Apparel_Body
+                && node.Props != null
+                && node.Props.oppositeFacingLayerWhenFlipped)
+            {
+                workerUsesOppositeFacing = true;
+            }
+
+            int effectiveFacingIndex = ApparelRenderRuleResolver.ResolveLayerFacingIndex(
+                parms.facing.AsInt,
+                parms.flipHead,
+                workerUsesOppositeFacing);
+
+            return effectiveFacingIndex == parms.facing.AsInt
+                ? parms.facing
+                : parms.facing.Opposite;
         }
     }
 }

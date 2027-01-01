@@ -5,6 +5,18 @@ namespace Lilly.ApparelLayerManager
     /// </summary>
     internal static class ApparelRenderRuleResolver
     {
+        public static int ResolveLayerFacingIndex(
+            int facingIndex,
+            bool flipHead,
+            bool workerUsesOppositeFacing)
+        {
+            if (facingIndex < 0 || facingIndex > 3)
+                return facingIndex;
+            if (!flipHead || !workerUsesOppositeFacing)
+                return facingIndex;
+            return (facingIndex + 2) % 4;
+        }
+
         public static bool TryResolveRenderOrder(
             int thingDirectional,
             int thingCommon,

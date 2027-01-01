@@ -14,6 +14,7 @@ namespace Lilly.ApparelLayerManager.Tests
             TestCoverageContainment();
             TestRenderCenterClassification();
             TestDirectionalRenderRules();
+            TestLayerFacingResolution();
 
             if (failures > 0)
             {
@@ -138,6 +139,26 @@ namespace Lilly.ApparelLayerManager.Tests
                 "layer directional visibility is inherited when ThingDef has no entry");
             Expect(ApparelRenderRuleResolver.ResolveVisibility(false, false, false, false),
                 "visibility defaults to true when no source declares a value");
+        }
+
+        private static void TestLayerFacingResolution()
+        {
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(0, false, true) == 0,
+                "normal north-facing render keeps North");
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(0, true, false) == 0,
+                "flipHead does not change workers that keep their original facing");
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(0, true, true) == 2,
+                "workers using the opposite facing resolve North to South when the head flips");
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(1, true, true) == 3,
+                "workers using the opposite facing resolve East to West when the head flips");
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(2, true, true) == 0,
+                "workers using the opposite facing resolve South to North when the head flips");
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(3, true, true) == 1,
+                "workers using the opposite facing resolve West to East when the head flips");
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(-1, true, true) == -1,
+                "invalid facing indices remain unchanged");
+            Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(4, true, true) == 4,
+                "out-of-range facing indices remain unchanged");
         }
 
         private static void Expect(bool condition, string description)
