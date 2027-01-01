@@ -34,6 +34,9 @@
 | Source/Mod.cs | ModSettings 연결, 옵션 화면 진입, 시작 시 저장 설정 적용 예약 |
 | Source/Settings/ApparelLayerManagerSettings.cs | Scribe 저장 모델 및 중복 항목 정리 |
 | Source/Runtime/ApparelLayerOrderController.cs | 원본 drawOrder 캡처, 설정 적용, 폰 및 의류 진열대 갱신 |
+| Source/UI/SettingsCheckboxRow.cs | 체크박스 왼쪽 및 라벨 오른쪽의 공통 설정 행 |
+| Source/UI/ApparelLayerRenderDefaultsWindow.cs | 모드별 ApparelLayerDef 탐색, 영역/Behind draft 편집 및 저장 |
+| Source/UI/HeadAttachedLayerPatternsWindow.cs | 커스텀 머리 레이어 glob 패턴 편집 및 저장 |
 | Source/UI/ApparelLayerManagerWindow.cs | 3열 편집기, 검색, 모드/레이어 선택, 의류 아이콘 그리드 |
 | Languages/Korean/Keyed/ApparelLayerManager.xml | 한국어 UI 번역 |
 | Languages/English/Keyed/ApparelLayerManager.xml | 영어 UI 번역 |
@@ -75,3 +78,12 @@
 - 공개 XML 타입은 `Source/ApparelRenderCoverageExtension.cs`의 `ApparelRenderCoverageExtension` 및 `ApparelRenderArea`다.
 - 사용 예제는 루트 `MODDING_GUIDE.ko.md`와 `MODDING_GUIDE.en.md`에 있다. 현재 두 문서는 개발 중 상태를 명시하며 렌더 기능이 완료되기 전에는 배포 의존 API로 간주하지 않는다.
 - Mod Options UI, 렌더 노드 연결, 가림 판정 및 Behind 동작은 단계별 계획을 따른다. API 계약을 변경하면 두 모더 가이드와 README를 함께 갱신한다.
+
+
+### Mod Options UI 상태
+
+- 메인 설정 화면은 레이어 순서, 렌더링 기본 동작, 머리 레이어 판정의 세 구역으로 구성한다.
+- Extension 없는 의류 전체 영역 처리 옵션은 즉시 저장된다. 아직 렌더링 엔진과 연결되지 않았으므로 화면에 개발 중임을 표시한다.
+- ApparelLayerDef별 기본 영역 편집은 `ApparelLayerRenderDefaultsWindow`에서 수행한다. 레이어 선택, 검색, 몸통/머리 영역 다중 선택, Behind 및 저장/규칙 제거를 지원한다. 변경 전 draft는 레이어 간 전환 중 유지하고 저장 시에만 ModSettings를 수정한다.
+- 커스텀 머리 레이어 패턴은 `HeadAttachedLayerPatternsWindow`에서 편집한다. 빈 항목과 대소문자 무시 중복은 저장을 거부하며, 기본 패턴 복원을 제공한다.
+- 이 UI 단계의 설정은 저장 데이터만 준비한다. 실제 렌더링은 단계 4~6의 패치가 구현되어야 효력이 생긴다.

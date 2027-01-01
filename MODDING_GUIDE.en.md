@@ -1,6 +1,6 @@
 # Lilly Apparel Layer Manager - Modder Integration Guide
 
-> **Development API notice:** This document describes the XML extension type currently being introduced and its intended final behavior. At this stage, only the data type and settings persistence are implemented. Render-node routing, apparel occlusion, and Behind rendering are not complete. Do not release mods that depend on this feature until the rendering stages and in-game RimWorld 1.7 validation are complete. This notice will be removed when the feature is ready for release.
+> **Development API notice:** This document describes the XML extension type currently being introduced and its intended final behavior. At this stage, the data type, settings persistence, and Mod Options editors are implemented. Render-node routing, apparel occlusion, and Behind rendering are not complete. Do not release mods that depend on this feature until the rendering stages and in-game RimWorld 1.7 validation are complete. This notice will be removed when the feature is ready for release.
 
 ## 1. Supported version and dependency
 

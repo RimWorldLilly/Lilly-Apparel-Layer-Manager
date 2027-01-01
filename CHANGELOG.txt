@@ -8,6 +8,7 @@ v1.0.19
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
 Unreleased
+- [UI] Mod Options를 레이어 순서 / 렌더링 기본 동작 / 머리 레이어 판정의 세 구역으로 구성하고, ApparelLayerDef별 영역·Behind 편집창과 커스텀 머리 레이어 패턴 편집창을 추가. 한/영 번역을 보완했으며 렌더링 효과는 후속 단계로 명시.
 - [추가/API 초안] ThingDef용 공개 ApparelRenderCoverageExtension 및 ApparelRenderArea, ApparelLayerDef별 초기 기본값, 전체 가림 옵션/머리 레이어 패턴의 설정 저장 모델을 추가. 모더용 한국어/영어 가이드를 작성했으며, 실제 렌더링 연동은 후속 단계라 가이드에 개발 중 상태를 명시.
 - [조사/렌더링] Pawn_ApparelTracker 정렬, DynamicPawnRenderNodeSetup_Apparel iterator, 머리/몸통 렌더 노드 태그·메시·워커, LayerFor/Altitude 및 AppendRequests 숨김 부작용을 조사해 plan.md에 기록. 외부 모더용 한국어/영어 MODDING_GUIDE를 데이터 API 단계에서 작성하도록 계획에 추가.
 - [계획/기본값] Middle과 Shell의 기본 가림 영역을 TorsoUpper + TorsoLower로 지정하고 Behind=true로 설정. OnSkin은 미설정 및 Behind=false를 유지하며, 동일 영역의 완전 가림 영향과 개별 ThingDef 예외 설정을 plan.md에 명시.

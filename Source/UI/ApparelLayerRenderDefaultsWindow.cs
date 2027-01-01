@@ -1,0 +1,467 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Lilly.ApparelLayerManager.Settings;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Lilly.ApparelLayerManager.UI
+{
+    public sealed class ApparelLayerRenderDefaultsWindow : Window
+    {
+        private const float ModPaneWidth = 320f;
+        private const float SearchHeight = 26f;
+        private const float HeaderHeight = 24f;
+        private const float LayerRowHeight = 30f;
+        private const float AreaRowHeight = 31f;
+        private const float GroupGap = 9f;
+
+        private readonly ApparelLayerManagerMod mod;
+        private readonly List<ApparelLayerDef> allLayers = new List<ApparelLayerDef>();
+        private readonly Dictionary<string, RuleDraft> drafts =
+            new Dictionary<string, RuleDraft>(StringComparer.Ordinal);
+        private readonly HashSet<string> dirtyDefNames =
+            new HashSet<string>(StringComparer.Ordinal);
+
+        private string selectedDefName;
+        private string search = string.Empty;
+        private Vector2 layerScroll;
+        private readonly Vector2[] unusedScrollPositions = new Vector2[0];
+
+        private static readonly ApparelRenderArea[] BodyAreas =
+        {
+            ApparelRenderArea.TorsoUpper,
+            ApparelRenderArea.TorsoLower,
+            ApparelRenderArea.ChestAccessory,
+            ApparelRenderArea.WaistAccessory,
+            ApparelRenderArea.BackAccessory
+        };
+
+        private static readonly ApparelRenderArea[] HeadAreas =
+        {
+            ApparelRenderArea.Eyes,
+            ApparelRenderArea.Ears,
+            ApparelRenderArea.HeadTop
+        };
+
+        private sealed class RuleDraft
+        {
+            public bool Configured;
+            public bool Behind;
+            public readonly HashSet<ApparelRenderArea> Areas =
+                new HashSet<ApparelRenderArea>();
+        }
+
+        private sealed class ModGroup
+        {
+            public string Key;
+            public string Name;
+            public readonly List<ApparelLayerDef> Layers = new List<ApparelLayerDef>();
+        }
+
+        public ApparelLayerRenderDefaultsWindow(ApparelLayerManagerMod mod)
+        {
+            this.mod = mod;
+            forcePause = false;
+            absorbInputAroundWindow = true;
+            closeOnClickedOutside = false;
+            draggable = false;
+            resizeable = false;
+            doCloseX = true;
+            doCloseButton = false;
+            preventCameraMotion = true;
+
+            allLayers.AddRange(DefDatabase<ApparelLayerDef>.AllDefsListForReading
+                .Where(layer => layer != null && !string.IsNullOrWhiteSpace(layer.defName))
+                .OrderBy(layer => ModKey(layer.modContentPack), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(layer => layer.drawOrder)
+                .ThenBy(layer => layer.LabelCap.ToString(), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(layer => layer.defName, StringComparer.Ordinal));
+
+            foreach (ApparelLayerDef layer in allLayers)
+                drafts[layer.defName] = CreateDraft(layer.defName);
+
+            if (allLayers.Count > 0)
+                selectedDefName = allLayers[0].defName;
+        }
+
+        public override Vector2 InitialSize => new Vector2(
+            Mathf.Min(Verse.UI.screenWidth - 24f, 1080f),
+            Mathf.Min(Verse.UI.screenHeight - 48f, 760f));
+
+        protected override float Margin => 0f;
+
+        public override void DoWindowContents(Rect inRect)
+        {
+            Widgets.DrawMenuSection(inRect);
+            Rect content = inRect.ContractedBy(8f);
+            Rect heading = new Rect(content.x, content.y, content.width, 30f);
+            Widgets.Label(heading, "LillyApparelLayerManager.LayerDefaultsWindowTitle".Translate());
+
+            float paneY = heading.yMax + 5f;
+            float footerHeight = 38f;
+            float paneHeight = content.yMax - paneY - footerHeight - 7f;
+            float leftWidth = Mathf.Min(ModPaneWidth, content.width * 0.38f);
+            Rect left = new Rect(content.x, paneY, leftWidth, paneHeight);
+            Rect right = new Rect(left.xMax + 8f, paneY, content.xMax - left.xMax - 8f, paneHeight);
+
+            DrawLayerPane(left);
+            DrawRuleEditor(right);
+            DrawFooter(new Rect(content.x, content.yMax - footerHeight, content.width, footerHeight));
+        }
+
+        private void DrawLayerPane(Rect rect)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(6f);
+            Rect title = new Rect(inner.x, inner.y, inner.width, 22f);
+            Widgets.Label(title, "LillyApparelLayerManager.AvailableLayers".Translate());
+
+            Rect searchRect = new Rect(inner.x, title.yMax + 2f, inner.width, SearchHeight);
+            const float searchLabelWidth = 52f;
+            Widgets.Label(
+                new Rect(searchRect.x, searchRect.y, searchLabelWidth, searchRect.height),
+                "LillyApparelLayerManager.Search".Translate());
+            string updated = Widgets.TextField(
+                new Rect(searchRect.x + searchLabelWidth, searchRect.y,
+                    Mathf.Max(1f, searchRect.width - searchLabelWidth), searchRect.height),
+                search);
+            if (updated != search)
+            {
+                search = updated;
+                layerScroll = Vector2.zero;
+                EnsureSelectedLayerVisible();
+            }
+
+            Rect listRect = new Rect(inner.x, searchRect.yMax + 4f,
+                inner.width, inner.yMax - searchRect.yMax - 4f);
+            List<ModGroup> groups = BuildVisibleGroups();
+            float viewHeight = 0f;
+            foreach (ModGroup group in groups)
+                viewHeight += HeaderHeight + group.Layers.Count * LayerRowHeight + GroupGap;
+
+            float viewWidth = Mathf.Max(1f, listRect.width - 18f);
+            Rect viewRect = new Rect(0f, 0f, viewWidth, Mathf.Max(listRect.height, viewHeight));
+            Widgets.BeginScrollView(listRect, ref layerScroll, viewRect);
+
+            float y = 0f;
+            foreach (ModGroup group in groups)
+            {
+                Text.Font = GameFont.Tiny;
+                Rect groupHeader = new Rect(3f, y, viewWidth - 6f, HeaderHeight);
+                GUI.color = Widgets.SubtleGrayColor;
+                Widgets.Label(groupHeader, group.Name);
+                GUI.color = Color.white;
+                Text.Font = GameFont.Small;
+                y += HeaderHeight;
+
+                foreach (ApparelLayerDef layer in group.Layers)
+                {
+                    Rect row = new Rect(0f, y, viewWidth, LayerRowHeight);
+                    if (string.Equals(selectedDefName, layer.defName, StringComparison.Ordinal))
+                        Widgets.DrawHighlightSelected(row);
+                    Widgets.DrawHighlightIfMouseover(row);
+                    Rect label = new Rect(row.x + 7f, row.y + 2f, row.width - 14f, row.height - 4f);
+                    Widgets.Label(label, Text.ClampTextWithEllipsis(label, layer.LabelCap.ToString()));
+                    TooltipHandler.TipRegion(row,
+                        layer.LabelCap + "\nDefName: " + layer.defName
+                        + "\nMod: " + group.Name);
+                    if (Widgets.ButtonInvisible(row))
+                    {
+                        selectedDefName = layer.defName;
+                    }
+                    y += LayerRowHeight;
+                }
+                y += GroupGap;
+            }
+
+            if (groups.Count == 0)
+                Widgets.Label(new Rect(6f, 6f, viewWidth - 12f, 30f),
+                    "LillyApparelLayerManager.NoLayers".Translate());
+
+            Widgets.EndScrollView();
+        }
+
+        private List<ModGroup> BuildVisibleGroups()
+        {
+            IEnumerable<ApparelLayerDef> filtered = allLayers.Where(layer =>
+                Contains(layer.LabelCap.ToString(), search)
+                || Contains(layer.defName, search)
+                || Contains(ModName(layer.modContentPack), search)
+                || Contains(layer.modContentPack == null ? null : layer.modContentPack.PackageId, search));
+
+            List<ModGroup> groups = filtered
+                .GroupBy(layer => ModKey(layer.modContentPack), StringComparer.Ordinal)
+                .Select(group =>
+                {
+                    ModGroup entry = new ModGroup
+                    {
+                        Key = group.Key,
+                        Name = ModName(group.First().modContentPack)
+                    };
+                    entry.Layers.AddRange(group);
+                    return entry;
+                })
+                .ToList();
+
+            groups.Sort((a, b) =>
+            {
+                if (a.Key == "__CORE__" && b.Key != "__CORE__") return -1;
+                if (b.Key == "__CORE__" && a.Key != "__CORE__") return 1;
+                return StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name);
+            });
+            return groups;
+        }
+
+        private void DrawRuleEditor(Rect rect)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(12f);
+            ApparelLayerDef layer = GetSelectedLayer();
+            if (layer == null)
+            {
+                Widgets.Label(new Rect(inner.x, inner.y, inner.width, 34f),
+                    "LillyApparelLayerManager.SelectLayerForDefaults".Translate());
+                return;
+            }
+
+            RuleDraft draft = GetDraft(layer.defName);
+            float y = inner.y;
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 28f), layer.LabelCap.ToString());
+            Text.Font = GameFont.Small;
+            y += 28f;
+
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 20f),
+                "LillyApparelLayerManager.LayerIdentity".Translate(
+                    layer.defName, ModName(layer.modContentPack)));
+            Text.Font = GameFont.Small;
+            y += 24f;
+
+            Widgets.Label(new Rect(inner.x, y, inner.width, 22f),
+                draft.Configured
+                    ? "LillyApparelLayerManager.RuleConfigured".Translate()
+                    : "LillyApparelLayerManager.RuleUnconfigured".Translate());
+            y += 26f;
+
+            Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
+                "LillyApparelLayerManager.BodyCoverageGroup".Translate());
+            y += 24f;
+            foreach (ApparelRenderArea area in BodyAreas)
+            {
+                DrawAreaCheckbox(inner, ref y, layer.defName, draft, area);
+            }
+
+            y += 4f;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
+                "LillyApparelLayerManager.HeadCoverageGroup".Translate());
+            y += 24f;
+            foreach (ApparelRenderArea area in HeadAreas)
+            {
+                DrawAreaCheckbox(inner, ref y, layer.defName, draft, area);
+            }
+
+            y += 4f;
+            bool nextBehind = SettingsCheckboxRow.Draw(
+                new Rect(inner.x, y, inner.width, AreaRowHeight),
+                "LillyApparelLayerManager.BehindDefault".Translate(),
+                draft.Behind,
+                "LillyApparelLayerManager.BehindDefaultTooltip".Translate());
+            if (nextBehind != draft.Behind)
+            {
+                draft.Behind = nextBehind;
+                draft.Configured = true;
+                dirtyDefNames.Add(layer.defName);
+            }
+
+            Widgets.Label(
+                new Rect(inner.x, y + AreaRowHeight + 8f, inner.width, 42f),
+                "LillyApparelLayerManager.LayerRuleScopeNote".Translate());
+        }
+
+        private void DrawAreaCheckbox(
+            Rect inner,
+            ref float y,
+            string defName,
+            RuleDraft draft,
+            ApparelRenderArea area)
+        {
+            bool current = draft.Areas.Contains(area);
+            bool next = SettingsCheckboxRow.Draw(
+                new Rect(inner.x, y, inner.width, AreaRowHeight),
+                ("LillyApparelLayerManager.Area." + area).Translate(),
+                current,
+                ("LillyApparelLayerManager.AreaTooltip." + area).Translate());
+
+            if (next != current)
+            {
+                if (next)
+                    draft.Areas.Add(area);
+                else
+                    draft.Areas.Remove(area);
+
+                draft.Configured = true;
+                dirtyDefNames.Add(defName);
+            }
+            y += AreaRowHeight;
+        }
+
+        private void DrawFooter(Rect rect)
+        {
+            const float buttonWidth = 142f;
+            const float gap = 8f;
+            float totalWidth = buttonWidth * 3f + gap * 2f;
+            float x = rect.xMax - totalWidth;
+
+            bool canSave = dirtyDefNames.Count > 0;
+            if (Widgets.ButtonText(
+                new Rect(x, rect.y + 2f, buttonWidth, 32f),
+                "LillyApparelLayerManager.SaveRules".Translate(),
+                true, true, canSave))
+                SaveChanges();
+            x += buttonWidth + gap;
+
+            bool hasSelectedRule = !string.IsNullOrEmpty(selectedDefName)
+                && GetDraft(selectedDefName).Configured;
+            if (Widgets.ButtonText(
+                new Rect(x, rect.y + 2f, buttonWidth, 32f),
+                "LillyApparelLayerManager.RemoveRule".Translate(),
+                true, true, hasSelectedRule))
+                RemoveSelectedRule();
+            x += buttonWidth + gap;
+
+            if (Widgets.ButtonText(
+                new Rect(x, rect.y + 2f, buttonWidth, 32f),
+                "LillyApparelLayerManager.Close".Translate()))
+                Find.WindowStack.TryRemove(this, true);
+        }
+
+        private void SaveChanges()
+        {
+            if (dirtyDefNames.Count == 0)
+                return;
+
+            mod.Settings.LayerRenderDefaults ??= new List<ApparelLayerRenderDefault>();
+            foreach (string defName in dirtyDefNames)
+            {
+                RuleDraft draft = GetDraft(defName);
+                int index = mod.Settings.LayerRenderDefaults.FindIndex(entry =>
+                    entry != null && string.Equals(entry.DefName, defName, StringComparison.Ordinal));
+
+                if (!draft.Configured)
+                {
+                    if (index >= 0)
+                        mod.Settings.LayerRenderDefaults.RemoveAt(index);
+                    continue;
+                }
+
+                List<ApparelRenderArea> areas = draft.Areas
+                    .OrderBy(area => (int)area)
+                    .ToList();
+
+                if (index >= 0)
+                {
+                    ApparelLayerRenderDefault existing = mod.Settings.LayerRenderDefaults[index];
+                    existing.Areas = areas;
+                    existing.Behind = draft.Behind;
+                }
+                else
+                {
+                    mod.Settings.LayerRenderDefaults.Add(
+                        new ApparelLayerRenderDefault(defName, draft.Behind, areas.ToArray()));
+                }
+            }
+
+            mod.Settings.EnsureDefaults();
+            mod.WriteSettings();
+            dirtyDefNames.Clear();
+            Messages.Message(
+                "LillyApparelLayerManager.RulesSaved".Translate(),
+                MessageTypeDefOf.PositiveEvent,
+                false);
+        }
+
+        private void RemoveSelectedRule()
+        {
+            if (string.IsNullOrEmpty(selectedDefName))
+                return;
+
+            RuleDraft draft = GetDraft(selectedDefName);
+            draft.Configured = false;
+            draft.Behind = false;
+            draft.Areas.Clear();
+            dirtyDefNames.Add(selectedDefName);
+        }
+
+        private RuleDraft CreateDraft(string defName)
+        {
+            ApparelLayerRenderDefault saved = mod.Settings.LayerRenderDefaults.FirstOrDefault(entry =>
+                entry != null && string.Equals(entry.DefName, defName, StringComparison.Ordinal));
+            RuleDraft draft = new RuleDraft
+            {
+                Configured = saved != null,
+                Behind = saved != null && saved.Behind
+            };
+            if (saved != null && saved.Areas != null)
+            {
+                foreach (ApparelRenderArea area in saved.Areas)
+                    draft.Areas.Add(area);
+            }
+            return draft;
+        }
+
+        private RuleDraft GetDraft(string defName)
+        {
+            if (!drafts.TryGetValue(defName, out RuleDraft draft))
+            {
+                draft = CreateDraft(defName);
+                drafts[defName] = draft;
+            }
+            return draft;
+        }
+
+        private ApparelLayerDef GetSelectedLayer()
+        {
+            return string.IsNullOrEmpty(selectedDefName)
+                ? null
+                : allLayers.FirstOrDefault(layer => string.Equals(
+                    layer.defName, selectedDefName, StringComparison.Ordinal));
+        }
+
+        private void EnsureSelectedLayerVisible()
+        {
+            if (string.IsNullOrEmpty(selectedDefName)
+                || !allLayers.Any(layer => string.Equals(layer.defName, selectedDefName, StringComparison.Ordinal)
+                    && (Contains(layer.LabelCap.ToString(), search)
+                        || Contains(layer.defName, search)
+                        || Contains(ModName(layer.modContentPack), search)
+                        || Contains(layer.modContentPack == null ? null : layer.modContentPack.PackageId, search))))
+            {
+                selectedDefName = BuildVisibleGroups()
+                    .SelectMany(group => group.Layers)
+                    .Select(layer => layer.defName)
+                    .FirstOrDefault();
+            }
+        }
+
+        private static bool Contains(string value, string query)
+        {
+            return string.IsNullOrEmpty(query)
+                || (!string.IsNullOrEmpty(value)
+                    && value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        private static string ModKey(ModContentPack pack)
+        {
+            if (pack == null) return "__CORE__";
+            return string.IsNullOrWhiteSpace(pack.PackageId) ? pack.Name : pack.PackageId;
+        }
+
+        private static string ModName(ModContentPack pack)
+        {
+            return pack == null ? "Core" : pack.Name;
+        }
+    }
+}

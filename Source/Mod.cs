@@ -1,3 +1,4 @@
+using System;
 using Lilly.ApparelLayerManager.Runtime;
 using Lilly.ApparelLayerManager.Settings;
 using Lilly.ApparelLayerManager.UI;
@@ -27,7 +28,7 @@ namespace Lilly.ApparelLayerManager
                         if (changed > 0)
                             Log.Message("[Lilly Apparel Layer Manager] Loaded " + changed + " apparel layer order override(s).");
                     }
-                    catch (System.Exception ex)
+                    catch (Exception ex)
                     {
                         Log.Error("[Lilly Apparel Layer Manager] Failed to apply saved settings:\n" + ex);
                     }
@@ -47,12 +48,78 @@ namespace Lilly.ApparelLayerManager
         public override void DoSettingsWindowContents(Rect inRect)
         {
             base.DoSettingsWindowContents(inRect);
-            const float buttonHeight = 34f;
-            Rect openRect = new Rect(inRect.x, inRect.y, inRect.width, buttonHeight);
-            if (Widgets.ButtonText(openRect, "LillyApparelLayerManager.OpenManager".Translate()))
-                Find.WindowStack.Add(new ApparelLayerManagerWindow(this));
-            Rect descriptionRect = new Rect(inRect.x, openRect.yMax + 8f, inRect.width, 54f);
-            Widgets.Label(descriptionRect, "LillyApparelLayerManager.SettingsDescription".Translate());
+            Settings.EnsureDefaults();
+
+            const float sectionHeaderHeight = 24f;
+            const float buttonHeight = 32f;
+            const float buttonWidth = 228f;
+            const float gap = 6f;
+            float y = inRect.y + 2f;
+
+            DrawSectionHeader(
+                inRect, ref y,
+                "LillyApparelLayerManager.LayerOrderSection".Translate(),
+                "LillyApparelLayerManager.OpenManager".Translate(),
+                buttonWidth, buttonHeight,
+                () => Find.WindowStack.Add(new ApparelLayerManagerWindow(this)));
+            Widgets.Label(
+                new Rect(inRect.x, y, inRect.width, 34f),
+                "LillyApparelLayerManager.LayerOrderDescription".Translate());
+            y += 40f;
+
+            DrawSectionHeader(
+                inRect, ref y,
+                "LillyApparelLayerManager.RenderingDefaultsSection".Translate(),
+                "LillyApparelLayerManager.EditLayerDefaults".Translate(),
+                buttonWidth, buttonHeight,
+                () => Find.WindowStack.Add(new ApparelLayerRenderDefaultsWindow(this)));
+
+            bool oldGlobalCoverage = Settings.TreatApparelWithoutExtensionAsCoveringAllAreas;
+            bool newGlobalCoverage = SettingsCheckboxRow.Draw(
+                new Rect(inRect.x, y, inRect.width, 30f),
+                "LillyApparelLayerManager.TreatMissingExtensionAsAllAreas".Translate(),
+                oldGlobalCoverage,
+                "LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip".Translate());
+            if (newGlobalCoverage != oldGlobalCoverage)
+            {
+                Settings.TreatApparelWithoutExtensionAsCoveringAllAreas = newGlobalCoverage;
+                WriteSettings();
+            }
+            y += 34f;
+            Widgets.Label(
+                new Rect(inRect.x, y, inRect.width, 30f),
+                "LillyApparelLayerManager.RenderingDevelopmentNotice".Translate());
+            y += 34f + gap;
+
+            DrawSectionHeader(
+                inRect, ref y,
+                "LillyApparelLayerManager.HeadLayersSection".Translate(),
+                "LillyApparelLayerManager.EditHeadPatterns".Translate(),
+                buttonWidth, buttonHeight,
+                () => Find.WindowStack.Add(new HeadAttachedLayerPatternsWindow(this)));
+            Widgets.Label(
+                new Rect(inRect.x, y, inRect.width, sectionHeaderHeight),
+                "LillyApparelLayerManager.HeadPatternsSummary".Translate(
+                    Settings.HeadAttachedLayerPatterns.Count));
+        }
+
+        private static void DrawSectionHeader(
+            Rect inRect,
+            ref float y,
+            string title,
+            string buttonLabel,
+            float buttonWidth,
+            float buttonHeight,
+            Action onClick)
+        {
+            const float gap = 6f;
+            Rect titleRect = new Rect(inRect.x, y, Mathf.Max(1f, inRect.width - buttonWidth - gap), buttonHeight);
+            Rect buttonRect = new Rect(inRect.xMax - buttonWidth, y, buttonWidth, buttonHeight);
+            Text.Font = GameFont.Small;
+            Widgets.Label(titleRect, title);
+            if (Widgets.ButtonText(buttonRect, buttonLabel))
+                onClick?.Invoke();
+            y += buttonHeight + gap;
         }
     }
 }

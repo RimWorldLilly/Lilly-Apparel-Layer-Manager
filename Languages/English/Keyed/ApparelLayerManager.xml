@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LillyApparelLayerManager.SettingsCategory>Apparel Layer Manager</LillyApparelLayerManager.SettingsCategory>
-  <LillyApparelLayerManager.OpenManager>Open Layer Manager</LillyApparelLayerManager.OpenManager>
-  <LillyApparelLayerManager.SettingsDescription>Inspect and edit apparel layer draw order values added by loaded mods.</LillyApparelLayerManager.SettingsDescription>
+  <LillyApparelLayerManager.LayerOrderSection>Layer order</LillyApparelLayerManager.LayerOrderSection>
+  <LillyApparelLayerManager.OpenManager>Open layer order manager</LillyApparelLayerManager.OpenManager>
+  <LillyApparelLayerManager.LayerOrderDescription>Browse ApparelLayerDefs by source mod and edit their drawOrder values.</LillyApparelLayerManager.LayerOrderDescription>
+  <LillyApparelLayerManager.RenderingDefaultsSection>Rendering defaults</LillyApparelLayerManager.RenderingDefaultsSection>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>Treat apparel without an extension as covering all areas</LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>When enabled, apparel without ApparelRenderCoverageExtension covers every area in its own head or body render center. This takes priority over per-layer coverage defaults. Behind still uses the layer default. Rendering integration is in development.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
+  <LillyApparelLayerManager.EditLayerDefaults>Edit layer defaults</LillyApparelLayerManager.EditLayerDefaults>
+  <LillyApparelLayerManager.RenderingDevelopmentNotice>Rendering behavior is still in development; these settings are currently saved only.</LillyApparelLayerManager.RenderingDevelopmentNotice>
+  <LillyApparelLayerManager.HeadLayersSection>Head-attached layer classification</LillyApparelLayerManager.HeadLayersSection>
+  <LillyApparelLayerManager.EditHeadPatterns>Edit patterns</LillyApparelLayerManager.EditHeadPatterns>
+  <LillyApparelLayerManager.HeadPatternsSummary>Registered patterns: {0} (vanilla Overhead/EyeCover are always head-attached)</LillyApparelLayerManager.HeadPatternsSummary>
+
+  <LillyApparelLayerManager.OpenManagerLegacy>Open Layer Manager</LillyApparelLayerManager.OpenManagerLegacy>
   <LillyApparelLayerManager.WindowTitle>Apparel Layer Order Manager</LillyApparelLayerManager.WindowTitle>
   <LillyApparelLayerManager.Apply>Apply Now</LillyApparelLayerManager.Apply>
   <LillyApparelLayerManager.ResetAll>Reset All</LillyApparelLayerManager.ResetAll>
@@ -22,4 +33,49 @@
   <LillyApparelLayerManager.NoLayers>No ApparelLayerDefs to display.</LillyApparelLayerManager.NoLayers>
   <LillyApparelLayerManager.NoApparel>No apparel uses this layer.</LillyApparelLayerManager.NoApparel>
   <LillyApparelLayerManager.NoLayerSelected>Select a mod on the left, then select a layer in the center.</LillyApparelLayerManager.NoLayerSelected>
+
+  <LillyApparelLayerManager.LayerDefaultsWindowTitle>Per-ApparelLayerDef rendering defaults</LillyApparelLayerManager.LayerDefaultsWindowTitle>
+  <LillyApparelLayerManager.AvailableLayers>Available layers</LillyApparelLayerManager.AvailableLayers>
+  <LillyApparelLayerManager.LayerIdentity>DefName: {0} / Source mod: {1}</LillyApparelLayerManager.LayerIdentity>
+  <LillyApparelLayerManager.SelectLayerForDefaults>Select an ApparelLayerDef from the list on the left.</LillyApparelLayerManager.SelectLayerForDefaults>
+  <LillyApparelLayerManager.RuleConfigured>Rule configured</LillyApparelLayerManager.RuleConfigured>
+  <LillyApparelLayerManager.RuleUnconfigured>Unconfigured: this layer has no default coverage areas.</LillyApparelLayerManager.RuleUnconfigured>
+  <LillyApparelLayerManager.BodyCoverageGroup>Body areas</LillyApparelLayerManager.BodyCoverageGroup>
+  <LillyApparelLayerManager.HeadCoverageGroup>Head areas</LillyApparelLayerManager.HeadCoverageGroup>
+  <LillyApparelLayerManager.BehindDefault>Draw apparel from this layer behind its render center</LillyApparelLayerManager.BehindDefault>
+  <LillyApparelLayerManager.BehindDefaultTooltip>For body layers, places apparel behind the body render center. For head layers, places apparel behind the head render center. Rendering integration is still in development.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.LayerRuleScopeNote>This rule is a fallback for apparel without a ThingDef extension. A ThingDef ApparelRenderCoverageExtension takes priority over this rule.</LillyApparelLayerManager.LayerRuleScopeNote>
+  <LillyApparelLayerManager.SaveRules>Save changes</LillyApparelLayerManager.SaveRules>
+  <LillyApparelLayerManager.RemoveRule>Remove rule</LillyApparelLayerManager.RemoveRule>
+  <LillyApparelLayerManager.Close>Close</LillyApparelLayerManager.Close>
+  <LillyApparelLayerManager.RulesSaved>Layer rendering defaults saved.</LillyApparelLayerManager.RulesSaved>
+
+  <LillyApparelLayerManager.Area.TorsoUpper>Upper-body area</LillyApparelLayerManager.Area.TorsoUpper>
+  <LillyApparelLayerManager.Area.TorsoLower>Lower-body area</LillyApparelLayerManager.Area.TorsoLower>
+  <LillyApparelLayerManager.Area.ChestAccessory>Chest accessory area</LillyApparelLayerManager.Area.ChestAccessory>
+  <LillyApparelLayerManager.Area.WaistAccessory>Waist accessory area</LillyApparelLayerManager.Area.WaistAccessory>
+  <LillyApparelLayerManager.Area.BackAccessory>Back accessory area</LillyApparelLayerManager.Area.BackAccessory>
+  <LillyApparelLayerManager.Area.Eyes>Eye area</LillyApparelLayerManager.Area.Eyes>
+  <LillyApparelLayerManager.Area.Ears>Ear area</LillyApparelLayerManager.Area.Ears>
+  <LillyApparelLayerManager.Area.HeadTop>Top-of-head area</LillyApparelLayerManager.Area.HeadTop>
+
+  <LillyApparelLayerManager.AreaTooltip.TorsoUpper>TorsoUpper</LillyApparelLayerManager.AreaTooltip.TorsoUpper>
+  <LillyApparelLayerManager.AreaTooltip.TorsoLower>TorsoLower</LillyApparelLayerManager.AreaTooltip.TorsoLower>
+  <LillyApparelLayerManager.AreaTooltip.ChestAccessory>ChestAccessory</LillyApparelLayerManager.AreaTooltip.ChestAccessory>
+  <LillyApparelLayerManager.AreaTooltip.WaistAccessory>WaistAccessory</LillyApparelLayerManager.AreaTooltip.WaistAccessory>
+  <LillyApparelLayerManager.AreaTooltip.BackAccessory>BackAccessory</LillyApparelLayerManager.AreaTooltip.BackAccessory>
+  <LillyApparelLayerManager.AreaTooltip.Eyes>Eyes</LillyApparelLayerManager.AreaTooltip.Eyes>
+  <LillyApparelLayerManager.AreaTooltip.Ears>Ears</LillyApparelLayerManager.AreaTooltip.Ears>
+  <LillyApparelLayerManager.AreaTooltip.HeadTop>HeadTop</LillyApparelLayerManager.AreaTooltip.HeadTop>
+
+  <LillyApparelLayerManager.HeadPatternsWindowTitle>Custom head-layer patterns</LillyApparelLayerManager.HeadPatternsWindowTitle>
+  <LillyApparelLayerManager.HeadPatternsExplanation>* matches any sequence, and ? matches one character. Patterns are matched against the entire DefName, case-insensitively. Vanilla Overhead and EyeCover are always head-attached.</LillyApparelLayerManager.HeadPatternsExplanation>
+  <LillyApparelLayerManager.AddPattern>Add pattern</LillyApparelLayerManager.AddPattern>
+  <LillyApparelLayerManager.RemovePattern>Remove</LillyApparelLayerManager.RemovePattern>
+  <LillyApparelLayerManager.NoHeadPatterns>No custom patterns are registered. Vanilla head layers remain recognized.</LillyApparelLayerManager.NoHeadPatterns>
+  <LillyApparelLayerManager.RestoreDefaultPatterns>Restore defaults</LillyApparelLayerManager.RestoreDefaultPatterns>
+  <LillyApparelLayerManager.SavePatterns>Save patterns</LillyApparelLayerManager.SavePatterns>
+  <LillyApparelLayerManager.EmptyPatternRejected>Blank patterns cannot be saved.</LillyApparelLayerManager.EmptyPatternRejected>
+  <LillyApparelLayerManager.DuplicatePatternRejected>Duplicate pattern: {0}</LillyApparelLayerManager.DuplicatePatternRejected>
+  <LillyApparelLayerManager.PatternsSaved>Saved {0} head-layer pattern(s).</LillyApparelLayerManager.PatternsSaved>
 </LanguageData>

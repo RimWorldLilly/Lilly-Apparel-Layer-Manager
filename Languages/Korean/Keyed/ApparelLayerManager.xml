@@ -1,14 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LillyApparelLayerManager.SettingsCategory>의류 레이어 관리자</LillyApparelLayerManager.SettingsCategory>
-  <LillyApparelLayerManager.OpenManager>레이어 관리자 열기</LillyApparelLayerManager.OpenManager>
-  <LillyApparelLayerManager.SettingsDescription>여러 모드가 추가한 의류 레이어의 그리기 순서를 확인하고 편집합니다.</LillyApparelLayerManager.SettingsDescription>
+  <LillyApparelLayerManager.LayerOrderSection>레이어 순서</LillyApparelLayerManager.LayerOrderSection>
+  <LillyApparelLayerManager.OpenManager>레이어 순서 관리자 열기</LillyApparelLayerManager.OpenManager>
+  <LillyApparelLayerManager.LayerOrderDescription>모드별 ApparelLayerDef를 탐색하고 drawOrder를 편집합니다.</LillyApparelLayerManager.LayerOrderDescription>
+  <LillyApparelLayerManager.RenderingDefaultsSection>렌더링 기본 동작</LillyApparelLayerManager.RenderingDefaultsSection>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>Extension이 없는 의류는 전체 영역을 가리는 것으로 취급</LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>활성화하면 ApparelRenderCoverageExtension이 없는 의류는 자신의 머리 또는 몸통 렌더 중심 안의 모든 영역을 가립니다. ApparelLayerDef별 영역 설정보다 우선합니다. Behind는 레이어 기본값을 사용합니다. 렌더링 연결은 아직 개발 중입니다.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
+  <LillyApparelLayerManager.EditLayerDefaults>레이어 기본값 편집</LillyApparelLayerManager.EditLayerDefaults>
+  <LillyApparelLayerManager.RenderingDevelopmentNotice>렌더링 동작은 아직 개발 중이며 현재 설정은 저장만 됩니다.</LillyApparelLayerManager.RenderingDevelopmentNotice>
+  <LillyApparelLayerManager.HeadLayersSection>머리 장착 레이어 판정</LillyApparelLayerManager.HeadLayersSection>
+  <LillyApparelLayerManager.EditHeadPatterns>패턴 편집</LillyApparelLayerManager.EditHeadPatterns>
+  <LillyApparelLayerManager.HeadPatternsSummary>등록된 패턴: {0}개 (바닐라 Overhead/EyeCover는 항상 머리 레이어)</LillyApparelLayerManager.HeadPatternsSummary>
+
+  <LillyApparelLayerManager.OpenManagerLegacy>레이어 관리자 열기</LillyApparelLayerManager.OpenManagerLegacy>
   <LillyApparelLayerManager.WindowTitle>의류 레이어 순서 관리</LillyApparelLayerManager.WindowTitle>
   <LillyApparelLayerManager.Apply>즉시 적용</LillyApparelLayerManager.Apply>
   <LillyApparelLayerManager.ResetAll>전체 초기화</LillyApparelLayerManager.ResetAll>
   <LillyApparelLayerManager.DiscardChanges>변경 취소</LillyApparelLayerManager.DiscardChanges>
   <LillyApparelLayerManager.ApplyTooltip>모든 레이어의 입력값을 검증하고 저장한 뒤 현재 게임에 적용합니다.</LillyApparelLayerManager.ApplyTooltip>
-  <LillyApparelLayerManager.ResetAllConfirmation>모든 레이어의 저장된 변경값을 삭제하고 원래 drawOrder 값으로 복원할까요?</LillyApparelLayerManager.ResetAllConfirmation>
+  <LillyApparelLayerManager.ResetAllConfirmation>모든 레이어 설정을 초기화하고 원래 drawOrder 값으로 복원할까요?</LillyApparelLayerManager.ResetAllConfirmation>
   <LillyApparelLayerManager.AppliedCount>{0}개 레이어의 drawOrder 변경을 적용했습니다.</LillyApparelLayerManager.AppliedCount>
   <LillyApparelLayerManager.ResetDone>저장된 레이어 변경값을 초기화했습니다. 런타임 변경 {0}개.</LillyApparelLayerManager.ResetDone>
   <LillyApparelLayerManager.InvalidDrawOrder>모든 레이어 설정값은 정수여야 합니다. 입력값을 확인하세요.</LillyApparelLayerManager.InvalidDrawOrder>
@@ -22,4 +33,49 @@
   <LillyApparelLayerManager.NoLayers>표시할 ApparelLayerDef가 없습니다.</LillyApparelLayerManager.NoLayers>
   <LillyApparelLayerManager.NoApparel>이 레이어를 사용하는 의류가 없습니다.</LillyApparelLayerManager.NoApparel>
   <LillyApparelLayerManager.NoLayerSelected>왼쪽에서 모드를 선택한 뒤 중앙에서 레이어를 선택하세요.</LillyApparelLayerManager.NoLayerSelected>
+
+  <LillyApparelLayerManager.LayerDefaultsWindowTitle>ApparelLayerDef별 렌더링 기본값</LillyApparelLayerManager.LayerDefaultsWindowTitle>
+  <LillyApparelLayerManager.AvailableLayers>사용 가능한 레이어</LillyApparelLayerManager.AvailableLayers>
+  <LillyApparelLayerManager.LayerIdentity>DefName: {0} / 소유 모드: {1}</LillyApparelLayerManager.LayerIdentity>
+  <LillyApparelLayerManager.SelectLayerForDefaults>왼쪽 목록에서 ApparelLayerDef를 선택하세요.</LillyApparelLayerManager.SelectLayerForDefaults>
+  <LillyApparelLayerManager.RuleConfigured>규칙 설정됨</LillyApparelLayerManager.RuleConfigured>
+  <LillyApparelLayerManager.RuleUnconfigured>미설정: 이 레이어는 기본 가림 영역이 없습니다.</LillyApparelLayerManager.RuleUnconfigured>
+  <LillyApparelLayerManager.BodyCoverageGroup>몸통 영역</LillyApparelLayerManager.BodyCoverageGroup>
+  <LillyApparelLayerManager.HeadCoverageGroup>머리 영역</LillyApparelLayerManager.HeadCoverageGroup>
+  <LillyApparelLayerManager.BehindDefault>이 레이어 의류를 해당 렌더 중심 뒤에 그리기</LillyApparelLayerManager.BehindDefault>
+  <LillyApparelLayerManager.BehindDefaultTooltip>몸통 레이어는 몸통 렌더 중심 뒤에, 머리 레이어는 머리 렌더 중심 뒤에 배치하도록 설정합니다. 실제 렌더링 연결은 아직 개발 중입니다.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.LayerRuleScopeNote>이 설정은 ThingDef 확장 속성이 없는 의류에만 기본값으로 사용됩니다. 개별 의류의 ApparelRenderCoverageExtension은 이 규칙보다 우선합니다.</LillyApparelLayerManager.LayerRuleScopeNote>
+  <LillyApparelLayerManager.SaveRules>변경 저장</LillyApparelLayerManager.SaveRules>
+  <LillyApparelLayerManager.RemoveRule>규칙 제거</LillyApparelLayerManager.RemoveRule>
+  <LillyApparelLayerManager.Close>닫기</LillyApparelLayerManager.Close>
+  <LillyApparelLayerManager.RulesSaved>레이어 렌더링 기본값을 저장했습니다.</LillyApparelLayerManager.RulesSaved>
+
+  <LillyApparelLayerManager.Area.TorsoUpper>상의 영역</LillyApparelLayerManager.Area.TorsoUpper>
+  <LillyApparelLayerManager.Area.TorsoLower>하의 영역</LillyApparelLayerManager.Area.TorsoLower>
+  <LillyApparelLayerManager.Area.ChestAccessory>가슴 악세서리 영역</LillyApparelLayerManager.Area.ChestAccessory>
+  <LillyApparelLayerManager.Area.WaistAccessory>허리 악세서리 영역</LillyApparelLayerManager.Area.WaistAccessory>
+  <LillyApparelLayerManager.Area.BackAccessory>등 악세서리 영역</LillyApparelLayerManager.Area.BackAccessory>
+  <LillyApparelLayerManager.Area.Eyes>눈 영역</LillyApparelLayerManager.Area.Eyes>
+  <LillyApparelLayerManager.Area.Ears>귀 영역</LillyApparelLayerManager.Area.Ears>
+  <LillyApparelLayerManager.Area.HeadTop>머리 위 영역</LillyApparelLayerManager.Area.HeadTop>
+
+  <LillyApparelLayerManager.AreaTooltip.TorsoUpper>TorsoUpper</LillyApparelLayerManager.AreaTooltip.TorsoUpper>
+  <LillyApparelLayerManager.AreaTooltip.TorsoLower>TorsoLower</LillyApparelLayerManager.AreaTooltip.TorsoLower>
+  <LillyApparelLayerManager.AreaTooltip.ChestAccessory>ChestAccessory</LillyApparelLayerManager.AreaTooltip.ChestAccessory>
+  <LillyApparelLayerManager.AreaTooltip.WaistAccessory>WaistAccessory</LillyApparelLayerManager.AreaTooltip.WaistAccessory>
+  <LillyApparelLayerManager.AreaTooltip.BackAccessory>BackAccessory</LillyApparelLayerManager.AreaTooltip.BackAccessory>
+  <LillyApparelLayerManager.AreaTooltip.Eyes>Eyes</LillyApparelLayerManager.AreaTooltip.Eyes>
+  <LillyApparelLayerManager.AreaTooltip.Ears>Ears</LillyApparelLayerManager.AreaTooltip.Ears>
+  <LillyApparelLayerManager.AreaTooltip.HeadTop>HeadTop</LillyApparelLayerManager.AreaTooltip.HeadTop>
+
+  <LillyApparelLayerManager.HeadPatternsWindowTitle>커스텀 머리 레이어 패턴</LillyApparelLayerManager.HeadPatternsWindowTitle>
+  <LillyApparelLayerManager.HeadPatternsExplanation>*는 임의 길이 문자열, ?는 임의의 한 문자입니다. DefName 전체를 대소문자 구분 없이 비교합니다. 바닐라 Overhead와 EyeCover는 항상 머리 레이어입니다.</LillyApparelLayerManager.HeadPatternsExplanation>
+  <LillyApparelLayerManager.AddPattern>패턴 추가</LillyApparelLayerManager.AddPattern>
+  <LillyApparelLayerManager.RemovePattern>삭제</LillyApparelLayerManager.RemovePattern>
+  <LillyApparelLayerManager.NoHeadPatterns>등록된 사용자 패턴이 없습니다. 바닐라 머리 레이어는 계속 인식됩니다.</LillyApparelLayerManager.NoHeadPatterns>
+  <LillyApparelLayerManager.RestoreDefaultPatterns>기본 패턴 복원</LillyApparelLayerManager.RestoreDefaultPatterns>
+  <LillyApparelLayerManager.SavePatterns>패턴 저장</LillyApparelLayerManager.SavePatterns>
+  <LillyApparelLayerManager.EmptyPatternRejected>빈 패턴은 저장할 수 없습니다.</LillyApparelLayerManager.EmptyPatternRejected>
+  <LillyApparelLayerManager.DuplicatePatternRejected>중복 패턴입니다: {0}</LillyApparelLayerManager.DuplicatePatternRejected>
+  <LillyApparelLayerManager.PatternsSaved>머리 레이어 패턴 {0}개를 저장했습니다.</LillyApparelLayerManager.PatternsSaved>
 </LanguageData>

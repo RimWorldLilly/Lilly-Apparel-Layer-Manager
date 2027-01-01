@@ -55,3 +55,10 @@ Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-onl
 ## Modder integration guide
 
 See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML extension schema and its current development status. Rendering integration is still in development.
+
+
+## Rendering settings (development)
+
+Mod Options now exposes per-ApparelLayerDef semantic coverage and Behind defaults, extension-less apparel handling, and custom head-layer patterns. **The settings UI and persistence model are present, but runtime render-node integration is still in development.** Do not expect these settings to change rendering until that work is complete.
+
+For XML integration examples, see the [Korean modder guide](MODDING_GUIDE.ko.md) or [English modder guide](MODDING_GUIDE.en.md).

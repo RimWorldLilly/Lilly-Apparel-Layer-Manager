@@ -55,3 +55,10 @@ Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-onl
 ## 모더 통합 가이드
 
 ThingDef XML 확장 형식과 현재 개발 상태는 [모더 통합 가이드](MODDING_GUIDE.ko.md)에서 확인할 수 있습니다. 렌더링 연동은 아직 개발 중입니다.
+
+
+## 렌더링 설정 준비
+
+Mod Options에서 ApparelLayerDef별 의미 영역과 Behind 기본값, Extension 없는 의류 처리, 커스텀 머리 레이어 패턴을 설정할 수 있습니다. **현재 이 설정 UI와 저장 모델은 준비되었지만 실제 렌더 노드 적용은 아직 개발 중입니다.** 적용 완료 전에는 렌더링 변경을 기대하지 마십시오.
+
+모더용 XML 통합 예제는 [한국어 모더 통합 가이드](MODDING_GUIDE.ko.md)와 [영어 모더 통합 가이드](MODDING_GUIDE.en.md)를 참조하십시오.
