@@ -6,8 +6,7 @@
 
 - Target game: RimWorld 1.7
 - Manager PackageId: `Lilly.ApparelLayerManager`
-- Recommended data extension class: `Lilly.ALM.RenderExtension` (usable on both ThingDef apparel and ApparelLayerDef)
-- Legacy classes `Lilly.ApparelLayerManager.ApparelRenderCoverageExtension` (ThingDef) and `Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension` (ApparelLayerDef) remain supported. Existing XML keeps working unchanged.
+- Data extension class: `Lilly.ALM.RenderExtension` (usable on both ThingDef apparel and ApparelLayerDef)
 - A consuming mod must declare the Manager as a required dependency and load after it. The Manager itself requires Harmony 3.0 (PackageId: brrainz.harmony).
 
 Example About.xml dependency:
@@ -39,6 +38,7 @@ One class can be attached to both apparel ThingDefs and ApparelLayerDefs. **Omit
     <southBehind>true</southBehind>
     <renderOrder>350</renderOrder>
     <southOrder>320</southOrder>
+    <southVisible>false</southVisible>
   </li>
 </modExtensions>
 ```
@@ -50,10 +50,12 @@ One class can be attached to both apparel ThingDefs and ApparelLayerDefs. **Omit
 | `<northBehind>` `<eastBehind>` `<southBehind>` `<westBehind>` | Directional Behind. Declare only the facings you need | Fall back to common value, then layer directional value |
 | `<renderOrder>` | Common render order (0-100) | Inherit layer common value, then vanilla |
 | `<northOrder>` … `<westOrder>` | Directional render order | Fall back to common value |
+| `<visible>` | Common visibility for all facings. `false` skips rendering for that facing | Treated as visible; layer directional value is checked |
+| `<northVisible>` … `<westVisible>` | Directional visibility | Fall back to common value, then layer directional value |
 
 - Comma-separating `areas` declares multiple regions on one line.
 - A directional Behind field overrides the common `<behind>` value.
-- `visibilityByRotation` (directional visibility) is not part of the unified class. Use the legacy class for it (see 11.3).
+- A directional visibility field (`<southVisible>false</southVisible>`) overrides the common `<visible>` value. See 11.3.
 
 ### Inheritance precedence
 
@@ -74,7 +76,7 @@ Add the unified extension to the apparel ThingDef's `modExtensions`:
 
 - `areas`: the semantic regions this apparel covers. Multiple values are comma-separated.
 - Omitting the `areas` element inherits the union of all defaults from the apparel's `apparel.layers`.
-- In the unified class, an empty `<areas></areas>` means no coverage. The legacy empty `<areas />` list has the same explicit-override meaning.
+- An empty `<areas></areas>` means no coverage.
 - `behind` requests rendering behind the base pawn graphic in the matching head/body render center. If omitted, the inherited value is used.
 - If the extension itself is absent, the global all-area option applies when enabled; otherwise the apparel inherits the union of its layer defaults.
 
@@ -96,40 +98,10 @@ This extension supplies defaults to apparel using the layer when the apparel doe
 Layer-default precedence:
 
 1. The layer's user override saved by Manager Mod Options.
-2. The `Lilly.ALM.RenderExtension` or legacy `ApparelLayerRenderDefaultsExtension` on the `ApparelLayerDef`.
+2. The `Lilly.ALM.RenderExtension` on the `ApparelLayerDef`.
 3. No coverage areas when neither source defines a value.
 
 Explicit ThingDef `areas` take priority over layer defaults. If the ThingDef extension exists but omits the `areas` element, the apparel inherits the union of defaults from all of its `apparel.layers`.
-
-### Legacy classes (still supported)
-
-Existing XML keeps working. When both classes are present, values explicitly set on the legacy class win and the unified class fills omitted fields.
-
-Legacy ThingDef class:
-
-```xml
-<modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>true</Behind>
-  </li>
-</modExtensions>
-```
-
-Legacy ApparelLayerDef class:
-
-```xml
-<modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>false</Behind>
-  </li>
-</modExtensions>
-```
 
 ## 4. Supported area identifiers
 
@@ -262,13 +234,13 @@ Public API:
 
 The XML class name, enum identifiers, and field names in this document are public contracts used by external Defs. Review compatibility before renaming them or removing area values, and update this guide and consumer examples in the same change. When a public C# utility API is added, document its signatures and usage conditions here.
 
-The unified class `Lilly.ALM.RenderExtension` is the new notation; the two legacy classes are retained for compatibility. Legacy fields (`Behind`, `behindByRotation`, `renderOrderByRotation`, `visibilityByRotation`) keep working. The `inheritLayerBehindDefaultsForMissingRotations` flag no longer affects resolution and does not need to be written in new XML (leaving it in existing XML is harmless).
+`Lilly.ALM.RenderExtension` is the only public notation. The previous classes (`ApparelRenderCoverageExtension`, `ApparelLayerRenderDefaultsExtension`) and the entry-list fields (`behindByRotation`, `renderOrderByRotation`, `visibilityByRotation`) have been removed, so existing XML must be migrated to the unified notation in this guide.
 
 ## 11. Directional rendering settings
 
 The Manager can independently control apparel Behind depth, relative render order, and visibility for each pawn facing. Directions use the pawn's facing: **North** is the back view, **South** is the front view, and **East**/**West** are the two side views. During crawling head flips, the effective direction follows the apparel worker's actual `LayerFor` behavior. For south-facing crawling, vanilla changes the render parms to `facing=North` and `flipHead=true`; head apparel and body apparel with `oppositeFacingLayerWhenFlipped=true` therefore resolve directional Behind/Render Order against South. Body apparel without that property keeps North.
 
-Defaults can be supplied by an ApparelLayerDef. Individual apparel can override them on its ThingDef. The recommended notation is the unified class `Lilly.ALM.RenderExtension`. The legacy entry-list notation (`behindByRotation`, etc.) remains supported.
+Defaults can be supplied by an ApparelLayerDef. Individual apparel can override them on its ThingDef. The only notation is the unified class `Lilly.ALM.RenderExtension`.
 
 ### 11.1 Directional Behind
 
@@ -291,29 +263,6 @@ Fields:
 - **behind**: common value used for all facings.
 - **northBehind / eastBehind / southBehind / westBehind**: override the common value for the listed facing only. Facings without a field use the common value, then the layer directional value.
 
-The legacy notation behaves identically:
-
-~~~xml
-<modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>false</Behind>
-    <behindByRotation>
-      <li>
-        <rotation>North</rotation>
-        <behind>true</behind>
-      </li>
-      <li>
-        <rotation>South</rotation>
-        <behind>false</behind>
-      </li>
-    </behindByRotation>
-  </li>
-</modExtensions>
-~~~
-
 When no ThingDef extension is present, the final ApparelLayerDef's Manager user settings, mod-authored directional values, and common Behind default are applied. A ThingDef extension takes priority through its common and directional Behind values. The Manager's layer-default editor also supports a common value and four directional overrides. Each direction cycles through use common value, behind body/head, and normal order.
 
 ### 11.2 Directional Render Order
@@ -333,23 +282,16 @@ Unified notation example:
 </modExtensions>
 ~~~
 
-The legacy `renderOrderByRotation` entry list remains supported.
-
 Precedence: ThingDef directional value → ThingDef common value → final ApparelLayerDef directional default → layer common default → vanilla. A facing with **Behind=true** is capped behind its matching body/head center regardless of its render order.
 
 ### 11.3 Directional Visibility
 
-A **visibilityByRotation** entry with **visible=false** omits the apparel render node for that facing. Missing entries inherit the layer default; if no layer default exists, the apparel remains visible. This field is not part of the unified class; use the legacy class.
+**visible=false** omits the apparel render node for all facings. Directional fields (`northVisible`, `eastVisible`, `southVisible`, `westVisible`) override the common value for the listed facing only. Facings without a field inherit the layer default; if no layer default exists, the apparel remains visible.
 
 ~~~xml
 <modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <visibilityByRotation>
-      <li>
-        <rotation>North</rotation>
-        <visible>false</visible>
-      </li>
-    </visibilityByRotation>
+  <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+    <northVisible>false</northVisible>
   </li>
 </modExtensions>
 ~~~
@@ -366,7 +308,7 @@ Render Order values increase from the item drawn first (farther back) to the ite
 | Back (North) | Coat → cape → back accessory | 30 → 40 → 50 |
 | Side (East/West) | Coat → cape → chest/back accessories | 30 → 40 → 50 |
 
-Higher values render in front. To hide the coat in a selected facing, add **visible=false** for that facing under **visibilityByRotation**. Apparel without a custom value retains vanilla ordering, so use a consistent numeric scheme for all apparel that must participate in the same custom order group.
+Higher values render in front. To hide the coat in a selected facing, set that facing's **visible** field to `false`. Apparel without a custom value retains vanilla ordering, so use a consistent numeric scheme for all apparel that must participate in the same custom order group.
 
 ### 11.5 Public API
 

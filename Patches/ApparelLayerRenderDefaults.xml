@@ -7,12 +7,9 @@
         <match Class="PatchOperationAdd">
           <xpath>Defs/ApparelLayerDef[defName="Middle"]/modExtensions</xpath>
           <value>
-            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>TorsoUpper</li>
-                <li>TorsoLower</li>
-              </areas>
-              <Behind>true</Behind>
+            <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+              <areas>TorsoUpper,TorsoLower</areas>
+              <behind>true</behind>
             </li>
           </value>
         </match>
@@ -20,13 +17,10 @@
           <xpath>Defs/ApparelLayerDef[defName="Middle"]</xpath>
           <value>
             <modExtensions>
-              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>TorsoUpper</li>
-                <li>TorsoLower</li>
-              </areas>
-              <Behind>true</Behind>
-            </li>
+              <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+                <areas>TorsoUpper,TorsoLower</areas>
+                <behind>true</behind>
+              </li>
             </modExtensions>
           </value>
         </nomatch>
@@ -36,12 +30,9 @@
         <match Class="PatchOperationAdd">
           <xpath>Defs/ApparelLayerDef[defName="Shell"]/modExtensions</xpath>
           <value>
-            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>TorsoUpper</li>
-                <li>TorsoLower</li>
-              </areas>
-              <Behind>true</Behind>
+            <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+              <areas>TorsoUpper,TorsoLower</areas>
+              <behind>true</behind>
             </li>
           </value>
         </match>
@@ -49,13 +40,10 @@
           <xpath>Defs/ApparelLayerDef[defName="Shell"]</xpath>
           <value>
             <modExtensions>
-              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>TorsoUpper</li>
-                <li>TorsoLower</li>
-              </areas>
-              <Behind>true</Behind>
-            </li>
+              <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+                <areas>TorsoUpper,TorsoLower</areas>
+                <behind>true</behind>
+              </li>
             </modExtensions>
           </value>
         </nomatch>
@@ -65,11 +53,9 @@
         <match Class="PatchOperationAdd">
           <xpath>Defs/ApparelLayerDef[defName="Belt"]/modExtensions</xpath>
           <value>
-            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>WaistAccessory</li>
-              </areas>
-              <Behind>false</Behind>
+            <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+              <areas>WaistAccessory</areas>
+              <behind>false</behind>
             </li>
           </value>
         </match>
@@ -77,12 +63,10 @@
           <xpath>Defs/ApparelLayerDef[defName="Belt"]</xpath>
           <value>
             <modExtensions>
-              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>WaistAccessory</li>
-              </areas>
-              <Behind>false</Behind>
-            </li>
+              <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+                <areas>WaistAccessory</areas>
+                <behind>false</behind>
+              </li>
             </modExtensions>
           </value>
         </nomatch>
@@ -92,11 +76,9 @@
         <match Class="PatchOperationAdd">
           <xpath>Defs/ApparelLayerDef[defName="Overhead"]/modExtensions</xpath>
           <value>
-            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>HeadTop</li>
-              </areas>
-              <Behind>false</Behind>
+            <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+              <areas>HeadTop</areas>
+              <behind>false</behind>
             </li>
           </value>
         </match>
@@ -104,12 +86,10 @@
           <xpath>Defs/ApparelLayerDef[defName="Overhead"]</xpath>
           <value>
             <modExtensions>
-              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>HeadTop</li>
-              </areas>
-              <Behind>false</Behind>
-            </li>
+              <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+                <areas>HeadTop</areas>
+                <behind>false</behind>
+              </li>
             </modExtensions>
           </value>
         </nomatch>
@@ -119,11 +99,9 @@
         <match Class="PatchOperationAdd">
           <xpath>Defs/ApparelLayerDef[defName="EyeCover"]/modExtensions</xpath>
           <value>
-            <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>Eyes</li>
-              </areas>
-              <Behind>false</Behind>
+            <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+              <areas>Eyes</areas>
+              <behind>false</behind>
             </li>
           </value>
         </match>
@@ -131,12 +109,10 @@
           <xpath>Defs/ApparelLayerDef[defName="EyeCover"]</xpath>
           <value>
             <modExtensions>
-              <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-              <areas>
-                <li>Eyes</li>
-              </areas>
-              <Behind>false</Behind>
-            </li>
+              <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+                <areas>Eyes</areas>
+                <behind>false</behind>
+              </li>
             </modExtensions>
           </value>
         </nomatch>

@@ -492,15 +492,20 @@ namespace Lilly.ApparelLayerManager.UI
                 return draft;
             }
 
-            ApparelLayerRenderDefaultsExtension modDefaults =
-                layer != null ? layer.GetModExtension<ApparelLayerRenderDefaultsExtension>() : null;
+            RenderExtension modDefaults =
+                layer != null ? layer.GetModExtension<RenderExtension>() : null;
             if (modDefaults != null)
             {
                 draft.Configured = true;
-                draft.Behind = modDefaults.Behind;
+                draft.Behind = modDefaults.behind.HasValue && modDefaults.behind.Value;
                 draft.SourceKey = "LillyApparelLayerManager.RuleSourceModDefault";
-                AddDraftAreas(draft, modDefaults.areas);
-                AddDraftBehind(draft, modDefaults.behindByRotation);
+                AddDraftAreas(draft, modDefaults.ParsedAreas);
+                for (int i = 0; i < 4; i++)
+                {
+                    bool? defBehind = modDefaults.BehindForIndex(i);
+                    if (defBehind.HasValue)
+                        draft.DirectionalBehind[i] = defBehind.Value;
+                }
                 return draft;
             }
 

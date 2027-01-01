@@ -102,6 +102,6 @@ Mod Options의 머리 레이어 패턴은 DefName 전체에 `*`와 `?` 와일드
 ## 방향별 렌더링
 
 - 레이어 기본값과 개별 의류의 방향별 Behind를 지원합니다. Manager 레이어 기본값 UI에서 네 방향을 각각 설정할 수 있습니다.
-- **renderOrder** / **renderOrderByRotation**은 의류 사이의 방향별 앞뒤 순서를 지정합니다.
-- **visibilityByRotation**은 특정 방향에서 의류 렌더 노드를 표시하지 않도록 합니다.
+- **renderOrder**와 방향별 **northOrder/eastOrder/southOrder/westOrder**는 의류 사이의 방향별 앞뒤 순서를 지정합니다.
+- **visible**과 방향별 **northVisible/eastVisible/southVisible/westVisible**은 특정 방향에서 의류 렌더 노드를 표시하지 않도록 합니다.
 - 공개 XML 형식과 우선순위는 [모더 통합 가이드](MODDING_GUIDE.ko.md)의 방향별 렌더링 설정을 참조하십시오.

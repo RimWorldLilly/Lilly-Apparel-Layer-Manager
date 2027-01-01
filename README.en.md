@@ -102,6 +102,6 @@ For the public C# classifier and additional examples, see the [English modder in
 ## Directional rendering
 
 - Layer defaults and apparel-specific directional Behind overrides are supported. The Manager layer-default editor can configure each facing.
-- **renderOrder** / **renderOrderByRotation** control the relative front/back order between apparel for each facing.
-- **visibilityByRotation** can omit an apparel render node in a selected facing.
+- **renderOrder** and the directional **northOrder/eastOrder/southOrder/westOrder** fields control the relative front/back order between apparel for each facing.
+- **visible** and the directional **northVisible/eastVisible/southVisible/westVisible** fields can omit an apparel render node in a selected facing.
 - See the [modder integration guide](MODDING_GUIDE.en.md) for the XML schema and precedence rules.

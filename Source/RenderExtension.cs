@@ -7,9 +7,8 @@ namespace Lilly.ApparelLayerManager
     /// <summary>
     /// Short-form unified render extension usable on both ThingDef apparel and
     /// ApparelLayerDef. Directional values use flat fields instead of entry lists:
-    /// <c>&lt;southBehind&gt;true&lt;/southBehind&gt;</c>. Omitted fields inherit.
-    /// Legacy classes ApparelRenderCoverageExtension and
-    /// ApparelLayerRenderDefaultsExtension keep working unchanged.
+    /// <c>&lt;southBehind&gt;true&lt;/southBehind&gt;</c>,
+    /// <c>&lt;southVisible&gt;false&lt;/southVisible&gt;</c>. Omitted fields inherit.
     /// </summary>
     public sealed class RenderExtension : DefModExtension
     {
@@ -31,6 +30,14 @@ namespace Lilly.ApparelLayerManager
         public int eastOrder = ApparelRenderOrderUtility.Unset;
         public int southOrder = ApparelRenderOrderUtility.Unset;
         public int westOrder = ApparelRenderOrderUtility.Unset;
+
+        // Common visibility for all facings. Null = inherit (visible unless a layer default hides).
+        public bool? visible;
+
+        public bool? northVisible;
+        public bool? eastVisible;
+        public bool? southVisible;
+        public bool? westVisible;
 
         internal ApparelRenderArea[] ParsedAreas
         {
@@ -78,6 +85,18 @@ namespace Lilly.ApparelLayerManager
             }
         }
 
+        internal bool? VisibleForIndex(int index)
+        {
+            switch (index)
+            {
+                case 0: return northVisible;
+                case 1: return eastVisible;
+                case 2: return southVisible;
+                case 3: return westVisible;
+                default: return null;
+            }
+        }
+
         internal bool HasAnyValue
         {
             get
@@ -89,7 +108,10 @@ namespace Lilly.ApparelLayerManager
                     || northOrder != ApparelRenderOrderUtility.Unset
                     || eastOrder != ApparelRenderOrderUtility.Unset
                     || southOrder != ApparelRenderOrderUtility.Unset
-                    || westOrder != ApparelRenderOrderUtility.Unset;
+                    || westOrder != ApparelRenderOrderUtility.Unset
+                    || visible.HasValue
+                    || northVisible.HasValue || eastVisible.HasValue
+                    || southVisible.HasValue || westVisible.HasValue;
             }
         }
     }

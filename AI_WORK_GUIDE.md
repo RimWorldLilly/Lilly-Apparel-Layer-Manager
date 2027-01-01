@@ -74,7 +74,7 @@
 - Stage 5 Behind 처리: `ApparelRenderCoverageUtility.IsBehind`는 ThingDef Extension이 있으면 해당 Behind 값을 사용하며, 없으면 `ApparelProperties.LastLayer`의 레이어 기본값을 사용한다. 다중 레이어 의류도 Behind fallback은 마지막 레이어 하나다. 전역 전체 가림 옵션은 이 판정에 영향을 주지 않는다.
 - `PawnRenderNodeWorkerAltitudeForBehindPatch`는 원본 AltitudeFor 계산 후 ApparelHead/ApparelBody에 대응하는 Head/Body 기준 노드 뒤로 최종 고도를 제한한다. 바닐라 `Layer_Carried_Behind`도 기준으로 사용한다. parent tag, mesh, 방향별 worker, RenderAsPack 오프셋/스케일은 유지한다.
 - Stage 6 coverage resolver: ThingDef Extension의 `areas`가 null이면 XML에서 생략된 것이므로 모든 `apparel.layers` Def 기본 영역의 합집합을 사용한다. 비어 있지 않은 목록은 ThingDef 전용 영역이고, 명시적 빈 목록은 무가림이다. ThingDef Extension 자체가 없을 때만 전역 all-areas 옵션을 적용한다. Behind fallback은 계속 LastLayer 기준이다.
-- 레이어 기본값 소스 우선순위는 Settings 사용자 오버라이드 → ApparelLayerDef의 `ApparelLayerRenderDefaultsExtension` → 기본값 없음이다. ModSettings에는 사용자 오버라이드만 저장한다.
+- 레이어 기본값 소스 우선순위는 Settings 사용자 오버라이드 → ApparelLayerDef의 `Lilly.ALM.RenderExtension` → 기본값 없음이다. ModSettings에는 사용자 오버라이드만 저장한다.
 - 바닐라 Middle/Shell/Belt/Overhead/EyeCover의 초기 영역과 Behind 값은 `Patches/ApparelLayerRenderDefaults.xml`의 Def patch data로 선언한다. C# Settings 기본값 seed 함수나 UI의 DefName switch를 다시 추가하지 않는다.
 - Stage 6 occlusion: 같은 렌더 중심에서 비-Behind source의 LastLayer.drawOrder가 target보다 크고 source 영역이 target 영역 전체를 포함할 때 target 그래픽 요청을 제외한다. 빈 영역, 부분 중첩, 동순위는 제외하지 않는다. Behind apparel은 가림 source가 되지 않는다.
 - 필터는 `PawnRenderTree.ParallelPreDraw` 후에 `PawnGraphicDrawRequest`에서 Apparel 노드 자신만 제거하고 자식 요청을 보존한다. `CanDrawNow`를 false로 설정하지 않는다. 렌더 규칙은 immutable snapshot으로 제공하며 settings 변경과 drawOrder 갱신 시 graphics cache를 무효화한다. 안정된 요청 목록에서는 할당 없이 노드 참조 순서와 표시 의류의 LastLayer.drawOrder snapshot을 비교하고, 변경 시에만 영역 집합을 다시 계산한다. 이로써 LastLayer 값을 런타임에 직접 바꾸는 외부 모드도 다음 PreDraw에서 변경된 우선순위를 감지할 수 있다.
@@ -97,7 +97,7 @@
 
 ## 렌더링 확장 및 외부 모더 문서 상태
 
-- 공개 XML 타입은 `Source/ApparelRenderCoverageExtension.cs`의 `ApparelRenderCoverageExtension` 및 `ApparelRenderArea`다.
+- 공개 XML 타입은 `Source/RenderExtension.cs`의 `Lilly.ALM.RenderExtension` 및 `ApparelRenderArea`다.
 - 사용 예제는 루트 `MODDING_GUIDE.ko.md`와 `MODDING_GUIDE.en.md`에 있다. 현재 두 문서는 개발 중 상태를 명시하며 렌더 기능이 완료되기 전에는 배포 의존 API로 간주하지 않는다.
 - Mod Options UI, 렌더 노드 연결, 가림 판정 및 Behind 동작은 단계별 계획을 따른다. API 계약을 변경하면 두 모더 가이드와 README를 함께 갱신한다.
 
@@ -135,11 +135,11 @@
 ## Directional apparel rendering (2027-01-01)
 - 방향별 Behind와 Render Order는 `FacingUsedByLayerFor`에서 같은 유효 방향으로 판정한다. `PawnRenderNodeWorker_FlipWhenCrawling`은 `flipHead`일 때 반대 방향을 사용하고, `PawnRenderNodeWorker_Apparel_Body`는 `oppositeFacingLayerWhenFlipped`가 켜진 경우에만 반대 방향을 사용한다. 이 동작은 RimWorld 1.7 `PawnRenderTree.AdjustParms`의 남향 크롤링 `North + flipHead` 보정에 대응한다.
 
-- ThingDef API: **ApparelRenderCoverageExtension** supports common Behind, **behindByRotation**, **inheritLayerBehindDefaultsForMissingRotations**, common/directional **renderOrder**, and **visibilityByRotation**.
-- ApparelLayerDef API: **ApparelLayerRenderDefaultsExtension** supports areas, common/directional Behind, common/directional Render Order, and directional Visibility defaults.
+- ThingDef API: **Lilly.ALM.RenderExtension** supports comma-separated areas, common/directional Behind (`behind`, `northBehind`/`eastBehind`/`southBehind`/`westBehind`), common/directional Render Order (`renderOrder`, `northOrder`/`eastOrder`/`southOrder`/`westOrder`), and common/directional Visibility (`visible`, `northVisible`/`eastVisible`/`southVisible`/`westVisible`). The former `ApparelRenderCoverageExtension`/`ApparelLayerRenderDefaultsExtension` classes and entry-list fields were removed.
+- ApparelLayerDef API: **Lilly.ALM.RenderExtension** supports areas, common/directional Behind, common/directional Render Order, and common/directional Visibility defaults.
 - Manager Mod Options persists per-facing Behind overrides on the last ApparelLayerDef. The UI cycles each facing among common value, Behind, and normal order.
 - Render Order precedence: ThingDef directional → ThingDef common → final ApparelLayerDef directional → layer common → vanilla. The supported absolute render-layer range is 0..100; higher values draw in front.
-- ThingDef directional Behind overrides its common Behind for that facing. Unspecified directions keep the ThingDef common value by default. Setting **inheritLayerBehindDefaultsForMissingRotations=true** makes every direction without an explicit ThingDef value inherit the last ApparelLayerDef's directional/common defaults, even when the ThingDef directional list is empty. If the layer has no Behind default, the ThingDef common value is retained.
+- ThingDef directional Behind overrides its common Behind for that facing. Unspecified directions keep the ThingDef common value by default. Directions without an explicit ThingDef value then inherit the last ApparelLayerDef's directional/common defaults.
 - When ThingDef has no Manager coverage extension, LastLayer Manager user directions take precedence over mod-authored direction defaults. Manager user settings do not attempt to infer unknown third-party DefModExtension schemas.
 - Visibility is enforced at **PawnRenderNode.AppendRequests**, not only Worker.CanDrawNow, so custom apparel workers are covered and a hidden apparel's child render nodes are also skipped.
 - Custom render order uses the worker's virtual LayerFor implementation (including DrawData direction and flip handling), then invokes registered PawnRenderSubWorker.TransformLayer calls exactly once. Behind is applied afterward as a separate body/head depth cap.
@@ -149,8 +149,8 @@
 
 ## Rendering defaults UI explanations (2027-01-01)
 
-- Global TreatMissingExtensionAsAllAreas UI must explain both states: enabled means apparel without ApparelRenderCoverageExtension is treated as covering every area in its own head/body center; disabled means use the union of the per-ApparelLayerDef area defaults for all apparel.layers.
-- The global option does not affect apparel that defines ApparelRenderCoverageExtension. Occlusion requires the source apparel to be non-Behind, in the same render center, drawn at greater final depth, and to fully contain all target areas; only the target apparel's own draw request is removed.
+- Global TreatMissingExtensionAsAllAreas UI must explain both states: enabled means apparel without a render extension is treated as covering every area in its own head/body center; disabled means use the union of the per-ApparelLayerDef area defaults for all apparel.layers.
+- The global option does not affect apparel that defines a render extension. Occlusion requires the source apparel to be non-Behind, in the same render center, drawn at greater final depth, and to fully contain all target areas; only the target apparel's own draw request is removed.
 - Per-layer area checkboxes do not hide the selected apparel. They declare which semantic areas apparel using that layer is treated as covering. ThingDef extension areas override layer defaults for that apparel.
 - Every semantic area checkbox has a tooltip that describes what lower-apparel graphic can be suppressed. Avoid enum-name-only tooltips.
 - Common Behind tooltip must explain on/off behavior and that Behind apparel is not an occlusion source. Directional Behind row tooltip documents the three-state cycle.

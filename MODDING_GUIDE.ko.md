@@ -6,8 +6,7 @@
 
 - 대상 게임: RimWorld 1.7
 - Manager PackageId: `Lilly.ApparelLayerManager`
-- 권장 데이터 확장 클래스: `Lilly.ALM.RenderExtension` (ThingDef와 ApparelLayerDef 모두 사용 가능)
-- 레거시 클래스 `Lilly.ApparelLayerManager.ApparelRenderCoverageExtension`(ThingDef용)과 `Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension`(ApparelLayerDef용)도 계속 지원됩니다. 기존 XML은 그대로 동작합니다.
+- 데이터 확장 클래스: `Lilly.ALM.RenderExtension` (ThingDef와 ApparelLayerDef 모두 사용 가능)
 - 소비 모드는 Manager를 필수 의존성으로 선언하고 Manager보다 나중에 로드되도록 지정해야 합니다. Manager 자체는 Harmony 3.0 (PackageId: brrainz.harmony)을 필수 의존성으로 요구합니다.
 
 About.xml 의존성 예시:
@@ -39,6 +38,7 @@ Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하
     <southBehind>true</southBehind>
     <renderOrder>350</renderOrder>
     <southOrder>320</southOrder>
+    <southVisible>false</southVisible>
   </li>
 </modExtensions>
 ```
@@ -50,10 +50,12 @@ Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하
 | `<northBehind>` `<eastBehind>` `<southBehind>` `<westBehind>` | 방향별 Behind. 있는 방향만 적습니다 | 공통값 → 레이어 방향값 순으로 폴백 |
 | `<renderOrder>` | 전 방향 공통 렌더 순서 (0~100) | 레이어 공통값 → 바닐라 순서 |
 | `<northOrder>` … `<westOrder>` | 방향별 렌더 순서 | 공통값으로 폴백 |
+| `<visible>` | 전 방향 공통 표시 여부. `false`면 해당 방향에서 그리지 않음 | 표시로 간주해 레이어 방향값 확인 |
+| `<northVisible>` … `<westVisible>` | 방향별 표시 여부 | 공통값 → 레이어 방향값 순으로 폴백 |
 
 - `areas`를 콤마로 나열하면 여러 영역을 한 줄에 적을 수 있습니다.
 - 방향별 Behind는 공통 `<behind>`보다 우선합니다.
-- `visibilityByRotation`(방향별 표시 여부)은 통합 클래스에 포함하지 않습니다. 필요하면 레거시 확장 클래스를 함께 사용하세요(아래 10.3).
+- 방향별 표시 여부(`<southVisible>false</southVisible>`)는 공통 `<visible>`보다 우선합니다. 아래 11.3 참조.
 
 ### 상속 우선순위
 
@@ -74,7 +76,7 @@ Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하
 
 - `areas`: 해당 의류가 가리는 의미 영역 목록입니다. 콤마로 복수를 지정할 수 있습니다.
 - `areas` 요소를 생략하면 의류의 모든 `apparel.layers` 기본 영역을 합집합으로 상속합니다.
-- 통합 클래스에서 빈 문자열 `<areas></areas>`는 영역 없음으로 해석합니다. 레거시 클래스에서 `<areas />` 빈 목록도 동일한 명시적 예외입니다.
+- 빈 문자열 `<areas></areas>`는 영역 없음으로 해석합니다.
 - `behind`: 해당 의류를 같은 머리/몸통 렌더 중심의 기본 폰 그래픽 뒤에 배치하도록 요청합니다. 생략하면 상속값을 사용합니다.
 - 확장 자체가 없으면 전역 전체 영역 옵션이 켜진 경우 해당 렌더 중심의 모든 영역을 사용하고, 꺼진 경우 레이어 기본 영역 합집합을 사용합니다.
 
@@ -96,37 +98,18 @@ Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하
 레이어 기본값 우선순위는 다음과 같습니다.
 
 1. Manager Mod Options의 레이어별 사용자 오버라이드
-2. `ApparelLayerDef`의 `Lilly.ALM.RenderExtension` 또는 레거시 `ApparelLayerRenderDefaultsExtension`
+2. `ApparelLayerDef`의 `Lilly.ALM.RenderExtension`
 3. 어느 쪽에도 값이 없으면 가림 영역 없음
 
 ThingDef 확장에 `areas`가 명시되면 레이어 기본값보다 우선합니다. ThingDef 확장은 있지만 `areas` 요소를 생략한 경우에는 그 의류의 모든 `apparel.layers` 기본 영역을 합집합으로 상속합니다.
 
-### 레거시 클래스 (계속 지원)
-
-기존 XML은 그대로 동작합니다. 두 클래스를 함께 붙인 경우, 레거시 클래스에 명시된 값이 통합 클래스보다 우선하고 통합 클래스는 생략된 필드를 채웁니다.
-
-ThingDef용 레거시:
+ApparelLayerDef용 예시:
 
 ```xml
 <modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>true</Behind>
-  </li>
-</modExtensions>
-```
-
-ApparelLayerDef용 레거시:
-
-```xml
-<modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>false</Behind>
+  <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+    <areas>BackAccessory</areas>
+    <behind>false</behind>
   </li>
 </modExtensions>
 ```
@@ -262,13 +245,13 @@ public static bool MatchesLayerConvention(string defName)
 
 이 문서의 XML 클래스 이름, enum 식별자 및 필드명은 외부 Def에서 사용하는 공개 계약입니다. 이름을 변경하거나 영역 값을 제거할 때는 호환성 영향을 검토하고 이 문서와 소비 모드 예제를 같은 변경에서 갱신합니다. 공개 C# 유틸리티 API가 추가되면 이 문서에 메서드 시그니처와 사용 조건을 함께 기록합니다.
 
-통합 클래스 `Lilly.ALM.RenderExtension`은 신규 표기법이며, 레거시 두 클래스는 하위 호환을 위해 유지합니다. 레거시 클래스의 필드(`Behind`, `behindByRotation`, `renderOrderByRotation`, `visibilityByRotation`)는 계속 동작합니다. `inheritLayerBehindDefaultsForMissingRotations` 플래그는 현재 리졸버가 결과에 반영하지 않으므로 신규 XML에 적지 않아도 됩니다(기존 XML에 남아 있어도 동작에는 영향이 없습니다).
+통합 클래스 `Lilly.ALM.RenderExtension`이 유일한 공개 표기법입니다. 이전 클래스(`ApparelRenderCoverageExtension`, `ApparelLayerRenderDefaultsExtension`)와 항목 목록 필드(`behindByRotation`, `renderOrderByRotation`, `visibilityByRotation`)는 제거됐으므로, 기존 XML은 이 문서의 통합 표기로 마이그레이션해야 합니다.
 
 ## 11. 방향별 렌더링 설정
 
 Manager는 Pawn의 바라보는 방향에 따라 의류의 몸통/머리 뒤 배치(Behind), 의류 사이의 그리기 순서(Render Order), 표시 여부(Visibility)를 개별적으로 제어합니다. 방향은 Pawn의 facing 기준이며 **North**는 후면, **South**는 정면, **East**와 **West**는 양쪽 측면입니다. 단, 크롤링 중 머리가 뒤집히는 경우에는 실제 의류 렌더 워커의 `LayerFor`가 사용하는 유효 방향을 따릅니다. 남향 크롤링에서는 바닐라가 `facing=North`, `flipHead=true`로 바꾸므로 머리 의류와 `oppositeFacingLayerWhenFlipped=true`인 몸통 의류는 방향별 Behind/Render Order를 South 기준으로 판정합니다. 해당 속성이 없는 몸통 의류는 North를 유지합니다.
 
-각 설정은 ApparelLayerDef에서 기본값으로 제공할 수 있고, 개별 의류의 ThingDef에서 덮어쓸 수 있습니다. 권장 표기법은 통합 클래스 `Lilly.ALM.RenderExtension`입니다. 레거시 표기법(`behindByRotation` 등 항목 목록)도 계속 지원됩니다.
+각 설정은 ApparelLayerDef에서 기본값으로 제공할 수 있고, 개별 의류의 ThingDef에서 덮어쓸 수 있습니다. 표기법은 통합 클래스 `Lilly.ALM.RenderExtension` 하나만 사용합니다.
 
 ### 11.1 방향별 Behind
 
@@ -291,29 +274,6 @@ Manager는 Pawn의 바라보는 방향에 따라 의류의 몸통/머리 뒤 배
 - **behind**: 모든 방향에 적용하는 공통 기본값.
 - **northBehind / eastBehind / southBehind / westBehind**: 지정한 방향에서만 공통값을 덮어씁니다. 항목이 없는 방향은 공통값, 그 다음 레이어 방향값을 따릅니다.
 
-레거시 표기법도 동일하게 동작합니다:
-
-~~~xml
-<modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>false</Behind>
-    <behindByRotation>
-      <li>
-        <rotation>North</rotation>
-        <behind>true</behind>
-      </li>
-      <li>
-        <rotation>South</rotation>
-        <behind>false</behind>
-      </li>
-    </behindByRotation>
-  </li>
-</modExtensions>
-~~~
-
 ThingDef Extension이 없으면 마지막 ApparelLayerDef의 Manager 사용자 설정 방향값, 모드가 제공한 방향값, 공통 Behind 순으로 적용합니다. ThingDef Extension이 있으면 해당 Extension의 공통/방향별 Behind가 우선합니다. Manager의 레이어 기본값 편집 창에서도 공통값과 네 방향의 Behind를 각각 저장할 수 있습니다. 방향별 편집은 **공통값 사용 → 몸통/머리 뒤 → 일반 순서**로 순환합니다.
 
 ### 11.2 방향별 Render Order
@@ -333,23 +293,16 @@ ThingDef Extension이 없으면 마지막 ApparelLayerDef의 Manager 사용자 �
 </modExtensions>
 ~~~
 
-레거시 표기법(`renderOrderByRotation` 항목 목록)도 계속 지원됩니다.
-
 적용 우선순위는 ThingDef 방향별 값 → ThingDef 공통값 → 마지막 ApparelLayerDef 방향별 기본값 → 레이어 공통 기본값 → 바닐라입니다. **Behind=true**인 방향에서는 최종 순서가 몸통/머리 뒤쪽으로 제한됩니다.
 
 ### 11.3 방향별 표시 여부
 
-**visibilityByRotation**의 **visible=false**는 해당 방향에서 해당 의류 렌더 노드를 생략합니다. 항목이 없는 방향은 레이어 기본값을 따르고, 기본값도 없으면 표시합니다. 이 필드는 통합 클래스에 포함하지 않았으므로 레거시 클래스를 사용하세요.
+**visible=false**는 모든 방향에서 해당 의류 렌더 노드를 생략합니다. 방향별 필드(`northVisible`, `eastVisible`, `southVisible`, `westVisible`)는 지정한 방향에서만 공통값을 덮어씁니다. 항목이 없는 방향은 레이어 기본값을 따르고, 기본값도 없으면 표시합니다.
 
 ~~~xml
 <modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <visibilityByRotation>
-      <li>
-        <rotation>North</rotation>
-        <visible>false</visible>
-      </li>
-    </visibilityByRotation>
+  <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+    <northVisible>false</northVisible>
   </li>
 </modExtensions>
 ~~~
@@ -366,7 +319,7 @@ ThingDef Extension이 없으면 마지막 ApparelLayerDef의 Manager 사용자 �
 | 후면 (North) | 외투 → 망토 → 등 악세서리 | 30 → 40 → 50 |
 | 측면 (East/West) | 외투 → 망토 → 가슴/등 악세서리 | 30 → 40 → 50 |
 
-값이 클수록 앞에 표시됩니다. 외투가 특정 방향에서 보이지 않아야 하면 해당 방향의 **visibilityByRotation**에 **visible=false**를 지정합니다. 순서 숫자를 지정하지 않은 의류는 바닐라 정렬을 유지하므로, 커스텀 순서를 쓰는 그룹 안의 모든 의류에 일관된 숫자 체계를 지정하는 편이 안전합니다.
+값이 클수록 앞에 표시됩니다. 외투가 특정 방향에서 보이지 않아야 하면 해당 방향의 **visible** 필드를 `false`로 지정합니다. 순서 숫자를 지정하지 않은 의류는 바닐라 정렬을 유지하므로, 커스텀 순서를 쓰는 그룹 안의 모든 의류에 일관된 숫자 체계를 지정하는 편이 안전합니다.
 
 ### 11.5 공개 API
 
