@@ -54,18 +54,29 @@ Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-onl
 
 ## Modder integration guide
 
-See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML extension schema and its current development status. Rendering integration is still in development.
+See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML extension schema and API usage conditions.
 
+## Rendering feature status
 
-## Rendering settings (development)
+- Apparel with Behind enabled is placed at the vanilla behind-render depth for its matching head or body render center.
+- When a ThingDef has `ApparelRenderCoverageExtension`, its `Behind` value takes priority. Without the extension, the default comes from the final ApparelLayerDef (`LastLayer`). Multi-layer apparel uses only that last layer for its Behind fallback.
+- The original head/body parent tags, meshes, and directional render-worker offset/scale calculations are preserved.
+- Area-based apparel occlusion is not implemented yet. The global all-area option for apparel without an extension will be connected in the area-occlusion stage.
+- GitHub Actions compilation and DLL validation are tracked separately. Actual four-facing depth and headgear display still require in-game testing.
 
-Mod Options now exposes per-ApparelLayerDef semantic coverage and Behind defaults, extension-less apparel handling, and custom head-layer patterns. **The settings UI and persistence model are present, but runtime render-node integration is still in development.** Do not expect these settings to change rendering until that work is complete.
+## XML example and custom head layers
 
-For XML integration examples, see the [Korean modder guide](MODDING_GUIDE.ko.md) or [English modder guide](MODDING_GUIDE.en.md).
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>true</Behind>
+  </li>
+</modExtensions>
+```
 
+The Mod Options head-layer patterns match the entire DefName using `*` and `?` wildcards. Vanilla Overhead and EyeCover always use the head render center. Harmony 3.0 is required.
 
-## Custom head-attached apparel layers
-
-The head-layer patterns in Mod Options match the entire DefName using * and ? wildcards. Vanilla Overhead and EyeCover are always classified as head-attached. Harmony 3.0 is required. Actual four-facing in-game rendering still needs validation.
-
-For the public C# classifier and XML extension examples, see the [English modder integration guide](MODDING_GUIDE.en.md).
+For the public C# classifier and additional examples, see the [English modder integration guide](MODDING_GUIDE.en.md).

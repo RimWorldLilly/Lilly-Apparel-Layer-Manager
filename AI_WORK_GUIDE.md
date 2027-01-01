@@ -71,8 +71,8 @@
 
 - 저장소 구조 및 공통 규칙: 확인
 - RimWorld 1.7 참조 소스의 필드와 정렬/캐시 갱신 메서드: 확인
-- C# 및 UI 구현: 단계 2~5 코드 구현 완료 (Stage 5 CI 결과는 후속 Actions run에서 확인)
-- GitHub Actions 컴파일: Stage 4 run #27 및 docs run #28 성공 (Harmony DLL 참조, C# 빌드, DLL 확인, DLL/버전 커밋)
+- C# 및 UI 구현: 단계 2~5 코드 구현 완료 (Stage 5 첫 빌드에서 using 누락 발견, 수정 후 재검증 대기)
+- GitHub Actions 컴파일: Stage 4 run #27 및 docs run #28 성공. Stage 5 run #29는 `Apparel`의 `RimWorld` using 누락으로 C# 빌드 실패
 - Harmony Transpiler의 실제 런타임 IL 매칭: 미검증
 - 머리 장비의 네 방향 실제 렌더링: 미검증
 - 실제 게임 로드 및 UI: 미실행

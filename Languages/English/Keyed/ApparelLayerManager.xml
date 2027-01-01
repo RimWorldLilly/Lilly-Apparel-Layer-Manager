@@ -6,9 +6,9 @@
   <LillyApparelLayerManager.LayerOrderDescription>Browse ApparelLayerDefs by source mod and edit their drawOrder values.</LillyApparelLayerManager.LayerOrderDescription>
   <LillyApparelLayerManager.RenderingDefaultsSection>Rendering defaults</LillyApparelLayerManager.RenderingDefaultsSection>
   <LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>Treat apparel without an extension as covering all areas</LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>
-  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>When enabled, apparel without ApparelRenderCoverageExtension covers every area in its own head or body render center. This takes priority over per-layer coverage defaults. Behind still uses the layer default. Rendering integration is in development.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>This option controls coverage areas for apparel without an extension and will be connected in the area-occlusion stage. Behind is handled separately and uses the last ApparelLayerDef's Behind default when no extension exists.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
   <LillyApparelLayerManager.EditLayerDefaults>Edit layer defaults</LillyApparelLayerManager.EditLayerDefaults>
-  <LillyApparelLayerManager.RenderingDevelopmentNotice>Rendering behavior is still in development; these settings are currently saved only.</LillyApparelLayerManager.RenderingDevelopmentNotice>
+  <LillyApparelLayerManager.RenderingDevelopmentNotice>Behind settings now place apparel behind the matching head/body render center. Area-based occlusion is a later stage, and actual in-game depth and four-facing validation is still required.</LillyApparelLayerManager.RenderingDevelopmentNotice>
   <LillyApparelLayerManager.HeadLayersSection>Head-attached layer classification</LillyApparelLayerManager.HeadLayersSection>
   <LillyApparelLayerManager.EditHeadPatterns>Edit patterns</LillyApparelLayerManager.EditHeadPatterns>
   <LillyApparelLayerManager.HeadPatternsSummary>Registered patterns: {0} (vanilla Overhead/EyeCover are always head-attached)</LillyApparelLayerManager.HeadPatternsSummary>
@@ -43,7 +43,7 @@
   <LillyApparelLayerManager.BodyCoverageGroup>Body areas</LillyApparelLayerManager.BodyCoverageGroup>
   <LillyApparelLayerManager.HeadCoverageGroup>Head areas</LillyApparelLayerManager.HeadCoverageGroup>
   <LillyApparelLayerManager.BehindDefault>Draw apparel from this layer behind its render center</LillyApparelLayerManager.BehindDefault>
-  <LillyApparelLayerManager.BehindDefaultTooltip>For body layers, places apparel behind the body render center. For head layers, places apparel behind the head render center. Rendering integration is still in development.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.BehindDefaultTooltip>Places apparel at the vanilla behind-render depth and behind its matching head/body center. Multi-layer apparel uses the last ApparelLayerDef's value. Actual four-facing depth validation is still required.</LillyApparelLayerManager.BehindDefaultTooltip>
   <LillyApparelLayerManager.LayerRuleScopeNote>This rule is a fallback for apparel without a ThingDef extension. A ThingDef ApparelRenderCoverageExtension takes priority over this rule.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>Save changes</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>Remove rule</LillyApparelLayerManager.RemoveRule>

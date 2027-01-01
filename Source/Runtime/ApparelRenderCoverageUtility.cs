@@ -1,5 +1,6 @@
 using System;
 using Lilly.ApparelLayerManager.Settings;
+using RimWorld;
 using Verse;
 
 namespace Lilly.ApparelLayerManager

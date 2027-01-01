@@ -54,18 +54,29 @@ Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-onl
 
 ## 모더 통합 가이드
 
-ThingDef XML 확장 형식과 현재 개발 상태는 [모더 통합 가이드](MODDING_GUIDE.ko.md)에서 확인할 수 있습니다. 렌더링 연동은 아직 개발 중입니다.
+ThingDef XML 확장 형식과 API 사용 조건은 [모더 통합 가이드](MODDING_GUIDE.ko.md)를 참조하십시오.
 
+## 렌더링 기능 상태
 
-## 렌더링 설정 준비
+- Behind 설정이 있는 의류는 동일한 머리 또는 몸통 렌더 중심의 바닐라 뒤쪽 렌더 깊이에 배치합니다.
+- ThingDef의 `ApparelRenderCoverageExtension`이 있으면 해당 `Behind` 값이 우선합니다. 확장이 없으면 의류의 마지막 ApparelLayerDef(`LastLayer`) 기본값을 사용합니다. 여러 레이어가 있어도 Behind fallback은 마지막 레이어 하나로 결정합니다.
+- 기존 머리/몸통 parent tag와 메시, 방향별 렌더 워커의 오프셋·크기 계산을 유지합니다.
+- 가림 영역에 따른 의류 생략 기능은 아직 구현되지 않았습니다. Extension 없는 의류 전체 가림 옵션도 영역 가림 단계에서 연결됩니다.
+- GitHub Actions 컴파일과 DLL 검증은 별도로 확인하며, 실제 게임의 네 방향 깊이 및 머리 장비 표시는 아직 테스트가 필요합니다.
 
-Mod Options에서 ApparelLayerDef별 의미 영역과 Behind 기본값, Extension 없는 의류 처리, 커스텀 머리 레이어 패턴을 설정할 수 있습니다. **현재 이 설정 UI와 저장 모델은 준비되었지만 실제 렌더 노드 적용은 아직 개발 중입니다.** 적용 완료 전에는 렌더링 변경을 기대하지 마십시오.
+## XML 예제 및 커스텀 머리 레이어
 
-모더용 XML 통합 예제는 [한국어 모더 통합 가이드](MODDING_GUIDE.ko.md)와 [영어 모더 통합 가이드](MODDING_GUIDE.en.md)를 참조하십시오.
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>true</Behind>
+  </li>
+</modExtensions>
+```
 
+Mod Options의 머리 레이어 패턴은 DefName 전체에 `*`와 `?` 와일드카드를 적용합니다. 바닐라 Overhead와 EyeCover는 항상 머리 렌더 중심으로 분류됩니다. Harmony 3.0이 필요합니다.
 
-## 커스텀 머리 장착 레이어
-
-Mod Options의 머리 레이어 패턴은 DefName 전체를 대상으로 *와 ? 와일드카드를 지원합니다. 바닐라 Overhead와 EyeCover는 항상 머리 렌더 중심으로 분류됩니다. Harmony 3.0이 필요합니다. 실제 게임에서 네 방향 렌더링이 올바른지는 별도 검증이 필요합니다.
-
-다른 모드에서 사용할 공개 C# 판별 API와 XML 확장 예제는 [한국어 모더 통합 가이드](MODDING_GUIDE.ko.md)를 참조하십시오.
+다른 모드에서 사용할 공개 C# 판별 API와 상세 예제는 [한국어 모더 통합 가이드](MODDING_GUIDE.ko.md)를 참조하십시오.
