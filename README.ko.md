@@ -53,7 +53,7 @@ RimWorld 1.7에서 로드된 모든 ApparelLayerDef의 drawOrder를 모드별로
 dotnet run --project Tests/Lilly.ApparelLayerManager.Tests.csproj --configuration Release
 ```
 
-와일드카드 패턴, 의미 영역의 완전 포함, 머리/몸통 렌더 중심 분류를 검사합니다. 이 테스트는 Harmony IL 연결 및 실제 게임 렌더링 검증을 대체하지 않습니다.
+와일드카드 패턴, 의미 영역의 완전 포함, 머리/몸통 렌더 중심 분류, ThingDef 영역 소스 선택 및 레이어 기본값 우선순위를 검사합니다. 이 테스트는 Harmony IL 연결, Def patch 적용 및 실제 게임 렌더링 검증을 대체하지 않습니다.
 
 ## 빌드
 - .NET SDK 10

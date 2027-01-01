@@ -396,7 +396,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 ## 11-D. 단계 6 의미 영역 기반 의류 가림 구현 상세
 
 ### 가림 영역 해석
-- ThingDef에 `ApparelRenderCoverageExtension`이 있으면 `areas`가 명시적 값이다. 빈 목록 또는 null은 가림 영역 없음이며 ApparelLayerDef 기본값이나 전역 전체 영역 옵션으로 대체하지 않는다.
+- ThingDef에 `ApparelRenderCoverageExtension`이 있고 `areas` 요소가 명시되면 그 목록을 사용한다. 요소 생략(null)은 모든 `apparel.layers` Def 기본 영역의 합집합을 상속하고, 명시적 빈 목록은 가림 영역 없음이다. 전역 전체 영역 옵션은 ThingDef 확장 자체가 없을 때만 적용한다.
 - Extension이 없고 전역 전체 영역 옵션이 켜져 있으면 의류 노드가 속한 렌더 중심의 모든 의미 영역을 사용한다.
 - Extension이 없고 전역 옵션이 꺼져 있으면 ThingDef의 모든 `apparel.layers`에 설정된 영역을 합집합으로 사용한다. 일부 레이어가 미설정이어도 나머지 레이어의 영역은 유지한다.
 - 영역을 머리/몸통 렌더 중심에 맞게 필터링한다. Eyes/Ears/HeadTop은 Head에만, TorsoUpper/TorsoLower/ChestAccessory/WaistAccessory/BackAccessory는 Body에만 유효하다. 서로 다른 중심 간 비교는 하지 않는다.

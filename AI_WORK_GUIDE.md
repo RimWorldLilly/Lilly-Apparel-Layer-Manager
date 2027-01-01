@@ -127,7 +127,7 @@
 ## Pure logic regression tests
 
 - Run with `dotnet run --project Tests/Lilly.ApparelLayerManager.Tests.csproj --configuration Release`.
-- The project links the production matcher, area enum, and area-set utility source directly; it has no NuGet or RimWorld/Unity DLL dependency.
+- The project links the production matcher, area enum, area-set utility, coverage-source resolver, and layer-default resolver source directly; it has no NuGet or RimWorld/Unity DLL dependency.
 - Tests cover `*`, `?`, case-insensitive full-string matching, exact and subset containment, partial overlap rejection, empty-set rejection, head/body semantic-area separation, ThingDef coverage-source selection, and layer-default source precedence.
 - Passing these tests does not validate Harmony transpilers, PawnRenderTree cache interactions, four-facing draw order, or in-game behavior.
 

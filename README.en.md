@@ -53,7 +53,7 @@ Run tests that do not require game assemblies with:
 dotnet run --project Tests/Lilly.ApparelLayerManager.Tests.csproj --configuration Release
 ```
 
-They cover glob matching, complete semantic-area containment, and head/body render-center classification. These tests do not replace Harmony IL or in-game rendering validation.
+They cover glob matching, complete semantic-area containment, head/body render-center classification, ThingDef coverage-source selection, and layer-default precedence. These tests do not replace Harmony IL, Def patch application, or in-game rendering validation.
 
 ## Build
 - .NET SDK 10
