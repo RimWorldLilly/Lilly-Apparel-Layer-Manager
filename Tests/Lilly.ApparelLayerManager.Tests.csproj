@@ -14,5 +14,6 @@
     <Compile Include="..\Source\Runtime\ApparelLayerDefaultSourceResolver.cs" Link="ApparelLayerDefaultSourceResolver.cs" />
     <Compile Include="..\Source\Runtime\ApparelRenderRuleResolver.cs" Link="ApparelRenderRuleResolver.cs" />
     <Compile Include="..\Source\Runtime\ApparelRenderOrderUtility.cs" Link="ApparelRenderOrderUtility.cs" />
+    <Compile Include="..\Source\Runtime\ApparelLayerReferenceUtility.cs" Link="ApparelLayerReferenceUtility.cs" />
   </ItemGroup>
 </Project>

@@ -568,3 +568,14 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - [x] ModSettings에는 사용자 오버라이드만 저장하며, C# 설정 seed 및 UI DefName 기본값 표를 제거한다.
 - [x] 영역 소스 선택과 레이어 기본값 우선순위에 대한 의존성 없는 회귀 테스트를 추가한다.
 - [ ] RimWorld 1.7에서 PatchOperation 적용, XML null/empty 변환, 멀티 레이어 합집합 및 세이브 마이그레이션을 실제 게임에서 검증한다.
+
+
+## 외부 Def 참조 누락에 대한 정렬 방어 (2027-01-01)
+
+- [x] 외부 모드가 업데이트·삭제되어 저장된 ApparelLayerDef 교차 참조가 null이 될 수 있다고 가정한다.
+- [x] 바닐라 `SortWornApparelIntoDrawOrder` 비교자가 마지막 레이어를 역참조하기 전에 위험한 경우에만 Prefix에서 안전 정렬한다.
+- [x] 마지막 유효 ApparelLayerDef를 사용하고, 유효한 레이어가 하나도 없으면 Belt 기본 drawOrder를 사용한다.
+- [x] null Apparel 항목은 런타임 착용 목록에서 제거하되, 공유 ThingDef의 layers 목록은 변경하지 않는다.
+- [x] Behind/가림 영역 조회도 마지막 유효 레이어 참조 규칙을 공유한다.
+- [x] null/빈 목록/마지막 null/전체 null 회귀 테스트를 추가한다.
+- [ ] 세이브 로드 및 다중 모드 조합을 실제 RimWorld 1.7에서 확인한다.

@@ -17,6 +17,7 @@ namespace Lilly.ApparelLayerManager.Tests
             TestRenderCenterClassification();
             TestDirectionalRenderRules();
             TestLayerFacingResolution();
+            TestLastNonNullLayerReference();
 
             if (failures > 0)
             {
@@ -210,6 +211,41 @@ namespace Lilly.ApparelLayerManager.Tests
                 "invalid facing indices remain unchanged");
             Expect(ApparelRenderRuleResolver.ResolveLayerFacingIndex(4, true, true) == 4,
                 "out-of-range facing indices remain unchanged");
+        }
+
+        private sealed class TestLayerReference
+        {
+            public readonly string Name;
+            public TestLayerReference(string name) { Name = name; }
+        }
+
+        private static void TestLastNonNullLayerReference()
+        {
+            TestLayerReference first = new TestLayerReference("first");
+            TestLayerReference last = new TestLayerReference("last");
+
+            Expect(ReferenceEquals(
+                ApparelLayerReferenceUtility.FindLastNonNull(
+                    new TestLayerReference[] { first, last }),
+                last),
+                "last non-null layer is selected when all references resolve");
+
+            Expect(ReferenceEquals(
+                ApparelLayerReferenceUtility.FindLastNonNull(
+                    new TestLayerReference[] { first, null }),
+                first),
+                "an unresolved final layer falls back to the preceding valid layer");
+
+            Expect(ApparelLayerReferenceUtility.FindLastNonNull(
+                new TestLayerReference[] { null, null }) == null,
+                "all unresolved layer references return no layer");
+
+            Expect(ApparelLayerReferenceUtility.FindLastNonNull(
+                new TestLayerReference[0]) == null,
+                "an empty layer list returns no layer");
+
+            Expect(ApparelLayerReferenceUtility.FindLastNonNull<TestLayerReference>(null) == null,
+                "a null layer list returns no layer");
         }
 
         private static void Expect(bool condition, string description)

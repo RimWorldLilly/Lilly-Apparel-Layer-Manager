@@ -379,11 +379,8 @@ namespace Lilly.ApparelLayerManager.Patches
                     continue;
                 }
 
-                List<ApparelLayerDef> layers = apparel.def.apparel.layers;
-                if (layers == null || layers.Count == 0)
-                    continue;
-
-                ApparelLayerDef lastLayer = layers[layers.Count - 1];
+                ApparelLayerDef lastLayer =
+                    ApparelLayerReferenceUtility.FindLastNonNull(apparel.def.apparel.layers);
                 if (lastLayer == null)
                     continue;
 

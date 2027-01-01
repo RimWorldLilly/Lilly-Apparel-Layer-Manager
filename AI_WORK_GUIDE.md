@@ -155,3 +155,13 @@
 - Every semantic area checkbox has a tooltip that describes what lower-apparel graphic can be suppressed. Avoid enum-name-only tooltips.
 - Common Behind tooltip must explain on/off behavior and that Behind apparel is not an occlusion source. Directional Behind row tooltip documents the three-state cycle.
 - UI copy must say final render depth rather than drawOrder when describing current occlusion comparisons.
+
+
+## Unresolved apparel-layer references and safe sorting
+
+- Assume any other mod's Def may be changed, updated, or removed. Saved apparel layer references can therefore resolve to null.
+- The Manager intercepts `Pawn_ApparelTracker.SortWornApparelIntoDrawOrder` only when the vanilla LastLayer comparison is unsafe. For valid apparel data it leaves the original vanilla/Harmony pipeline untouched.
+- When repair is required, null apparel entries are removed from the runtime worn list; draw order uses the last non-null ApparelLayerDef and falls back to the vanilla Belt layer when none remains.
+- Never rewrite a shared third-party `ThingDef.apparel.layers` list just to make sorting safe. Read the resolved references defensively.
+- The occlusion and Behind/render-order lookups use the same last-non-null-layer rule. Pure regression tests cover null, empty, and trailing-null lists.
+- This defensive path is not proof that unrelated component-construction failures (for example, a null `CompProperties.compClass` created by another mod) originate in the Manager.
