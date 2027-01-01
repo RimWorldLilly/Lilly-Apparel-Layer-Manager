@@ -55,7 +55,8 @@ namespace Lilly.ApparelLayerManager
 
             try
             {
-                new Harmony(HarmonyId).PatchAll(Assembly.GetExecutingAssembly());
+                Harmony harmony = new Harmony(HarmonyId);
+                harmony.PatchAll(Assembly.GetExecutingAssembly());
                 harmonyInitialized = true;
                 Log.Message("[Lilly Apparel Layer Manager] Harmony patches initialized.");
             }

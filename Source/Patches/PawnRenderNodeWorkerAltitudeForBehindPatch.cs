@@ -74,13 +74,13 @@ namespace Lilly.ApparelLayerManager.Patches
                 if (!ApparelRenderCoverageUtility.IsBehind(apparelNode.apparel, behindFacing))
                     return;
 
-                if (node.Props == null || node.Props.parentTagDef == null)
-                    return;
-
                 PawnRenderNodeTagDef centerTag;
-                if (node.Props.parentTagDef == PawnRenderNodeTagDefOf.ApparelHead)
+                PawnRenderNodeTagDef parentTag = node.Props != null ? node.Props.parentTagDef : null;
+                if (parentTag == PawnRenderNodeTagDefOf.ApparelHead
+                    || (parentTag == null && __instance is PawnRenderNodeWorker_Apparel_Head))
                     centerTag = PawnRenderNodeTagDefOf.Head;
-                else if (node.Props.parentTagDef == PawnRenderNodeTagDefOf.ApparelBody)
+                else if (parentTag == PawnRenderNodeTagDefOf.ApparelBody
+                    || (parentTag == null && __instance is PawnRenderNodeWorker_Apparel_Body))
                     centerTag = PawnRenderNodeTagDefOf.Body;
                 else
                     return;
