@@ -1,4 +1,7 @@
 v1.3.99
+- [수정] ThingDef의 방향별 Behind 상속을 방향별 목록이 비어 있는 경우에도 명시적으로 지원
+- [개선] 사용자 지정 렌더 순서에서 가상 LayerFor 및 각 TransformLayer를 한 번만 실행
+- [검증] 방향별 Behind 상속, Render Order, Visibility를 포함한 순수 회귀 테스트 43개 assertion 통과 (CI #60/#61)
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
 v1.3.98

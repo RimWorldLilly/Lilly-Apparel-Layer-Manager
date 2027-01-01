@@ -553,6 +553,6 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - Visibility: ThingDef 방향별 엔트리 → LastLayer의 레이어 방향별 기본값 → 미설정 시 표시.
 
 ### 검증 경계
-- CI Run #57: 순수 로직 회귀 테스트 성공, RimWorld 1.7 Release 빌드 성공, DLL 검증/자동 커밋/아티팩트 업로드 성공.
+- CI Run #57, #60, #61: 순수 로직 회귀 테스트 성공, RimWorld 1.7 Release 빌드 성공, DLL 검증/자동 커밋/아티팩트 업로드 성공. 방향별 로직까지 포함한 최신 테스트는 총 43개 assertion.
 - 순수 테스트는 우선순위 및 숫자 범위를 검사한다. Harmony 패치의 실제 동작과 네 방향 렌더링은 게임 내 검증이 필요하다.
 - **renderOrder**는 절대 Pawn render layer 값 0..100으로 처리한다. 커스텀 순서 그룹에 참여시키려는 모든 의류의 숫자 기준을 같은 체계로 맞춘다. 지정하지 않은 의류는 바닐라의 layer/DrawData 계산을 유지한다.
