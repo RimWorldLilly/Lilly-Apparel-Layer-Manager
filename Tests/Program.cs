@@ -108,25 +108,28 @@ namespace Lilly.ApparelLayerManager.Tests
                 && order == 0, "negative render order is clamped to the supported layer range");
 
             Expect(!ApparelRenderRuleResolver.ResolveBehind(
-                true, true, true, false, true, true, true, true, true, true),
+                true, true, false, true, true, true, true, true, true),
                 "ThingDef directional false explicitly overrides layer Behind true");
             Expect(!ApparelRenderRuleResolver.ResolveBehind(
-                true, false, false, false, false, false, true, true, true, true),
+                true, false, false, false, false, true, true, true, true),
                 "legacy ThingDef common false retains its override behavior");
             Expect(ApparelRenderRuleResolver.ResolveBehind(
-                true, true, false, false, true, false, true, true, true, false),
+                true, false, false, true, false, true, true, true, false),
                 "unconfigured ThingDef direction can inherit layer directional Behind");
             Expect(!ApparelRenderRuleResolver.ResolveBehind(
-                true, true, false, false, false, false, true, true, true, true),
+                true, false, false, false, false, true, true, true, true),
                 "directional ThingDef settings without inheritance use their common value");
             Expect(!ApparelRenderRuleResolver.ResolveBehind(
-                true, true, false, false, true, false, false, false, false, false),
+                true, false, false, true, false, false, false, false, false),
                 "layer inheritance falls back to the ThingDef common value when no layer default exists");
             Expect(ApparelRenderRuleResolver.ResolveBehind(
-                false, false, false, false, false, false, true, true, true, false),
+                true, false, false, true, false, false, false, true, true),
+                "inheritance applies to every missing facing even when no ThingDef direction is listed");
+            Expect(ApparelRenderRuleResolver.ResolveBehind(
+                false, false, false, false, true, true, true, true, false),
                 "layer directional Behind applies when ThingDef has no extension");
             Expect(!ApparelRenderRuleResolver.ResolveBehind(
-                false, false, false, false, false, false, false, false, false, false),
+                false, false, false, false, false, false, false, false, false),
                 "Behind defaults to false when no source declares a value");
 
             Expect(!ApparelRenderRuleResolver.ResolveVisibility(true, false, true, true),

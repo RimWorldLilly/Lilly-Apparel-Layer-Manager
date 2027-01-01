@@ -548,7 +548,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 ### 설정 우선순위
 - Render Order: ThingDef 방향별 → ThingDef 공통 → LastLayer ApparelLayerDef 방향별 → 레이어 공통 → 바닐라.
 - ThingDef에 Behind Extension이 있으면 명시된 방향별 값이 해당 방향의 공통 Behind를 덮어쓴다. 기본적으로 나머지 방향은 ThingDef 공통값을 사용한다.
-- **inheritLayerBehindDefaultsForMissingRotations=true**이고 ThingDef 방향별 Behind 엔트리가 존재하면, ThingDef에서 누락된 방향은 LastLayer의 레이어 방향별/공통 Behind를 상속한다. 상속할 레이어 값이 없으면 ThingDef 공통값으로 돌아간다.
+- **inheritLayerBehindDefaultsForMissingRotations=true**이면 ThingDef 방향별 목록이 비어 있어도 지정되지 않은 방향은 LastLayer의 레이어 방향별/공통 Behind를 상속한다. 상속할 레이어 값이 없으면 ThingDef 공통값으로 돌아간다.
 - ThingDef Extension이 없으면 LastLayer의 Manager 방향 설정 및 모드 방향 기본값을 공통 Behind보다 우선한다. 사용자 설정 방향 엔트리는 같은 방향의 모드 기본값을 덮어쓴다.
 - Visibility: ThingDef 방향별 엔트리 → LastLayer의 레이어 방향별 기본값 → 미설정 시 표시.
 

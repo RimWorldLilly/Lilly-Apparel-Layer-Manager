@@ -219,7 +219,7 @@ ThingDef 예시:
 지원 필드:
 - **Behind**: 모든 방향에 적용하는 공통 기본값. 기존 ThingDef XML과 호환됩니다.
 - **behindByRotation**: 지정한 방향에서만 공통 **Behind** 값을 덮어씁니다. 항목이 없는 방향은 공통값을 사용합니다.
-- **inheritLayerBehindDefaultsForMissingRotations**: 기본값은 **false**입니다. **true**이고 **behindByRotation**에 하나 이상의 항목이 있으면, ThingDef에서 지정하지 않은 방향은 해당 의류의 마지막 ApparelLayerDef에 선언된 방향별 Behind 기본값을 상속합니다.
+- **inheritLayerBehindDefaultsForMissingRotations**: 기본값은 **false**입니다. **true**이면 ThingDef에서 방향별 값을 지정하지 않은 방향은 마지막 ApparelLayerDef의 방향별/공통 Behind 기본값을 상속합니다. **behindByRotation**이 비어 있어도 적용됩니다. 상속할 레이어 기본값이 없으면 ThingDef의 공통 **Behind** 값을 사용합니다.
 
 ApparelLayerDef의 모드 기본값:
 

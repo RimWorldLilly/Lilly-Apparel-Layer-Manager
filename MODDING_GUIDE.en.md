@@ -219,7 +219,7 @@ ThingDef example:
 Fields:
 - **Behind**: common value used for all facings unless a directional entry overrides it. Existing ThingDef XML remains compatible.
 - **behindByRotation**: overrides the common **Behind** value for the listed facing only. Directions without entries use the common value.
-- **inheritLayerBehindDefaultsForMissingRotations**: defaults to **false**. When set to **true** and at least one **behindByRotation** entry exists, facings omitted by the ThingDef inherit the directional Behind default from the apparel's final ApparelLayerDef.
+- **inheritLayerBehindDefaultsForMissingRotations**: defaults to **false**. When set to **true**, every facing without an explicit ThingDef entry inherits the directional/common Behind default from the apparel's final ApparelLayerDef. This works even when **behindByRotation** is empty. If the layer has no Behind default, the ThingDef common **Behind** value is retained.
 
 A mod can supply defaults on an ApparelLayerDef:
 
