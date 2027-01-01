@@ -32,7 +32,7 @@ namespace Lilly.ApparelLayerManager
             Rot4 facing,
             out int order)
         {
-            order = UnsetRenderOrder;
+            order = ApparelRenderOrderUtility.Unset;
             int index = RotationIndex(facing);
             if (index < 0 || entries == null)
                 return false;
@@ -41,7 +41,7 @@ namespace Lilly.ApparelLayerManager
             {
                 ApparelRenderOrderByRotation entry = entries[i];
                 if (entry == null || RotationIndex(entry.rotation) != index
-                    || entry.order == UnsetRenderOrder)
+                    || entry.order == ApparelRenderOrderUtility.Unset)
                     continue;
 
                 order = ApparelRenderOrderUtility.Clamp(entry.order);
@@ -107,12 +107,12 @@ namespace Lilly.ApparelLayerManager
             for (int i = 0; i < entries.Count; i++)
             {
                 ApparelRenderOrderByRotation entry = entries[i];
-                if (entry == null || entry.order == UnsetRenderOrder)
+                if (entry == null || entry.order == ApparelRenderOrderUtility.Unset)
                     continue;
 
                 int index = RotationIndex(entry.rotation);
                 if (index >= 0 && index < destination.Length)
-                    destination[index] = ClampRenderOrder(entry.order);
+                    destination[index] = ApparelRenderOrderUtility.Clamp(entry.order);
             }
         }
 
@@ -184,10 +184,10 @@ namespace Lilly.ApparelLayerManager
             Rot4 facing,
             out int order)
         {
-            order = UnsetRenderOrder;
+            order = ApparelRenderOrderUtility.Unset;
             int index = RotationIndex(facing);
             if (index < 0 || values == null || index >= values.Length
-                || values[index] == UnsetRenderOrder)
+                || values[index] == ApparelRenderOrderUtility.Unset)
                 return false;
 
             order = values[index];

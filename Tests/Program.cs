@@ -89,7 +89,7 @@ namespace Lilly.ApparelLayerManager.Tests
 
         private static void TestDirectionalRenderRules()
         {
-            int unset = ApparelRenderDirectionSettings.UnsetRenderOrder;
+            int unset = ApparelRenderOrderUtility.Unset;
             int order;
 
             Expect(ApparelRenderRuleResolver.TryResolveRenderOrder(80, 70, 60, 50, out order)
