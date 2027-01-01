@@ -185,7 +185,7 @@ public static bool MatchesLayerConvention(string defName)
 
 ## 10. 방향별 렌더링 설정
 
-Manager는 Pawn의 바라보는 방향에 따라 의류의 몸통/머리 뒤 배치(Behind), 의류 사이의 그리기 순서(Render Order), 표시 여부(Visibility)를 개별적으로 제어합니다. 방향은 Pawn의 facing 기준이며 **North**는 후면, **South**는 정면, **East**와 **West**는 양쪽 측면입니다.
+Manager는 Pawn의 바라보는 방향에 따라 의류의 몸통/머리 뒤 배치(Behind), 의류 사이의 그리기 순서(Render Order), 표시 여부(Visibility)를 개별적으로 제어합니다. 방향은 Pawn의 facing 기준이며 **North**는 후면, **South**는 정면, **East**와 **West**는 양쪽 측면입니다. 단, 크롤링 중 머리가 뒤집히는 경우에는 실제 의류 렌더 워커의 `LayerFor`가 사용하는 유효 방향을 따릅니다. 남향 크롤링에서는 바닐라가 `facing=North`, `flipHead=true`로 바꾸므로 머리 의류와 `oppositeFacingLayerWhenFlipped=true`인 몸통 의류는 방향별 Behind/Render Order를 South 기준으로 판정합니다. 해당 속성이 없는 몸통 의류는 North를 유지합니다.
 
 각 설정은 ApparelLayerDef의 **ApparelLayerRenderDefaultsExtension**에서 기본값으로 제공할 수 있고, 개별 의류의 ThingDef에서 **ApparelRenderCoverageExtension**으로 덮어쓸 수 있습니다. Manager는 이름이나 필드가 비슷하다는 이유만으로 다른 모드의 임의 DefModExtension을 추측해 읽지 않습니다. 레이어 모드가 Manager 기본값을 제공하려면 이 공개 Extension을 사용해야 합니다.
 

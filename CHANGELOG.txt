@@ -1,3 +1,8 @@
+Unreleased
+- [수정/Behind] 크롤링 중 flipHead가 설정될 때 방향별 Behind 판정이 의류 워커의 실제 LayerFor 유효 방향을 사용하도록 수정. 머리 워커와 oppositeFacingLayerWhenFlipped가 켜진 몸통 워커의 방향 반전을 반영.
+- [수정/방향별 순서] 같은 유효 방향 계산을 Render Order에도 적용해 flipHead 상황에서 Behind와 방향별 순서가 서로 다른 방향을 참조하지 않도록 수정.
+- [검증/회귀 테스트] 크롤링 방향 반전의 North/South 및 East/West 매핑과 비반전/잘못된 인덱스를 순수 테스트에 추가.
+
 v1.3.115
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 

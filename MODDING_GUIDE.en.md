@@ -185,7 +185,7 @@ The XML class name, enum identifiers, and field names in this document are publi
 
 ## 10. Directional rendering settings
 
-The Manager can independently control apparel Behind depth, relative render order, and visibility for each pawn facing. Directions use the pawn's facing: **North** is the back view, **South** is the front view, and **East**/**West** are the two side views.
+The Manager can independently control apparel Behind depth, relative render order, and visibility for each pawn facing. Directions use the pawn's facing: **North** is the back view, **South** is the front view, and **East**/**West** are the two side views. During crawling head flips, the effective direction follows the apparel worker's actual `LayerFor` behavior. For south-facing crawling, vanilla changes the render parms to `facing=North` and `flipHead=true`; head apparel and body apparel with `oppositeFacingLayerWhenFlipped=true` therefore resolve directional Behind/Render Order against South. Body apparel without that property keeps North.
 
 Defaults can be supplied by an **ApparelLayerRenderDefaultsExtension** on an ApparelLayerDef. Individual apparel can override them through **ApparelRenderCoverageExtension** on its ThingDef. The Manager does not infer fields from unrelated DefModExtensions just because their names look similar; a mod that wants to provide Manager defaults must use this public extension.
 

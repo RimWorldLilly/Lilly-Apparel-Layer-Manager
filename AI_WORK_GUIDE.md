@@ -128,6 +128,7 @@
 
 
 ## Directional apparel rendering (2027-01-01)
+- 방향별 Behind와 Render Order는 `FacingUsedByLayerFor`에서 같은 유효 방향으로 판정한다. `PawnRenderNodeWorker_FlipWhenCrawling`은 `flipHead`일 때 반대 방향을 사용하고, `PawnRenderNodeWorker_Apparel_Body`는 `oppositeFacingLayerWhenFlipped`가 켜진 경우에만 반대 방향을 사용한다. 이 동작은 RimWorld 1.7 `PawnRenderTree.AdjustParms`의 남향 크롤링 `North + flipHead` 보정에 대응한다.
 
 - ThingDef API: **ApparelRenderCoverageExtension** supports common Behind, **behindByRotation**, **inheritLayerBehindDefaultsForMissingRotations**, common/directional **renderOrder**, and **visibilityByRotation**.
 - ApparelLayerDef API: **ApparelLayerRenderDefaultsExtension** supports areas, common/directional Behind, common/directional Render Order, and directional Visibility defaults.
