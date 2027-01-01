@@ -35,6 +35,8 @@
 | Source/Settings/ApparelLayerManagerSettings.cs | Scribe 저장 모델 및 중복 항목 정리 |
 | Source/Runtime/ApparelLayerOrderController.cs | 원본 drawOrder 캡처, 설정 적용, 폰 및 의류 진열대 갱신 |
 | Source/Runtime/ApparelLayerRenderUtility.cs | 공개 커스텀 head-attached 레이어 glob 판별 API |
+| Source/Runtime/ApparelRenderCoverageUtility.cs | ThingDef Extension 또는 LastLayer 설정에서 Behind 값을 판정 |
+| Source/Patches/PawnRenderNodeWorkerAltitudeForBehindPatch.cs | Apparel 노드의 최종 AltitudeFor 결과를 해당 Head/Body 중심 뒤로 제한 |
 | Source/Patches/DynamicPawnRenderNodeSetupApparelPatch.cs | ProcessApparel iterator MoveNext의 Harmony 머리 레이어 분류 패치 |
 | Source/UI/SettingsCheckboxRow.cs | 체크박스 왼쪽 및 라벨 오른쪽의 공통 설정 행 |
 | Source/UI/ApparelLayerRenderDefaultsWindow.cs | 모드별 ApparelLayerDef 탐색, 영역/Behind draft 편집 및 저장 |
@@ -61,14 +63,16 @@
   - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/ApparelLayerDef.cs
   - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Pawn_ApparelTracker.cs
   - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Building_OutfitStand.cs
+- Stage 5 Behind 처리: `ApparelRenderCoverageUtility.IsBehind`는 ThingDef Extension이 있으면 해당 Behind 값을 사용하며, 없으면 `ApparelProperties.LastLayer`의 레이어 기본값을 사용한다. 다중 레이어 의류도 Behind fallback은 마지막 레이어 하나다. 전역 전체 가림 옵션은 이 판정에 영향을 주지 않는다.
+- `PawnRenderNodeWorkerAltitudeForBehindPatch`는 원본 AltitudeFor 계산 후 ApparelHead/ApparelBody에 대응하는 Head/Body 기준 노드 뒤로 최종 고도를 제한한다. 바닐라 `Layer_Carried_Behind`도 기준으로 사용한다. parent tag, mesh, 방향별 worker, RenderAsPack 오프셋/스케일은 유지한다.
 - 실제 설치 게임과 다른 모드 조합에서의 런타임 동작은 별도 테스트가 필요하다.
 
 ## 검증 상태
 
 - 저장소 구조 및 공통 규칙: 확인
 - RimWorld 1.7 참조 소스의 필드와 정렬/캐시 갱신 메서드: 확인
-- C# 및 UI 구현: 단계 2~4 코드 커밋 완료
-- GitHub Actions 컴파일: 2027-01-01 run #27 성공 (Harmony DLL 참조, C# 빌드, DLL 확인, DLL/버전 커밋)
+- C# 및 UI 구현: 단계 2~5 코드 구현 완료 (Stage 5 CI 결과는 후속 Actions run에서 확인)
+- GitHub Actions 컴파일: Stage 4 run #27 및 docs run #28 성공 (Harmony DLL 참조, C# 빌드, DLL 확인, DLL/버전 커밋)
 - Harmony Transpiler의 실제 런타임 IL 매칭: 미검증
 - 머리 장비의 네 방향 실제 렌더링: 미검증
 - 실제 게임 로드 및 UI: 미실행
@@ -90,7 +94,7 @@
 - Extension 없는 의류 전체 영역 처리 옵션은 즉시 저장된다. 아직 렌더링 엔진과 연결되지 않았으므로 화면에 개발 중임을 표시한다.
 - ApparelLayerDef별 기본 영역 편집은 `ApparelLayerRenderDefaultsWindow`에서 수행한다. 레이어 선택, 검색, 몸통/머리 영역 다중 선택, Behind 및 저장/규칙 제거를 지원한다. 변경 전 draft는 레이어 간 전환 중 유지하고 저장 시에만 ModSettings를 수정한다.
 - 커스텀 머리 레이어 패턴은 `HeadAttachedLayerPatternsWindow`에서 편집한다. 빈 항목과 대소문자 무시 중복은 저장을 거부하며, 기본 패턴 복원을 제공한다.
-- 영역 가림/Behind 관련 설정은 후속 단계 5~6이 구현되기 전까지 실제 동작을 바꾸지 않는다. 단계 4에서는 머리 레이어 분류만 Harmony 렌더 노드 생성 경로에 연결했으며, 실제 네 방향 표시 및 Framework 공존 테스트는 미실행이다.
+- Behind 설정은 단계 5에서 Harmony의 최종 AltitudeFor 후처리에 연결되었다. 영역 가림과 Extension 없는 의류 전체 영역 처리는 단계 6 전까지 실제 동작을 바꾸지 않는다. Behind와 머리 레이어 분류 모두 실제 네 방향 표시 및 Framework 공존 테스트는 미실행이다.
 
 
 ## Harmony 및 머리 렌더 분류

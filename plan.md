@@ -8,7 +8,7 @@
 - 대상 게임: RimWorld 1.7 전용
 - 빌드: .NET SDK 10
 - 작업 방식: 이 문서의 단계를 하나씩 진행한다. 각 단계의 구현과 빌드를 확인한 뒤 다음 단계로 넘어간다.
-- 현재 상태: 기존 drawOrder 관리 기능은 구현되어 있다. 렌더링 파이프라인의 소스 조사(단계 1)를 완료했으며, 새 데이터 모델 구현이 다음 단계다. 새 렌더링 기능은 아직 게임 내 검증되지 않았다.
+- 현재 상태: 기존 drawOrder 관리 기능과 Stage 2~4 데이터/UI/머리 레이어 분류가 구현되어 있다. Stage 5에서는 Behind 최종 고도 보정 코드를 추가했으며 CI와 실제 게임 네 방향 검증은 별도 상태로 관리한다. 영역 가림은 다음 단계다.
 
 ## 1. 목표와 범위
 
@@ -314,7 +314,7 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
 | 2 | 확장 데이터 및 설정 모델 구현 | ApparelRenderCoverageExtension, 영역 enum, ApparelLayerDef 기본값, 전역 옵션, 패턴 저장 및 구버전 설정 로드. 외부 모더용 한국어/영어 MODDING_GUIDE 작성 | 완료 (GitHub Actions 빌드 성공) |
 | 3 | Mod Options 메인 레이아웃과 설정 UI 구현 | 세 구역 레이아웃, 레이어 규칙 편집, 전체 가림 옵션, 머리 패턴 편집, 한/영 번역 | 코드 및 CI 빌드 완료, 실제 게임 UI 검증 대기 |
 | 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, Framework와 Harmony 순서 통합, 미일치 IL 경고, 머리 중심 렌더링 | 코드 및 CI 빌드 완료, 실제 게임 내 IL/네 방향 렌더 검증 대기 |
-| 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 서로의 중심 좌표를 유지하며 올바른 깊이에 표시 | 대기 |
+| 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 각자의 렌더 중심을 유지하며 바닐라 뒤쪽 깊이에 표시 | 코드 구현 완료, CI 및 실제 게임 검증 대기 |
 | 6 | 우선순위 기반 가림 판정 | 정확히 겹치거나 상위 영역이 하위 영역 전체를 포함할 때만 하위 렌더 생략, 부분 중첩과 동순위 보존 | 대기 |
 | 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
 | 8 | 회귀 테스트, 문서와 릴리스 | 기존 drawOrder 동작, 설정 복원, 대량 의류, 렌더링, 모드 조합 테스트, README/About 가이드 링크 및 CI 빌드 성공 | 대기 |
@@ -369,6 +369,35 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - Framework가 먼저 적용된 경우 Framework의 head-layer predicate 호출 operand를 Manager predicate로 교체하고, Framework가 없는 경우 vanilla Overhead/EyeCover 비교 IL을 직접 교체한다.
 - 이번 단계의 렌더링 변경은 머리/몸통 부모 노드 선택에 한정한다. 가림 판정이나 Behind 깊이 이동은 변경하지 않는다.
 
+## 11-C. 단계 5 Behind 렌더링 구현 상세
+
+### Behind 값 해석
+- ThingDef에 `ApparelRenderCoverageExtension`이 있으면 `Behind` 필드가 항상 우선한다. 명시적 `false`도 ApparelLayerDef 기본값을 덮어쓴다.
+- 확장이 없으면 `apparel.layers`의 마지막 레이어인 `ApparelProperties.LastLayer`를 조회하고 해당 DefName의 `LayerRenderDefaults.Behind`를 적용한다.
+- 여러 ApparelLayerDef를 사용하는 의류도 Behind fallback은 `LastLayer` 하나만 사용한다. 가림 영역은 Stage 6에서 별도 합집합 규칙으로 판정한다.
+- 전역 Extension 없는 의류 전체 가림 옵션은 영역 가림 동작만 제어하며 Behind fallback에는 영향을 주지 않는다.
+- 설정이 없거나 Manager 설정을 읽을 수 없으면 vanilla 렌더 고도를 유지한다.
+
+### 렌더 고도 처리
+- 패치는 `PawnRenderNodeWorker.AltitudeFor(PawnRenderNode, PawnDrawParms)`의 Postfix에 연결한다. 원본 메서드가 먼저 실행되므로 Body/Head 전용 워커의 방향별 `LayerFor`, `DrawData`, 하위 `TransformLayer` 결과를 유지한다.
+- 대상은 `PawnRenderNode_Apparel`뿐이며 부모 태그가 `ApparelHead` 또는 `ApparelBody`인 노드만 처리한다.
+- 기준 노드는 각각 `PawnRenderNodeTagDefOf.Head` 또는 `PawnRenderNodeTagDefOf.Body`에서 찾는다. 해당 중심의 실제 고도보다 `PawnRenderNode.SubInterval`만큼 낮게 제한한다.
+- 바닐라 `PawnRenderUtility.Layer_Carried_Behind`도 깊이 기준으로 사용한다. 최종 고도는 기존 결과와 기준 제한값 중 더 낮은 값을 선택한다.
+- 기존 parent tag 및 `PawnRenderNode_Apparel.useHeadMesh` 결정은 변경하지 않는다. 메시 선택, 위치 오프셋, RenderAsPack의 BeltOffset/BeltScale, flip/crawling 로직을 대체하지 않는다.
+- 기준 노드를 찾지 못하거나 예외가 발생하면 vanilla 고도를 유지하고 경고/오류를 기록한다.
+
+### 구현 및 검증 경계
+- 이 단계는 Behind의 런타임 고도 적용만 구현한다. 가림 영역에 따라 다른 Apparel 노드를 생략하는 기능은 Stage 6 범위다.
+- C# 컴파일 성공은 실제 게임의 깊이와 그리기 순서가 의도대로 보이는 것을 보증하지 않는다. TEST-06/07, 네 방향, 초상화, 침대/크롤링, headgear visibility 및 다른 렌더 패치 조합을 게임에서 확인해야 한다.
+
+참고 코드:
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Body.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Head.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNode_Apparel.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderTree.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderUtility.cs
+
 ## 12. 기술 조사 및 위험
 
 - `Pawn_ApparelTracker.SortWornApparelIntoDrawOrder`는 LastLayer.drawOrder 오름차순으로 목록을 정렬한다. 이 사실만으로 최종 렌더링의 앞/뒤 방향을 판단하지 말고 DynamicPawnRenderNodeSetup_Apparel의 생성 순서와 layerOffsets까지 확인한다.
@@ -398,8 +427,8 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | TEST-03 | Extension 없는 의류의 ApparelLayerDef 기본값 적용 | 대기 |
 | TEST-04 | Extension 없는 의류 전체 가림 옵션 on/off 및 우선순위 | 대기 |
 | TEST-05 | 머리 패턴 기본값, 사용자 패턴, 별표/물음표, 대소문자 | 대기 |
-| TEST-06 | 등 악세서리가 몸통과 몸통 의류 뒤에 표시 | 대기 |
-| TEST-07 | 머리 악세서리가 머리 뒤에 표시 | 대기 |
+| TEST-06 | 등 악세서리가 몸통과 몸통 의류 뒤에 표시 | 코드 구현, 실제 게임 확인 대기 |
+| TEST-07 | 머리 악세서리가 머리 뒤에 표시 | 코드 구현, 실제 게임 확인 대기 |
 | TEST-08 | 완전 포함, 동일 영역, 부분 중첩, 동순위 가림 판정 | 대기 |
 | TEST-09 | 같은 좌표 영역 내에서만 전체 가림 적용 | 대기 |
 | TEST-10 | 의류 착용 상태, 스탯, 방어력, 보온성 및 저장 데이터 불변 | 대기 |

@@ -1,6 +1,6 @@
 # Lilly Apparel Layer Manager - Modder Integration Guide
 
-> **Development API notice:** This document describes the XML extension type currently being introduced and its intended final behavior. At this stage, the data type, settings persistence, Mod Options editors, and custom head-layer classification patch are implemented. Four-facing in-game rendering validation is not complete, and area-based occlusion and Behind depth handling remain future stages. Do not release mods that depend on this feature until the rendering stages and in-game RimWorld 1.7 validation are complete. This notice will be removed when the feature is ready for release.
+> **Development API notice:** The data model, settings persistence, Mod Options editors, custom head-layer classification, and Behind depth hook are implemented. Behind uses the matching head/body render center and vanilla's behind-render depth. Four-facing in-game depth and head-mesh validation is not complete, and area-based occlusion remains a later stage. Do not release dependent mods until actual RimWorld 1.7 rendering tests are complete.
 
 ## 1. Supported version and dependency
 
@@ -102,7 +102,7 @@ These are not inferred from texture pixels or anatomical body parts. They are se
 </modExtensions>
 ```
 
-These snippets document the XML schema. Custom head-layer classification is connected to the Harmony render patch, but area occlusion and Behind rendering are not implemented, and in-game rendering validation is still pending.
+These snippets document the XML schema. Behind is connected through a postfix on the final Harmony render-worker altitude calculation. The original head/body parent tag, mesh, directional worker, and its offsets/scales are preserved. Area occlusion is not implemented, and in-game rendering validation is still pending.
 
 ## 5. Apparel without the extension
 
@@ -111,6 +111,9 @@ When a ThingDef has no extension, the user's Manager settings apply.
 1. When **Treat apparel without ApparelRenderCoverageExtension as covering all areas** is enabled, the apparel is treated as covering every area within its own head/body render center.
 2. When the global option is disabled, the user-configured ApparelLayerDef areas and Behind defaults apply.
 3. If no layer default exists, the apparel has no coverage areas.
+4. For apparel without an extension, the Behind fallback comes from the last ApparelLayerDef in `apparel.layers` (`LastLayer`). Multi-layer apparel uses only that final layer for Behind; the global all-area coverage option is independent.
+
+When a ThingDef extension exists, its `Behind` value always wins, including an explicit `false`.
 
 Initial vanilla defaults:
 

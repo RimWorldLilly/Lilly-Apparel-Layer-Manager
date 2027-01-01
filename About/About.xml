@@ -30,7 +30,7 @@ RimWorld 1.7에서 여러 모드가 추가한 의류 레이어를 한곳에서 �
 5. **즉시 적용**을 눌러 모든 변경값을 검증하고 저장한 뒤 현재 게임에 반영합니다. 아직 적용하지 않은 입력을 되돌리려면 **변경 취소**를, 저장된 모든 변경값을 원본으로 돌리려면 **전체 초기화**를 사용합니다.
 
 [적용 범위 및 제한]
-수정 대상은 ApparelLayerDef의 drawOrder이며 의류 Def별 순서가 아닙니다. 현재 게임의 의류 정렬과 렌더링 캐시를 갱신하고 설정은 다음 실행에도 유지됩니다. 커스텀 머리 장착 레이어는 Mod Options의 glob 패턴으로 머리 렌더 중심에 연결합니다. Harmony 3.0이 필요합니다.
+수정 대상은 ApparelLayerDef의 drawOrder이며 의류 Def별 순서가 아닙니다. Behind가 지정된 의류는 해당 머리 또는 몸통 렌더 중심 뒤쪽에 배치합니다. 커스텀 머리 장착 레이어는 Mod Options의 glob 패턴으로 분류하며, 영역 가림 기능은 아직 구현 중입니다. Harmony 3.0이 필요합니다.
 
 [English]
 Browse apparel layers added by different mods and change their draw order in RimWorld 1.7. Compare each ApparelLayerDef's original and edited drawOrder values, and view apparel that uses the selected layer.
@@ -43,7 +43,7 @@ Browse apparel layers added by different mods and change their draw order in Rim
 5. Click **Apply Now** to validate, save, and apply all changes to the current game. Use **Discard Changes** to revert unapplied input, or **Reset All** to remove every saved override and restore original values.
 
 [Scope and limitations]
-The mod changes ApparelLayerDef drawOrder, not per-apparel ThingDef ordering. It refreshes current apparel sorting and rendering caches, saves settings for later launches, and routes custom head-attached layers through configurable glob patterns. Harmony 3.0 is required.
+The mod changes ApparelLayerDef drawOrder, not per-apparel ThingDef ordering. Apparel marked Behind is placed behind its matching head or body render center. Custom head-attached layers use configurable glob patterns. Area-based apparel occlusion is still in development. Harmony 3.0 is required.
 
 [Documentation]
 한국어: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/README.ko.md
@@ -51,5 +51,5 @@ English: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/
 
 [Copyright and License]
 Copyright (C) 2026 Lilly. GNU General Public License version 3 only (GPL-3.0-only). License text: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager/blob/main/LICENSE</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.44</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.2.0</modVersion>
 </ModMetaData>
