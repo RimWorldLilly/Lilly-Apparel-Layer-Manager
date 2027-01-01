@@ -118,6 +118,7 @@ namespace Lilly.ApparelLayerManager.Runtime
 
         private static void RefreshRuntimeApparelOrdering()
         {
+            ApparelRenderCoverageUtility.NotifyRenderingRulesChanged(false);
             if (Current.ProgramState != ProgramState.Playing || Current.Game == null) return;
             RefreshPawnApparelOrder();
             RefreshOutfitStandGraphics();

@@ -61,8 +61,9 @@ See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML ext
 - Apparel with Behind enabled is placed at the vanilla behind-render depth for its matching head or body render center.
 - When a ThingDef has `ApparelRenderCoverageExtension`, its `Behind` value takes priority. Without the extension, the default comes from the final ApparelLayerDef (`LastLayer`). Multi-layer apparel uses only that last layer for its Behind fallback.
 - The original head/body parent tags, meshes, and directional render-worker offset/scale calculations are preserved.
-- Area-based apparel occlusion is not implemented yet. The global all-area option for apparel without an extension will be connected in the area-occlusion stage.
-- GitHub Actions compilation and DLL validation are tracked separately. Actual four-facing depth and headgear display still require in-game testing.
+- In the same head/body center, non-Behind apparel with a higher LastLayer.drawOrder suppresses a lower apparel graphic only when it contains every semantic area of the lower item. Exact matches qualify; partial overlap and equal drawOrder do not hide.
+- Apparel without an extension uses the global all-area option or the union of configured defaults from all apparel.layers. An extension takes priority, and an empty areas list explicitly means no coverage.
+- Filtering removes only the apparel node's own draw request and preserves custom child nodes and unrelated render nodes. Actual four-facing and mod-combination testing is still required.
 
 ## XML example and custom head layers
 

@@ -1,6 +1,6 @@
 # Lilly Apparel Layer Manager - Modder Integration Guide
 
-> **Development API notice:** The data model, settings persistence, Mod Options editors, custom head-layer classification, and Behind depth hook are implemented. Behind uses the matching head/body render center and vanilla's behind-render depth. Four-facing in-game depth and head-mesh validation is not complete, and area-based occlusion remains a later stage. Do not release dependent mods until actual RimWorld 1.7 rendering tests are complete.
+> **Development API notice:** The data model, settings persistence, Mod Options editors, custom head-layer classification, Behind depth, and semantic area-based occlusion are implemented. Occlusion applies only when a non-Behind item with a higher drawOrder fully contains the lower item's areas in the same render center. Four-facing in-game rendering and mod-combination validation are still pending; do not release dependent mods before those tests are complete.
 
 ## 1. Supported version and dependency
 
@@ -102,15 +102,15 @@ These are not inferred from texture pixels or anatomical body parts. They are se
 </modExtensions>
 ```
 
-These snippets document the XML schema. Behind is connected through a postfix on the final Harmony render-worker altitude calculation. The original head/body parent tag, mesh, directional worker, and its offsets/scales are preserved. Area occlusion is not implemented, and in-game rendering validation is still pending.
+These snippets document the XML schema. Behind is connected through a postfix on the final Harmony render-worker altitude calculation. Area occlusion is connected after PawnRenderTree builds its draw-request cache. The patch removes only the occluded Apparel node's own graphic request and preserves child-node requests. In-game rendering validation is still pending.
 
 ## 5. Apparel without the extension
 
 When a ThingDef has no extension, the user's Manager settings apply.
 
 1. When **Treat apparel without ApparelRenderCoverageExtension as covering all areas** is enabled, the apparel is treated as covering every area within its own head/body render center.
-2. When the global option is disabled, the user-configured ApparelLayerDef areas and Behind defaults apply.
-3. If no layer default exists, the apparel has no coverage areas.
+2. When the global option is disabled, the apparel unions the configured areas from every entry in `apparel.layers`.
+3. If none of those layers has configured coverage areas, the apparel has no coverage areas.
 4. For apparel without an extension, the Behind fallback comes from the last ApparelLayerDef in `apparel.layers` (`LastLayer`). Multi-layer apparel uses only that final layer for Behind; the global all-area coverage option is independent.
 
 When a ThingDef extension exists, its `Behind` value always wins, including an explicit `false`.
@@ -161,7 +161,16 @@ Public API:
 - IsHeadAttachedLayerDefName(string): performs the same classification from a DefName string.
 - MatchesPattern(string, string): case-insensitive glob matching against the entire value. An asterisk matches zero or more characters; a question mark matches one character.
 
-## 7. Behavioral limits
+## 7. Occlusion rules
+
+- Apparel render priority uses the final ApparelLayerDef (`LastLayer.drawOrder`). A numerically higher layer can act as the front occluder.
+- Only apparel with `Behind=false` can be an occlusion source. A higher-drawOrder non-Behind apparel suppresses a lower apparel graphic only when both belong to the same head/body render center and the source contains every target area.
+- Exact area-set matches qualify. Partial overlap never hides the entire lower item. Equal drawOrder does not suppress either item.
+- Behind apparel is not an occlusion source, but a higher normal apparel item may suppress it when all of its areas are covered.
+- Empty area sets are neither occlusion sources nor targets. Head and body areas never occlude each other.
+- The patch filters the PawnRenderTree draw-request cache after vanilla builds it. It removes only the occluded Apparel node's own graphic request and retains child-node requests and unrelated render nodes. Settings and drawOrder changes invalidate pawn graphics so the decision is recalculated.
+
+## 8. Behavioral limits
 
 - Occlusion uses semantic full-coverage set inclusion. It does not inspect transparent pixels, directional silhouettes, or texture masks.
 - Head and body areas belong to separate render centers and do not occlude each other.
@@ -169,6 +178,6 @@ Public API:
 - Items with the same drawOrder do not occlude each other. Partial area overlap does not hide an entire apparel item.
 - Before release, test all four facings, portraits, beds, crawling, modified Pawn render trees, and combinations with other render-patching mods.
 
-## 8. API change policy
+## 9. API change policy
 
 The XML class name, enum identifiers, and field names in this document are public contracts used by external Defs. Review compatibility before renaming them or removing area values, and update this guide and consumer examples in the same change. When a public C# utility API is added, document its signatures and usage conditions here.

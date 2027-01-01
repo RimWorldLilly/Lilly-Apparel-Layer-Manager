@@ -6,9 +6,9 @@
   <LillyApparelLayerManager.LayerOrderDescription>모드별 ApparelLayerDef를 탐색하고 drawOrder를 편집합니다.</LillyApparelLayerManager.LayerOrderDescription>
   <LillyApparelLayerManager.RenderingDefaultsSection>렌더링 기본 동작</LillyApparelLayerManager.RenderingDefaultsSection>
   <LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>Extension이 없는 의류는 전체 영역을 가리는 것으로 취급</LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>
-  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>이 옵션은 확장이 없는 의류의 가림 영역 기본값이며 아직 영역 가림 단계에서 연결됩니다. Behind는 별도로 적용되며, 확장이 없으면 마지막 ApparelLayerDef의 Behind 기본값을 사용합니다.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>활성화하면 확장이 없는 의류는 자신의 머리/몸통 중심 안의 모든 의미 영역을 가립니다. 비-Behind 의류 중 더 큰 drawOrder를 가진 의류가 하위 의류 영역을 전부 포함할 때만 하위 그래픽을 생략합니다. Behind 기본값은 마지막 ApparelLayerDef를 사용합니다.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
   <LillyApparelLayerManager.EditLayerDefaults>레이어 기본값 편집</LillyApparelLayerManager.EditLayerDefaults>
-  <LillyApparelLayerManager.RenderingDevelopmentNotice>Behind 설정은 해당 머리/몸통 렌더 중심 뒤쪽에 적용됩니다. 영역 가림은 다음 개발 단계이며 실제 게임의 깊이 및 네 방향 검증은 아직 필요합니다.</LillyApparelLayerManager.RenderingDevelopmentNotice>
+  <LillyApparelLayerManager.RenderingDevelopmentNotice>가림은 같은 머리/몸통 렌더 중심 안에서 의미 영역을 완전히 포함할 때만 적용됩니다. 부분 중첩과 동순위는 숨기지 않으며 Behind 의류는 가림 주체가 되지 않습니다. 실제 게임 렌더링 검증은 필요합니다.</LillyApparelLayerManager.RenderingDevelopmentNotice>
   <LillyApparelLayerManager.HeadLayersSection>머리 장착 레이어 판정</LillyApparelLayerManager.HeadLayersSection>
   <LillyApparelLayerManager.EditHeadPatterns>패턴 편집</LillyApparelLayerManager.EditHeadPatterns>
   <LillyApparelLayerManager.HeadPatternsSummary>등록된 패턴: {0}개 (바닐라 Overhead/EyeCover는 항상 머리 레이어)</LillyApparelLayerManager.HeadPatternsSummary>
@@ -44,7 +44,7 @@
   <LillyApparelLayerManager.HeadCoverageGroup>머리 영역</LillyApparelLayerManager.HeadCoverageGroup>
   <LillyApparelLayerManager.BehindDefault>이 레이어 의류를 해당 렌더 중심 뒤에 그리기</LillyApparelLayerManager.BehindDefault>
   <LillyApparelLayerManager.BehindDefaultTooltip>해당 레이어 의류를 바닐라 뒤쪽 렌더 깊이에 배치하고 같은 머리/몸통 중심보다 뒤에 그립니다. 다중 레이어 의류는 마지막 ApparelLayerDef의 값을 사용합니다. 실제 네 방향 깊이 검증은 필요합니다.</LillyApparelLayerManager.BehindDefaultTooltip>
-  <LillyApparelLayerManager.LayerRuleScopeNote>이 설정은 ThingDef 확장 속성이 없는 의류에만 기본값으로 사용됩니다. 개별 의류의 ApparelRenderCoverageExtension은 이 규칙보다 우선합니다.</LillyApparelLayerManager.LayerRuleScopeNote>
+  <LillyApparelLayerManager.LayerRuleScopeNote>확장이 없는 의류는 연결된 모든 apparel.layers의 기본 가림 영역을 합집합으로 사용합니다. Behind는 마지막 레이어의 기본값을 사용합니다. ThingDef 확장이 있으면 확장값이 우선합니다.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>변경 저장</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>규칙 제거</LillyApparelLayerManager.RemoveRule>
   <LillyApparelLayerManager.Close>닫기</LillyApparelLayerManager.Close>

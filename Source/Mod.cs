@@ -19,6 +19,7 @@ namespace Lilly.ApparelLayerManager
             Instance = this;
             Settings = GetSettings<ApparelLayerManagerSettings>();
             Settings.EnsureDefaults();
+            ApparelRenderCoverageUtility.RefreshSnapshot(Settings);
             InitializeHarmonyPatches();
 
             LongEventHandler.QueueLongEvent(
@@ -107,6 +108,7 @@ namespace Lilly.ApparelLayerManager
             {
                 Settings.TreatApparelWithoutExtensionAsCoveringAllAreas = newGlobalCoverage;
                 WriteSettings();
+                ApparelRenderCoverageUtility.NotifyRenderingRulesChanged();
             }
             y += 34f;
             Widgets.Label(

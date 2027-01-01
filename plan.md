@@ -8,7 +8,7 @@
 - 대상 게임: RimWorld 1.7 전용
 - 빌드: .NET SDK 10
 - 작업 방식: 이 문서의 단계를 하나씩 진행한다. 각 단계의 구현과 빌드를 확인한 뒤 다음 단계로 넘어간다.
-- 현재 상태: 기존 drawOrder 관리 기능과 Stage 2~4 데이터/UI/머리 레이어 분류가 구현되어 있다. Stage 5에서는 Behind 최종 고도 보정 코드를 추가했으며 CI와 실제 게임 네 방향 검증은 별도 상태로 관리한다. 영역 가림은 다음 단계다.
+- 현재 상태: 기존 drawOrder 관리, 데이터/UI, 머리 레이어 분류, Behind 및 Stage 6 의미 영역 가림 코드가 구현되어 있다. CI 빌드와 실제 게임 렌더링 검증은 별도 상태로 관리한다.
 
 ## 1. 목표와 범위
 
@@ -176,7 +176,7 @@ Mod Options에 다음 전역 옵션을 추가한다.
 - 영역 정보가 없거나 판정할 수 없으면 안전하게 그린다. 정보 부족만으로 의류를 생략하지 않는다.
 - 숨김은 PawnRenderNode의 렌더링 단계에서만 적용하며 Apparel 인스턴스를 제거하거나 착용 상태를 변경하지 않는다.
 
-RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향을 단정하지 않는다. 렌더 노드 생성 순서와 레이어 오프셋까지 조사한 뒤, 높은 값/낮은 값 중 어느 쪽이 실제 앞쪽인지 확정하여 구현한다.
+바닐라 `Pawn_ApparelTracker`는 LastLayer.drawOrder 오름차순으로 의류를 정렬한다. Stage 6의 우선순위 정책은 숫자가 더 큰 drawOrder를 앞쪽 가림 주체로 해석한다. 실제 렌더 깊이와 네 방향의 시각적 결과는 게임 내 테스트로 별도 확인한다.
 
 ## 6. Behind 렌더링 규칙
 
@@ -315,7 +315,7 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
 | 3 | Mod Options 메인 레이아웃과 설정 UI 구현 | 세 구역 레이아웃, 레이어 규칙 편집, 전체 가림 옵션, 머리 패턴 편집, 한/영 번역 | 코드 및 CI 빌드 완료, 실제 게임 UI 검증 대기 |
 | 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, Framework와 Harmony 순서 통합, 미일치 IL 경고, 머리 중심 렌더링 | 코드 및 CI 빌드 완료, 실제 게임 내 IL/네 방향 렌더 검증 대기 |
 | 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 각자의 렌더 중심을 유지하며 바닐라 뒤쪽 깊이에 표시 | 코드 및 CI run #30 완료, 실제 게임 검증 대기 |
-| 6 | 우선순위 기반 가림 판정 | 정확히 겹치거나 상위 영역이 하위 영역 전체를 포함할 때만 하위 렌더 생략, 부분 중첩과 동순위 보존 | 대기 |
+| 6 | 우선순위 기반 가림 판정 | 같은 중심에서 더 큰 drawOrder의 비-Behind 영역 집합이 하위 의류 영역을 전부 포함할 때만 하위 그래픽 요청 생략, 자식 노드 보존 | 코드 구현 완료, CI 및 실제 게임 검증 대기 |
 | 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
 | 8 | 회귀 테스트, 문서와 릴리스 | 기존 drawOrder 동작, 설정 복원, 대량 의류, 렌더링, 모드 조합 테스트, README/About 가이드 링크 및 CI 빌드 성공 | 대기 |
 
@@ -328,7 +328,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 3. **머리/몸통 렌더 중심**: `PawnRenderNodeTagDefOf.ApparelHead`와 `ApparelBody`가 별도 노드 태그다. `PawnRenderNode_Apparel` 생성자는 `props.parentTagDef == ApparelHead`일 때 `useHeadMesh=true`로 설정하고, MeshSetFor도 머리 메시와 몸통 메시를 분리해 선택한다. 따라서 생성 이후 parent만 바꾸는 방식은 메시 중심까지 바꾸지 못할 수 있다.
 4. **의류 전용 렌더 워커**: 몸통 의류는 `PawnRenderNodeWorker_Apparel_Body`, 머리 의류는 `PawnRenderNodeWorker_Apparel_Head`를 사용한다. Body 워커의 OffsetFor/ScaleFor에는 RenderAsPack의 방향·체형별 오프셋이 있으므로 이를 대체하거나 제거하지 않는다. Body LayerFor는 flipHead와 oppositeFacingLayerWhenFlipped를 고려한다. Head 워커 CanDrawNow는 Headgear 플래그와 HeadgearVisible, 초상화 설정도 검사한다.
 5. **LayerFor와 altitude**: 기본 `PawnRenderNodeWorker.LayerFor`는 DrawData의 방향별 LayerForRot 또는 baseLayer에 debugLayerOffset을 더한다. AltitudeFor는 하위 워커의 TransformLayer를 거친 뒤 PawnRenderUtility.AltitudeForLayer로 변환한다. Behind 구현은 XY Offset, 메시 선택, 방향별 DrawData를 건드리지 않고 해당 렌더 중심의 기준 레이어와 비교해야 한다.
-6. **숨김 훅의 부작용**: `PawnRenderNode.AppendRequests()`는 노드 Worker.CanDrawNow가 false면 즉시 반환한다. 이 경우 해당 노드 자체뿐 아니라 그 노드의 자식 노드도 순회하지 않는다. 따라서 Apparel 전용 워커에 단순히 false를 반환하는 숨김 방식은 의류 노드에 자식 렌더 노드가 있는 경우 자식까지 숨길 수 있다. 구현 전에 자식 노드 사용 여부를 확인하고, 필요하면 노드 자체의 그래픽 요청만 생략하는 더 좁은 방법을 선택한다.
+6. **숨김 훅의 부작용과 Stage 6 구현 선택**: `PawnRenderNode.AppendRequests()`는 노드 Worker.CanDrawNow가 false면 즉시 반환해 자식 노드도 순회하지 않는다. 따라서 Stage 6은 이 값을 바꾸지 않는다. 대신 `PawnRenderTree.ParallelPreDraw`가 vanilla 요청/행렬을 만든 뒤 요청 캐시에서 가려지는 `PawnRenderNode_Apparel` 자신의 요청만 제거하고 자식 및 비의류 요청을 보존한다.
 7. **기존 Framework 구현 참고**: Lilly-Framework는 `AccessTools.Method(DynamicPawnRenderNodeSetup_Apparel, "ProcessApparel")`에서 `AccessTools.EnumeratorMoveNext`로 iterator MoveNext를 찾고, Overhead/EyeCover 필드 비교를 사용자 predicate로 교체한다. 이 코드는 이 Manager의 구현 참고 자료일 뿐, 독립적으로 실제 게임 렌더링까지 검증되었다고 간주하지 않는다.
 
 구현 결정 및 미확정 사항:
@@ -400,12 +400,48 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderTree.cs
 - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderUtility.cs
 
+## 11-D. 단계 6 의미 영역 기반 의류 가림 구현 상세
+
+### 가림 영역 해석
+- ThingDef에 `ApparelRenderCoverageExtension`이 있으면 `areas`가 명시적 값이다. 빈 목록 또는 null은 가림 영역 없음이며 ApparelLayerDef 기본값이나 전역 전체 영역 옵션으로 대체하지 않는다.
+- Extension이 없고 전역 전체 영역 옵션이 켜져 있으면 의류 노드가 속한 렌더 중심의 모든 의미 영역을 사용한다.
+- Extension이 없고 전역 옵션이 꺼져 있으면 ThingDef의 모든 `apparel.layers`에 설정된 영역을 합집합으로 사용한다. 일부 레이어가 미설정이어도 나머지 레이어의 영역은 유지한다.
+- 영역을 머리/몸통 렌더 중심에 맞게 필터링한다. Eyes/Ears/HeadTop은 Head에만, TorsoUpper/TorsoLower/ChestAccessory/WaistAccessory/BackAccessory는 Body에만 유효하다. 서로 다른 중심 간 비교는 하지 않는다.
+- Behind는 Stage 5 규칙을 유지한다. Extension이 있으면 그 값이 우선하며, 없으면 LastLayer의 Behind 기본값을 사용한다. 전역 전체 영역 옵션은 Behind에 영향을 주지 않는다.
+
+### 우선순위 및 완전 포함
+- 각 의류의 우선순위는 `apparel.def.apparel.LastLayer.drawOrder`를 사용한다. 숫자가 더 큰 drawOrder를 앞쪽 의류로 취급한다.
+- 가림 주체는 Behind=false이고 유효한 가림 영역이 있는 의류다.
+- 가림 주체와 대상은 같은 Pawn의 같은 Head 또는 Body 렌더 중심이어야 한다.
+- 가림 주체 drawOrder가 대상보다 커야 한다. 동순위는 서로 숨기지 않는다.
+- 가림 주체의 영역 집합이 대상의 영역 집합을 모두 포함하면 대상의 그래픽 요청을 생략한다. 정확한 집합 일치도 완전 포함으로 처리한다.
+- 일부 영역만 겹치면 하위 의류 전체를 숨기지 않는다. 영역 집합이 비어 있거나 잘못된 중심의 영역만 있으면 가림 대상/주체 모두 되지 않는다.
+- Behind 의류는 다른 의류를 숨기지 않는다. 다만 더 높은 일반 의류에 의해 자신의 모든 영역이 포함되는 경우에는 숨겨질 수 있다.
+
+### 렌더 요청 처리 및 캐시
+- `PawnRenderTree.ParallelPreDraw` Postfix에서 vanilla가 만든 `drawRequests`를 검사한다. `CanDrawNow`를 false로 바꾸지 않는다.
+- 가려진 `PawnRenderNode_Apparel` 자신의 `PawnGraphicDrawRequest`만 제거하고, 자식 노드 요청 및 비의류 렌더 요청은 유지한다.
+- 렌더 트리별 `ConditionalWeakTable` 캐시로 현재 표시 의류 노드 목록과 렌더 규칙 revision을 기억한다. 동일 입력에서는 집합 비교를 반복하지 않는다.
+- Mod Options의 전역 영역 옵션, 레이어 기본값, 머리 패턴 및 drawOrder가 바뀌면 snapshot/revision을 갱신하고 Pawn graphics cache를 무효화한다.
+- 설정은 immutable snapshot으로 렌더 경로에 제공한다. 렌더 호출 중 ModSettings 컬렉션을 직접 순회하거나 수정하지 않는다.
+
+### 검증 경계
+- 이 단계는 영역 집합의 완전 포함 관계만 사용한다. 투명 픽셀, 텍스처 마스크, 방향별 실루엣 분석은 하지 않는다.
+- CI 컴파일은 Harmony 런타임에서 요청 목록이 예상대로 처리되는지, 자식 요청이 보존되는지 또는 네 방향에서 옷이 올바르게 보이는지 보증하지 않는다. 게임 내 검증이 별도로 필요하다.
+
+참고 코드:
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderTree.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNode.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnGraphicDrawRequest.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Pawn_ApparelTracker.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/ApparelProperties.cs
+
 ## 12. 기술 조사 및 위험
 
 - `Pawn_ApparelTracker.SortWornApparelIntoDrawOrder`는 LastLayer.drawOrder 오름차순으로 목록을 정렬한다. 이 사실만으로 최종 렌더링의 앞/뒤 방향을 판단하지 말고 DynamicPawnRenderNodeSetup_Apparel의 생성 순서와 layerOffsets까지 확인한다.
 - 커스텀 머리 레이어 분류는 RimWorld 1.7 `DynamicPawnRenderNodeSetup_Apparel.ProcessApparel`의 컴파일된 IEnumerator MoveNext를 패치하는 방식이 기존 검토안이다. 실제 CI 빌드 대상 Assembly-CSharp에서 IL 패턴을 검사하고 실패 시 안전하게 vanilla 처리를 유지해야 한다.
 - Behind는 head/body 각각의 부모 노드와 transform을 유지해야 한다. 임의로 전역 고정 altitude를 부여하지 않는다.
-- 가림 판정은 의미 영역 집합 비교다. 부분 가림, 투명 텍스처, 방향별 실루엣을 자동 인식하지 않는다.
+- 가림 판정은 의미 영역 집합 비교다. Stage 6은 더 큰 LastLayer.drawOrder의 비-Behind 의류가 같은 중심의 하위 의류 영역을 전부 포함할 때만 그래픽 요청을 제거한다. 부분 가림, 투명 텍스처, 방향별 실루엣을 자동 인식하지 않는다.
 - 여러 ApparelLayerDef를 가진 의류의 areas 합집합 및 Behind 기본값 충돌 규칙은 1단계 렌더링 조사에서 확정한다.
 - 패치 대상 메서드가 예상한 형식과 다르거나 렌더 노드를 확인할 수 없으면 해당 의류를 숨기지 않고 vanilla 렌더링을 유지한다.
 - 설정 UI 오류가 Mod Options 전체 진입을 막지 않도록 작업별 예외를 격리한다.
@@ -425,14 +461,14 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | 테스트 | 내용 | 상태 |
 |---|---|---|
 | TEST-01 | 기존 drawOrder 편집, 즉시 적용, 취소 및 전체 초기화 | 기존 기능 |
-| TEST-02 | Extension이 있는 ThingDef의 다중 areas 및 Behind | 대기 |
-| TEST-03 | Extension 없는 의류의 ApparelLayerDef 기본값 적용 | 대기 |
-| TEST-04 | Extension 없는 의류 전체 가림 옵션 on/off 및 우선순위 | 대기 |
+| TEST-02 | Extension이 있는 ThingDef의 다중 areas 및 Behind | 코드 구현, CI/게임 검증 대기 |
+| TEST-03 | Extension 없는 의류의 모든 ApparelLayerDef 기본값 합집합 | 코드 구현, CI/게임 검증 대기 |
+| TEST-04 | Extension 없는 의류 전체 영역 옵션 on/off 및 우선순위 | 코드 구현, CI/게임 검증 대기 |
 | TEST-05 | 머리 패턴 기본값, 사용자 패턴, 별표/물음표, 대소문자 | 대기 |
 | TEST-06 | 등 악세서리가 몸통과 몸통 의류 뒤에 표시 | 코드 및 CI 완료, 실제 게임 확인 대기 |
 | TEST-07 | 머리 악세서리가 머리 뒤에 표시 | 코드 및 CI 완료, 실제 게임 확인 대기 |
-| TEST-08 | 완전 포함, 동일 영역, 부분 중첩, 동순위 가림 판정 | 대기 |
-| TEST-09 | 같은 좌표 영역 내에서만 전체 가림 적용 | 대기 |
+| TEST-08 | 완전 포함, 동일 영역, 부분 중첩, 동순위 가림 판정 | 코드 구현, CI/게임 검증 대기 |
+| TEST-09 | 같은 좌표 영역 내에서만 전체 가림 적용 및 Behind 주체 제외 | 코드 구현, CI/게임 검증 대기 |
 | TEST-10 | 의류 착용 상태, 스탯, 방어력, 보온성 및 저장 데이터 불변 | 대기 |
 | TEST-11 | 구버전 설정 로드 및 미설치 모드 Def 설정 보존 | 대기 |
 | TEST-12 | Lilly Framework, Lilly-Clothes 및 다른 렌더 패치 모드 조합 | 대기 |

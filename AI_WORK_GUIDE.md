@@ -35,7 +35,8 @@
 | Source/Settings/ApparelLayerManagerSettings.cs | Scribe 저장 모델 및 중복 항목 정리 |
 | Source/Runtime/ApparelLayerOrderController.cs | 원본 drawOrder 캡처, 설정 적용, 폰 및 의류 진열대 갱신 |
 | Source/Runtime/ApparelLayerRenderUtility.cs | 공개 커스텀 head-attached 레이어 glob 판별 API |
-| Source/Runtime/ApparelRenderCoverageUtility.cs | ThingDef Extension 또는 LastLayer 설정에서 Behind 값을 판정 |
+| Source/Runtime/ApparelRenderCoverageUtility.cs | immutable settings snapshot을 통해 영역 합집합, 전역 전체 영역 및 Behind 값 판정 |
+| Source/Patches/PawnRenderTreeApparelOcclusionPatch.cs | ParallelPreDraw 뒤의 draw-request 캐시에서 완전히 가려진 Apparel 자신의 요청만 제거 |
 | Source/Patches/PawnRenderNodeWorkerAltitudeForBehindPatch.cs | Apparel 노드의 최종 AltitudeFor 결과를 해당 Head/Body 중심 뒤로 제한 |
 | Source/Patches/DynamicPawnRenderNodeSetupApparelPatch.cs | ProcessApparel iterator MoveNext의 Harmony 머리 레이어 분류 패치 |
 | Source/UI/SettingsCheckboxRow.cs | 체크박스 왼쪽 및 라벨 오른쪽의 공통 설정 행 |
@@ -65,15 +66,18 @@
   - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Building_OutfitStand.cs
 - Stage 5 Behind 처리: `ApparelRenderCoverageUtility.IsBehind`는 ThingDef Extension이 있으면 해당 Behind 값을 사용하며, 없으면 `ApparelProperties.LastLayer`의 레이어 기본값을 사용한다. 다중 레이어 의류도 Behind fallback은 마지막 레이어 하나다. 전역 전체 가림 옵션은 이 판정에 영향을 주지 않는다.
 - `PawnRenderNodeWorkerAltitudeForBehindPatch`는 원본 AltitudeFor 계산 후 ApparelHead/ApparelBody에 대응하는 Head/Body 기준 노드 뒤로 최종 고도를 제한한다. 바닐라 `Layer_Carried_Behind`도 기준으로 사용한다. parent tag, mesh, 방향별 worker, RenderAsPack 오프셋/스케일은 유지한다.
+- Stage 6 coverage resolver: ThingDef Extension이 있으면 `areas`를 그대로 사용하며 빈 값은 무가림이다. Extension이 없으면 전역 all-areas 옵션 또는 모든 `apparel.layers` 설정의 영역 합집합을 사용한다. Behind fallback은 계속 LastLayer 기준이다.
+- Stage 6 occlusion: 같은 렌더 중심에서 비-Behind source의 LastLayer.drawOrder가 target보다 크고 source 영역이 target 영역 전체를 포함할 때 target 그래픽 요청을 제외한다. 빈 영역, 부분 중첩, 동순위는 제외하지 않는다. Behind apparel은 가림 source가 되지 않는다.
+- 필터는 `PawnRenderTree.ParallelPreDraw` 후에 `PawnGraphicDrawRequest`에서 Apparel 노드 자신만 제거하고 자식 요청을 보존한다. `CanDrawNow`를 false로 설정하지 않는다. 렌더 규칙은 immutable snapshot으로 제공하며 settings 변경과 drawOrder 갱신 시 graphics cache를 무효화한다.
 - 실제 설치 게임과 다른 모드 조합에서의 런타임 동작은 별도 테스트가 필요하다.
 
 ## 검증 상태
 
 - 저장소 구조 및 공통 규칙: 확인
 - RimWorld 1.7 참조 소스의 필드와 정렬/캐시 갱신 메서드: 확인
-- C# 및 UI 구현: 단계 2~5 코드 구현 완료
+- C# 및 UI 구현: 단계 2~6 코드 구현 완료 (Stage 6 CI 검증 대기)
 - GitHub Actions 컴파일: Stage 5 run #30 성공. C# Release 빌드, DLL 검증, DLL/버전 메타데이터 커밋 및 아티팩트 업로드 완료. run #29에서 확인된 `Apparel`의 `RimWorld` using 누락은 수정됨.
-- 자동 빌드 버전: 1.2.47 (commit `8156c47e24edc7f3e9ae60c557d97a02983703b1`)
+- 자동 빌드 버전(Stage 5): 1.2.49 (main commit `2c3f1984f93706c2782aed737aa6a1128cbfaa8d`)
 - Harmony Transpiler의 실제 런타임 IL 매칭: 미검증
 - 머리 장비의 네 방향 실제 렌더링: 미검증
 - 실제 게임 로드 및 UI: 미실행
@@ -92,10 +96,10 @@
 ### Mod Options UI 상태
 
 - 메인 설정 화면은 레이어 순서, 렌더링 기본 동작, 머리 레이어 판정의 세 구역으로 구성한다.
-- Extension 없는 의류 전체 영역 처리 옵션은 즉시 저장된다. 아직 렌더링 엔진과 연결되지 않았으므로 화면에 개발 중임을 표시한다.
+- Extension 없는 의류 전체 영역 처리 옵션은 즉시 저장되고 Stage 6의 영역 resolver에 연결된다.
 - ApparelLayerDef별 기본 영역 편집은 `ApparelLayerRenderDefaultsWindow`에서 수행한다. 레이어 선택, 검색, 몸통/머리 영역 다중 선택, Behind 및 저장/규칙 제거를 지원한다. 변경 전 draft는 레이어 간 전환 중 유지하고 저장 시에만 ModSettings를 수정한다.
 - 커스텀 머리 레이어 패턴은 `HeadAttachedLayerPatternsWindow`에서 편집한다. 빈 항목과 대소문자 무시 중복은 저장을 거부하며, 기본 패턴 복원을 제공한다.
-- Behind 설정은 단계 5에서 Harmony의 최종 AltitudeFor 후처리에 연결되었고 CI run #30에서 빌드 및 DLL 검증을 통과했다. 영역 가림과 Extension 없는 의류 전체 영역 처리는 단계 6 전까지 실제 동작을 바꾸지 않는다. Behind와 머리 레이어 분류 모두 실제 네 방향 표시 및 Framework 공존 테스트는 미실행이다.
+- Behind 설정은 단계 5에서 최종 AltitudeFor 후처리에 연결되었고 CI run #30에서 통과했다. 단계 6에서는 semantic area occlusion을 ParallelPreDraw 요청 캐시 후처리에 연결했다. 네 방향 표시, custom child node 보존, 머리 렌더링 및 Framework 공존 테스트는 게임에서 미실행이다.
 
 
 ## Harmony 및 머리 렌더 분류

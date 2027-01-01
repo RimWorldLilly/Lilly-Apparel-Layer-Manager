@@ -197,6 +197,7 @@ namespace Lilly.ApparelLayerManager.UI
             mod.Settings.HeadAttachedLayerPatterns = normalized;
             mod.Settings.EnsureDefaults();
             mod.WriteSettings();
+            ApparelRenderCoverageUtility.NotifyRenderingRulesChanged();
 
             Messages.Message(
                 "LillyApparelLayerManager.PatternsSaved".Translate(normalized.Count),

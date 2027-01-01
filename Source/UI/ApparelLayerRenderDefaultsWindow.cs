@@ -376,6 +376,7 @@ namespace Lilly.ApparelLayerManager.UI
 
             mod.Settings.EnsureDefaults();
             mod.WriteSettings();
+            ApparelRenderCoverageUtility.NotifyRenderingRulesChanged();
             dirtyDefNames.Clear();
             Messages.Message(
                 "LillyApparelLayerManager.RulesSaved".Translate(),
