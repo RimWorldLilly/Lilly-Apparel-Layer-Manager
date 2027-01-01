@@ -31,7 +31,13 @@ namespace Lilly.ApparelLayerManager.Patches
                 {
                     // RenderOrder uses the same 0..100 layer scale as DrawData.LayerForRot.
                     // A missing setting leaves the vanilla node and DrawData result untouched.
-                    __result = PawnRenderUtility.AltitudeForLayer(renderOrder);
+                    float customLayer = renderOrder;
+                    if (node.Props != null && node.Props.SubWorkers != null)
+                    {
+                        foreach (PawnRenderSubWorker subWorker in node.Props.SubWorkers)
+                            subWorker.TransformLayer(node, parms, ref customLayer);
+                    }
+                    __result = PawnRenderUtility.AltitudeForLayer(customLayer);
                 }
 
                 if (!ApparelRenderCoverageUtility.IsBehind(apparelNode.apparel, parms.facing))

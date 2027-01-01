@@ -119,6 +119,9 @@ namespace Lilly.ApparelLayerManager.Tests
             Expect(!ApparelRenderRuleResolver.ResolveBehind(
                 true, true, false, false, false, false, true, true, true, true),
                 "directional ThingDef settings without inheritance use their common value");
+            Expect(!ApparelRenderRuleResolver.ResolveBehind(
+                true, true, false, false, true, false, false, false, false, false),
+                "layer inheritance falls back to the ThingDef common value when no layer default exists");
             Expect(ApparelRenderRuleResolver.ResolveBehind(
                 false, false, false, false, false, false, true, true, true, false),
                 "layer directional Behind applies when ThingDef has no extension");
