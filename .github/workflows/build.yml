@@ -27,8 +27,13 @@ jobs:
         shell: pwsh
         run: |
           git fetch origin main
-          git rebase origin/main
-          if ($LASTEXITCODE -ne 0) { throw "Could not rebase the pushed commit onto the latest main." }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -eq 0) {
+            git reset --hard origin/main
+          } else {
+            git rebase origin/main
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Could not sync the pushed commit onto the latest main." }
 
       - name: Set up .NET SDK 10
         uses: actions/setup-dotnet@v4
@@ -80,8 +85,13 @@ jobs:
           if ($newSourceChanges.Count -gt 0) {
             throw "Source changed while this build was running. The newer push has its own build run; refusing to commit a stale DLL."
           }
-          git rebase origin/main
-          if ($LASTEXITCODE -ne 0) { throw "Could not rebase the build commit onto the latest main." }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -eq 0) {
+            git reset --hard origin/main
+          } else {
+            git rebase origin/main
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Could not sync the build commit onto the latest main." }
 
           $currentCommitCount = [int](git rev-list --count HEAD)
           $nextCommitCount = $currentCommitCount + 1
