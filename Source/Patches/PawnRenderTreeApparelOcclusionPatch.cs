@@ -80,15 +80,21 @@ namespace Lilly.ApparelLayerManager.Patches
                 // Never overwrite a request list that no longer matches our own filtered output.
                 if (!RequestNodesMatch(requests, cache.FilteredRequestNodes))
                 {
-                    cache.Initialized = false;
+                    // A later patch modified our filtered list. Restore the original vanilla
+                    // requests and skip filtering once; the following frame starts from a clean
+                    // request cache instead of permanently losing previously suppressed apparel.
+                    requests.Clear();
+                    requests.AddRange(cache.UnfilteredRequests);
                     cache.HasUnfilteredBackup = false;
                     cache.UnfilteredRequests.Clear();
                     cache.SuppressedApparel.Clear();
+                    cache.Initialized = false;
+                    CaptureRequestNodes(requests, cache.FilteredRequestNodes);
                     cache.RestoreFailedThisCall = true;
                     Log.WarningOnce(
                         "[Lilly Apparel Layer Manager] PawnRenderTree.drawRequests changed after "
-                        + "apparel filtering. The Manager skipped restoration for this render call "
-                        + "to avoid overwriting another mod's requests.",
+                        + "apparel filtering. The Manager restored its unfiltered request snapshot "
+                        + "and skipped occlusion for this render call.",
                         RequestRestoreWarningId);
                     return;
                 }
