@@ -1,3 +1,6 @@
+v1.3.152
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 Unreleased
 - [수정/렌더 캐시] 가림 판정 캐시 키에 flipHead 상태를 포함해 facing이 같아도 크롤링·머리 반전 상태가 바뀌면 방향별 Behind/가림 결과를 다시 계산.
 - [수정/노드 억제 캐시] 억제 결과 수집 및 캐시 저장 타입을 Apparel 객체에서 PawnRenderNode_Apparel 노드로 통일.
