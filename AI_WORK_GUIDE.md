@@ -68,7 +68,7 @@
 - `PawnRenderNodeWorkerAltitudeForBehindPatch`는 원본 AltitudeFor 계산 후 ApparelHead/ApparelBody에 대응하는 Head/Body 기준 노드 뒤로 최종 고도를 제한한다. 바닐라 `Layer_Carried_Behind`도 기준으로 사용한다. parent tag, mesh, 방향별 worker, RenderAsPack 오프셋/스케일은 유지한다.
 - Stage 6 coverage resolver: ThingDef Extension이 있으면 `areas`를 그대로 사용하며 빈 값은 무가림이다. Extension이 없으면 전역 all-areas 옵션 또는 모든 `apparel.layers` 설정의 영역 합집합을 사용한다. Behind fallback은 계속 LastLayer 기준이다.
 - Stage 6 occlusion: 같은 렌더 중심에서 비-Behind source의 LastLayer.drawOrder가 target보다 크고 source 영역이 target 영역 전체를 포함할 때 target 그래픽 요청을 제외한다. 빈 영역, 부분 중첩, 동순위는 제외하지 않는다. Behind apparel은 가림 source가 되지 않는다.
-- 필터는 `PawnRenderTree.ParallelPreDraw` 후에 `PawnGraphicDrawRequest`에서 Apparel 노드 자신만 제거하고 자식 요청을 보존한다. `CanDrawNow`를 false로 설정하지 않는다. 렌더 규칙은 immutable snapshot으로 제공하며 settings 변경과 drawOrder 갱신 시 graphics cache를 무효화한다. 안정된 요청 목록에서는 할당 없이 노드 참조 순서만 확인하고, 변경 시에만 영역 집합을 다시 계산한다.
+- 필터는 `PawnRenderTree.ParallelPreDraw` 후에 `PawnGraphicDrawRequest`에서 Apparel 노드 자신만 제거하고 자식 요청을 보존한다. `CanDrawNow`를 false로 설정하지 않는다. 렌더 규칙은 immutable snapshot으로 제공하며 settings 변경과 drawOrder 갱신 시 graphics cache를 무효화한다. 안정된 요청 목록에서는 할당 없이 노드 참조 순서와 표시 의류의 LastLayer.drawOrder snapshot을 비교하고, 변경 시에만 영역 집합을 다시 계산한다.
 - 실제 설치 게임과 다른 모드 조합에서의 런타임 동작은 별도 테스트가 필요하다.
 
 ## 검증 상태

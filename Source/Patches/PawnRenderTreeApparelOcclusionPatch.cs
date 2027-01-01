@@ -27,8 +27,11 @@ namespace Lilly.ApparelLayerManager.Patches
         {
             public bool Initialized;
             public int Revision;
+            public bool DrawOrderSnapshotValid = true;
             public readonly List<PawnRenderNode> VisibleApparelNodes =
                 new List<PawnRenderNode>();
+            public readonly List<int> VisibleApparelDrawOrders =
+                new List<int>();
         }
 
         private enum RenderCenter
@@ -76,7 +79,11 @@ namespace Lilly.ApparelLayerManager.Patches
                     int revision = ApparelRenderCoverageUtility.RenderRulesRevision;
                     if (cache.Initialized
                         && cache.Revision == revision
-                        && RequestsMatchCachedApparelNodes(requests, cache.VisibleApparelNodes))
+                        && cache.DrawOrderSnapshotValid
+                        && RequestsMatchCachedApparelNodes(
+                            requests,
+                            cache.VisibleApparelNodes,
+                            cache.VisibleApparelDrawOrders))
                     {
                         return;
                     }
@@ -118,11 +125,27 @@ namespace Lilly.ApparelLayerManager.Patches
                     }
 
                     cache.VisibleApparelNodes.Clear();
+                    cache.VisibleApparelDrawOrders.Clear();
+                    cache.DrawOrderSnapshotValid = true;
                     for (int i = 0; i < currentNodes.Count; i++)
                     {
                         PawnRenderNode_Apparel node = currentNodes[i];
-                        if (node.apparel != null && !suppressed.Contains(node.apparel))
-                            cache.VisibleApparelNodes.Add(node);
+                        if (node.apparel == null || suppressed.Contains(node.apparel))
+                            continue;
+
+                        cache.VisibleApparelNodes.Add(node);
+                        int drawOrder;
+                        if (TryGetLastLayerDrawOrder(node, out drawOrder))
+                        {
+                            cache.VisibleApparelDrawOrders.Add(drawOrder);
+                        }
+                        else
+                        {
+                            // Invalid apparel definitions remain visible, but skip the
+                            // fast path so vanilla requests are re-evaluated safely.
+                            cache.VisibleApparelDrawOrders.Add(0);
+                            cache.DrawOrderSnapshotValid = false;
+                        }
                     }
 
                     cache.Revision = revision;
@@ -159,8 +182,12 @@ namespace Lilly.ApparelLayerManager.Patches
 
         private static bool RequestsMatchCachedApparelNodes(
             List<PawnGraphicDrawRequest> requests,
-            List<PawnRenderNode> cached)
+            List<PawnRenderNode> cachedNodes,
+            List<int> cachedDrawOrders)
         {
+            if (cachedNodes.Count != cachedDrawOrders.Count)
+                return false;
+
             int cachedIndex = 0;
             for (int i = 0; i < requests.Count; i++)
             {
@@ -169,8 +196,15 @@ namespace Lilly.ApparelLayerManager.Patches
                 if (apparelNode == null || apparelNode.apparel == null)
                     continue;
 
-                if (cachedIndex >= cached.Count
-                    || !ReferenceEquals(cached[cachedIndex], apparelNode))
+                if (cachedIndex >= cachedNodes.Count
+                    || !ReferenceEquals(cachedNodes[cachedIndex], apparelNode))
+                {
+                    return false;
+                }
+
+                int currentDrawOrder;
+                if (!TryGetLastLayerDrawOrder(apparelNode, out currentDrawOrder)
+                    || cachedDrawOrders[cachedIndex] != currentDrawOrder)
                 {
                     return false;
                 }
@@ -178,7 +212,28 @@ namespace Lilly.ApparelLayerManager.Patches
                 cachedIndex++;
             }
 
-            return cachedIndex == cached.Count;
+            return cachedIndex == cachedNodes.Count;
+        }
+
+        private static bool TryGetLastLayerDrawOrder(
+            PawnRenderNode_Apparel node,
+            out int drawOrder)
+        {
+            drawOrder = 0;
+            if (node == null || node.apparel == null
+                || node.apparel.def == null || node.apparel.def.apparel == null)
+                return false;
+
+            List<ApparelLayerDef> layers = node.apparel.def.apparel.layers;
+            if (layers == null || layers.Count == 0)
+                return false;
+
+            ApparelLayerDef lastLayer = layers[layers.Count - 1];
+            if (lastLayer == null)
+                return false;
+
+            drawOrder = lastLayer.drawOrder;
+            return true;
         }
 
         private static List<ApparelEntry> BuildEntries(
