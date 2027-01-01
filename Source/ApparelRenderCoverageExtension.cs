@@ -17,7 +17,7 @@ namespace Lilly.ApparelLayerManager
         public bool Behind;
 
         // A configured ThingDef order takes priority over its ApparelLayerDef default.
-        public int renderOrder = ApparelRenderDirectionSettings.UnsetRenderOrder;
+        public int renderOrder = ApparelRenderOrderUtility.Unset;
         public List<ApparelRenderOrderByRotation> renderOrderByRotation =
             new List<ApparelRenderOrderByRotation>();
 
@@ -25,7 +25,7 @@ namespace Lilly.ApparelLayerManager
         // inheritLayerBehindDefaultsForMissingRotations is enabled.
         public List<ApparelRenderBehindByRotation> behindByRotation =
             new List<ApparelRenderBehindByRotation>();
-        public bool inheritLayerBehindDefaultsForMissingRotations;
+        public bool inheritLayerBehindDefaultsForMissingRotations = true;
 
         // An explicit entry can hide this apparel in one facing. Missing entries inherit
         // the ApparelLayerDef visibility default, or remain visible when no default exists.

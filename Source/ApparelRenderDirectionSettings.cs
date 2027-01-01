@@ -9,23 +9,10 @@ namespace Lilly.ApparelLayerManager
     /// </summary>
     public static class ApparelRenderDirectionSettings
     {
-        public const int UnsetRenderOrder = int.MinValue;
-        public const int MinimumRenderOrder = 0;
-        public const int MaximumRenderOrder = 100;
-
         public static int RotationIndex(Rot4 rotation)
         {
             int index = rotation.AsInt;
             return index >= 0 && index < 4 ? index : -1;
-        }
-
-        public static int ClampRenderOrder(int order)
-        {
-            if (order < MinimumRenderOrder)
-                return MinimumRenderOrder;
-            if (order > MaximumRenderOrder)
-                return MaximumRenderOrder;
-            return order;
         }
 
         public static bool HasAnyEntry<T>(IList<T> entries) where T : class
@@ -57,7 +44,7 @@ namespace Lilly.ApparelLayerManager
                     || entry.order == UnsetRenderOrder)
                     continue;
 
-                order = ClampRenderOrder(entry.order);
+                order = ApparelRenderOrderUtility.Clamp(entry.order);
                 return true;
             }
 
@@ -211,7 +198,7 @@ namespace Lilly.ApparelLayerManager
     public sealed class ApparelRenderOrderByRotation
     {
         public Rot4 rotation = Rot4.North;
-        public int order = ApparelRenderDirectionSettings.UnsetRenderOrder;
+        public int order = ApparelRenderOrderUtility.Unset;
     }
 
     public sealed class ApparelRenderBehindByRotation

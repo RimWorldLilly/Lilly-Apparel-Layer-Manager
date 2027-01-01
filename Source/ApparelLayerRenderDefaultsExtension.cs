@@ -14,7 +14,7 @@ namespace Lilly.ApparelLayerManager
         public bool Behind;
 
         // An unset common order leaves the vanilla node layer unchanged.
-        public int renderOrder = ApparelRenderDirectionSettings.UnsetRenderOrder;
+        public int renderOrder = ApparelRenderOrderUtility.Unset;
         public List<ApparelRenderOrderByRotation> renderOrderByRotation =
             new List<ApparelRenderOrderByRotation>();
         public List<ApparelRenderBehindByRotation> behindByRotation =

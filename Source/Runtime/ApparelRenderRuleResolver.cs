@@ -12,31 +12,31 @@ namespace Lilly.ApparelLayerManager
             int layerCommon,
             out int order)
         {
-            if (thingDirectional != ApparelRenderDirectionSettings.UnsetRenderOrder)
+            if (thingDirectional != ApparelRenderOrderUtility.Unset)
             {
-                order = ApparelRenderDirectionSettings.ClampRenderOrder(thingDirectional);
+                order = ApparelRenderOrderUtility.Clamp(thingDirectional);
                 return true;
             }
 
-            if (thingCommon != ApparelRenderDirectionSettings.UnsetRenderOrder)
+            if (thingCommon != ApparelRenderOrderUtility.Unset)
             {
-                order = ApparelRenderDirectionSettings.ClampRenderOrder(thingCommon);
+                order = ApparelRenderOrderUtility.Clamp(thingCommon);
                 return true;
             }
 
-            if (layerDirectional != ApparelRenderDirectionSettings.UnsetRenderOrder)
+            if (layerDirectional != ApparelRenderOrderUtility.Unset)
             {
-                order = ApparelRenderDirectionSettings.ClampRenderOrder(layerDirectional);
+                order = ApparelRenderOrderUtility.Clamp(layerDirectional);
                 return true;
             }
 
-            if (layerCommon != ApparelRenderDirectionSettings.UnsetRenderOrder)
+            if (layerCommon != ApparelRenderOrderUtility.Unset)
             {
-                order = ApparelRenderDirectionSettings.ClampRenderOrder(layerCommon);
+                order = ApparelRenderOrderUtility.Clamp(layerCommon);
                 return true;
             }
 
-            order = ApparelRenderDirectionSettings.UnsetRenderOrder;
+            order = ApparelRenderOrderUtility.Unset;
             return false;
         }
 

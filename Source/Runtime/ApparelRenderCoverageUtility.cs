@@ -22,13 +22,13 @@ namespace Lilly.ApparelLayerManager
             public readonly bool[] HasDirectionalBehind = new bool[4];
             public readonly bool[] DirectionalBehind = new bool[4];
 
-            public int RenderOrder = ApparelRenderDirectionSettings.UnsetRenderOrder;
+            public int RenderOrder = ApparelRenderOrderUtility.Unset;
             public readonly int[] DirectionalRenderOrders =
             {
-                ApparelRenderDirectionSettings.UnsetRenderOrder,
-                ApparelRenderDirectionSettings.UnsetRenderOrder,
-                ApparelRenderDirectionSettings.UnsetRenderOrder,
-                ApparelRenderDirectionSettings.UnsetRenderOrder
+                ApparelRenderOrderUtility.Unset,
+                ApparelRenderOrderUtility.Unset,
+                ApparelRenderOrderUtility.Unset,
+                ApparelRenderOrderUtility.Unset
             };
 
             public readonly bool[] HasDirectionalVisibility = new bool[4];
@@ -130,8 +130,8 @@ namespace Lilly.ApparelLayerManager
 
                 if (modDefaults != null)
                 {
-                    if (modDefaults.renderOrder != ApparelRenderDirectionSettings.UnsetRenderOrder)
-                        rule.RenderOrder = ApparelRenderDirectionSettings.ClampRenderOrder(modDefaults.renderOrder);
+                    if (modDefaults.renderOrder != ApparelRenderOrderUtility.Unset)
+                        rule.RenderOrder = ApparelRenderOrderUtility.Clamp(modDefaults.renderOrder);
 
                     ApparelRenderDirectionSettings.CopyRenderOrders(
                         modDefaults.renderOrderByRotation,
@@ -225,26 +225,26 @@ namespace Lilly.ApparelLayerManager
             Rot4 facing,
             out int renderOrder)
         {
-            renderOrder = ApparelRenderDirectionSettings.UnsetRenderOrder;
+            renderOrder = ApparelRenderOrderUtility.Unset;
             if (apparel == null || apparel.def == null || apparel.def.apparel == null)
                 return false;
 
             ApparelRenderCoverageExtension extension =
                 apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
-            int thingDirectional = ApparelRenderDirectionSettings.UnsetRenderOrder;
+            int thingDirectional = ApparelRenderOrderUtility.Unset;
             int thingCommon = extension != null
                 ? extension.renderOrder
-                : ApparelRenderDirectionSettings.UnsetRenderOrder;
+                : ApparelRenderOrderUtility.Unset;
 
             if (extension != null)
                 ApparelRenderDirectionSettings.TryGetRenderOrder(
                     extension.renderOrderByRotation, facing, out thingDirectional);
 
             LayerRenderRule layerRule = GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
-            int layerDirectional = ApparelRenderDirectionSettings.UnsetRenderOrder;
+            int layerDirectional = ApparelRenderOrderUtility.Unset;
             int layerCommon = layerRule != null
                 ? layerRule.RenderOrder
-                : ApparelRenderDirectionSettings.UnsetRenderOrder;
+                : ApparelRenderOrderUtility.Unset;
 
             if (layerRule != null)
                 ApparelRenderDirectionSettings.TryGetDirectionOrder(

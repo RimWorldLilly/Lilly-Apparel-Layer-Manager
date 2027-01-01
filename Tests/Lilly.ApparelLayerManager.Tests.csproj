@@ -11,5 +11,6 @@
     <Compile Include="..\Source\Runtime\ApparelLayerPatternMatcher.cs" Link="ApparelLayerPatternMatcher.cs" />
     <Compile Include="..\Source\Runtime\ApparelRenderAreaSetUtility.cs" Link="ApparelRenderAreaSetUtility.cs" />
     <Compile Include="..\Source\Runtime\ApparelRenderRuleResolver.cs" Link="ApparelRenderRuleResolver.cs" />
+    <Compile Include="..\Source\Runtime\ApparelRenderOrderUtility.cs" Link="ApparelRenderOrderUtility.cs" />
   </ItemGroup>
 </Project>
