@@ -47,7 +47,15 @@
   <LillyApparelLayerManager.BodyCoverageGroup>Body areas</LillyApparelLayerManager.BodyCoverageGroup>
   <LillyApparelLayerManager.HeadCoverageGroup>Head areas</LillyApparelLayerManager.HeadCoverageGroup>
   <LillyApparelLayerManager.BehindDefault>Draw apparel from this layer behind the body/head</LillyApparelLayerManager.BehindDefault>
-  <LillyApparelLayerManager.BehindDefaultTooltip>Places apparel whose final ApparelLayerDef is this layer behind its matching body or head render center. Actual four-facing depth validation is still required.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.BehindDefaultTooltip>Places apparel whose final ApparelLayerDef is this layer behind the body or head. Direction-specific settings below override this common value for the selected facing.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.DirectionBehindGroup>Directional Behind settings</LillyApparelLayerManager.DirectionBehindGroup>
+  <LillyApparelLayerManager.RotationNorth>Back (North)</LillyApparelLayerManager.RotationNorth>
+  <LillyApparelLayerManager.RotationEast>Side (East)</LillyApparelLayerManager.RotationEast>
+  <LillyApparelLayerManager.RotationSouth>Front (South)</LillyApparelLayerManager.RotationSouth>
+  <LillyApparelLayerManager.RotationWest>Side (West)</LillyApparelLayerManager.RotationWest>
+  <LillyApparelLayerManager.DirectionalBehindInherit>Use common value</LillyApparelLayerManager.DirectionalBehindInherit>
+  <LillyApparelLayerManager.DirectionalBehindEnabled>Behind body/head</LillyApparelLayerManager.DirectionalBehindEnabled>
+  <LillyApparelLayerManager.DirectionalBehindDisabled>Normal order</LillyApparelLayerManager.DirectionalBehindDisabled>
   <LillyApparelLayerManager.LayerRuleScopeNote>Apparel without an extension unions the coverage defaults from all of its apparel.layers. Behind uses the last layer's default. A ThingDef ApparelRenderCoverageExtension takes priority.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>Save changes</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>Remove rule</LillyApparelLayerManager.RemoveRule>
