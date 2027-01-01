@@ -1,3 +1,6 @@
+v1.3.94
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 v1.3.92
 - [기능] ApparelLayerDef 및 ThingDef에 공통/방향별 Behind, Render Order, Visibility 설정 추가
 - [기능] Mod Options 레이어 기본값 편집기에 North/East/South/West Behind 설정 추가
