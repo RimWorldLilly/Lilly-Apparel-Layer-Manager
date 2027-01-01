@@ -29,6 +29,7 @@ namespace Lilly.ApparelLayerManager.Patches
             public bool Initialized;
             public int Revision;
             public int FacingIndex = -1;
+            public bool FlipHead;
             public bool DrawOrderSnapshotValid = true;
             public bool HasUnfilteredBackup;
             public bool RestoreFailedThisCall;
@@ -140,6 +141,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     if (cache.Initialized
                         && cache.Revision == revision
                         && cache.FacingIndex == ApparelRenderDirectionSettings.RotationIndex(parms.facing)
+                        && cache.FlipHead == parms.flipHead
                         && cache.DrawOrderSnapshotValid
                         && RequestsMatchCachedApparelNodes(
                             requests,
@@ -191,6 +193,7 @@ namespace Lilly.ApparelLayerManager.Patches
 
                     cache.Revision = revision;
                     cache.FacingIndex = ApparelRenderDirectionSettings.RotationIndex(parms.facing);
+                    cache.FlipHead = parms.flipHead;
                     cache.Initialized = true;
 
                     ApplySuppression(requests, cache.SuppressedApparelNodes);

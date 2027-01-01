@@ -1,4 +1,5 @@
 Unreleased
+- [수정/렌더 캐시] 가림 판정 캐시 키에 flipHead 상태를 포함해 facing이 같아도 크롤링·머리 반전 상태가 바뀌면 방향별 Behind/가림 결과를 다시 계산.
 - [수정/노드 억제 캐시] 억제 결과 수집 및 캐시 저장 타입을 Apparel 객체에서 PawnRenderNode_Apparel 노드로 통일.
 - [수정/가림 판정] Apparel 객체 단위 중복 제거를 렌더 노드 단위로 변경. 동일 Apparel에 Body/Head 또는 추가 렌더 노드가 있어도 각 노드를 독립 분류하며, 억제 결과도 대상 노드에만 적용.
 - [수정/렌더 중심] parentTagDef가 없는 커스텀 노드는 Apparel Head/Body Worker 유형으로 렌더 중심을 보완 판정. 알 수 없는 노드는 추측하지 않고 가림 대상에서 제외.
