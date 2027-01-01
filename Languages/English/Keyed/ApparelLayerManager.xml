@@ -3,7 +3,7 @@
   <LillyApparelLayerManager.SettingsCategory>Apparel Layer Manager</LillyApparelLayerManager.SettingsCategory>
   <LillyApparelLayerManager.LayerOrderSection>Layer order</LillyApparelLayerManager.LayerOrderSection>
   <LillyApparelLayerManager.OpenManager>Open layer order manager</LillyApparelLayerManager.OpenManager>
-  <LillyApparelLayerManager.LayerOrderDescription>Browse ApparelLayerDefs by source mod and edit their drawOrder values.</LillyApparelLayerManager.LayerOrderDescription>
+  <LillyApparelLayerManager.LayerOrderDescription>Use four columns to manage source mods, layer order, the selected layer's rendering defaults, and apparel using that layer.</LillyApparelLayerManager.LayerOrderDescription>
   <LillyApparelLayerManager.RenderingDefaultsSection>Rendering defaults</LillyApparelLayerManager.RenderingDefaultsSection>
   <LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>Treat apparel without a render extension as covering all areas</LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>
   <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>When enabled, apparel without an ApparelRenderCoverageExtension is treated as covering every semantic area in its own head or body render center. If it is not Behind and is drawn in front of another apparel in that same center, it suppresses the other apparel's own graphic request only when its area set fully contains the other apparel's area set. When disabled, apparel without ThingDef area settings uses the union of the defaults configured for its apparel.layers. This option does not affect apparel that has an ApparelRenderCoverageExtension.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
@@ -18,11 +18,15 @@
   <LillyApparelLayerManager.OpenManagerLegacy>Open Layer Manager</LillyApparelLayerManager.OpenManagerLegacy>
   <LillyApparelLayerManager.WindowTitle>Apparel Layer Order Manager</LillyApparelLayerManager.WindowTitle>
   <LillyApparelLayerManager.Apply>Apply Now</LillyApparelLayerManager.Apply>
-  <LillyApparelLayerManager.ResetAll>Reset All</LillyApparelLayerManager.ResetAll>
+  <LillyApparelLayerManager.ResetAll>Reset Order</LillyApparelLayerManager.ResetAll>
   <LillyApparelLayerManager.DiscardChanges>Discard Changes</LillyApparelLayerManager.DiscardChanges>
   <LillyApparelLayerManager.ApplyTooltip>Validate, save, and apply the entered values for all loaded apparel layers.</LillyApparelLayerManager.ApplyTooltip>
-  <LillyApparelLayerManager.ResetAllConfirmation>Remove all saved layer overrides and restore the original drawOrder values?</LillyApparelLayerManager.ResetAllConfirmation>
+  <LillyApparelLayerManager.ResetAllConfirmation>Remove all saved drawOrder overrides and restore the original drawOrder values? Rendering defaults will be kept.</LillyApparelLayerManager.ResetAllConfirmation>
   <LillyApparelLayerManager.AppliedCount>Applied drawOrder changes to {0} layer(s).</LillyApparelLayerManager.AppliedCount>
+  <LillyApparelLayerManager.AppliedCountWithRules>Applied {0} drawOrder change(s) and saved {1} rendering rule(s).</LillyApparelLayerManager.AppliedCountWithRules>
+  <LillyApparelLayerManager.RenderingDefaultsPaneTitle>Rendering defaults</LillyApparelLayerManager.RenderingDefaultsPaneTitle>
+  <LillyApparelLayerManager.RenderDefaultsApplyHint>Changes are saved when you select Apply at the top. Discard Changes reverts both drawOrder and rendering defaults.</LillyApparelLayerManager.RenderDefaultsApplyHint>
+  <LillyApparelLayerManager.RemoveRuleTooltip>Removes the Manager override for this layer and restores the mod-provided or built-in default. Select Apply to save this change.</LillyApparelLayerManager.RemoveRuleTooltip>
   <LillyApparelLayerManager.ResetDone>Saved layer overrides were reset. Runtime values changed: {0}.</LillyApparelLayerManager.ResetDone>
   <LillyApparelLayerManager.InvalidDrawOrder>Every layer value must be an integer. Check the entered values.</LillyApparelLayerManager.InvalidDrawOrder>
   <LillyApparelLayerManager.PendingCount>Changed/invalid: {0}</LillyApparelLayerManager.PendingCount>
@@ -39,7 +43,7 @@
   <LillyApparelLayerManager.LayerDefaultsWindowTitle>Per-ApparelLayerDef rendering defaults</LillyApparelLayerManager.LayerDefaultsWindowTitle>
   <LillyApparelLayerManager.AvailableLayers>Available layers</LillyApparelLayerManager.AvailableLayers>
   <LillyApparelLayerManager.LayerIdentity>DefName: {0} / Source mod: {1}</LillyApparelLayerManager.LayerIdentity>
-  <LillyApparelLayerManager.SelectLayerForDefaults>Select an ApparelLayerDef from the list on the left.</LillyApparelLayerManager.SelectLayerForDefaults>
+  <LillyApparelLayerManager.SelectLayerForDefaults>Select an ApparelLayerDef from the layer list.</LillyApparelLayerManager.SelectLayerForDefaults>
   <LillyApparelLayerManager.RuleConfigured>Rule configured</LillyApparelLayerManager.RuleConfigured>
   <LillyApparelLayerManager.RuleUnconfigured>Unconfigured: this layer has no default coverage areas.</LillyApparelLayerManager.RuleUnconfigured>
   <LillyApparelLayerManager.RuleSourceUserOverride>A Manager user override is active.</LillyApparelLayerManager.RuleSourceUserOverride>
