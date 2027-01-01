@@ -25,9 +25,10 @@ RimWorld 1.7에서 여러 모드가 추가한 의류 레이어를 한곳에서 �
 [사용 방법]
 1. 옵션 > 모드 설정 > **의류 레이어 관리자**를 엽니다.
 2. **레이어 관리자 열기**를 눌러 편집 창을 엽니다.
-3. 왼쪽에서 전체 모드 또는 특정 모드를 선택하고, 중앙에서 편집할 ApparelLayerDef를 선택합니다. 원하는 정수 drawOrder 값을 입력합니다.
-4. 오른쪽에서 해당 레이어를 사용하는 의류 아이콘을 확인합니다.
-5. **즉시 적용**을 눌러 모든 변경값을 검증하고 저장한 뒤 현재 게임에 반영합니다. 아직 적용하지 않은 입력을 되돌리려면 **변경 취소**를, 저장된 모든 변경값을 원본으로 돌리려면 **전체 초기화**를 사용합니다.
+3. 왼쪽에서 전체 모드 또는 특정 모드를 선택하고, 레이어 목록에서 편집할 ApparelLayerDef를 선택합니다. 원하는 정수 drawOrder 값을 입력합니다.
+4. 레이어 목록 바로 오른쪽의 렌더링 기본값 열에서 가림 영역, 공통 Behind 및 North/East/South/West 방향별 Behind를 설정합니다.
+5. 가장 오른쪽에서 해당 레이어를 사용하는 의류 아이콘을 확인합니다.
+6. **즉시 적용**을 눌러 drawOrder와 렌더링 기본값 변경을 함께 저장하고 현재 게임에 반영합니다. **변경 취소**는 미적용 변경을 모두 되돌리며, **순서 초기화**는 drawOrder override만 원본으로 복원하고 렌더링 기본값은 유지합니다.
 
 [적용 범위 및 제한]
 수정 대상은 ApparelLayerDef의 drawOrder이며 의류 Def별 순서가 아닙니다. 의류의 의미 영역과 ApparelLayerDef.drawOrder를 기준으로 완전히 가려지는 하위 의류 그래픽 요청만 생략합니다. 커스텀 머리 레이어와 Behind 렌더링을 지원하며 Harmony 3.0이 필요합니다. 실제 네 방향 및 모드 조합 검증은 별도 테스트가 필요합니다.
@@ -39,8 +40,9 @@ Browse apparel layers added by different mods and change their draw order in Rim
 1. Open **Options > Mod Settings > Lilly Apparel Layer Manager**.
 2. Click **Open Layer Manager** to open the editor.
 3. Select all mods or an individual mod on the left, then select an ApparelLayerDef in the middle. Enter the desired integer drawOrder.
-4. Review the apparel icons on the right to see which clothing definitions use that layer.
-5. Click **Apply Now** to validate, save, and apply all changes to the current game. Use **Discard Changes** to revert unapplied input, or **Reset All** to remove every saved override and restore original values.
+4. Edit coverage areas, common Behind, and North/East/South/West directional Behind in the rendering-defaults column immediately to the right of the layer list.
+5. Review apparel icons in the far-right column to see which clothing definitions use that layer.
+6. Click **Apply Now** to validate, save, and apply drawOrder and rendering-default changes together. Use **Discard Changes** to revert all unapplied edits, or **Reset Order** to remove drawOrder overrides only; rendering defaults are preserved.
 
 [Scope and limitations]
 The mod changes ApparelLayerDef drawOrder, not per-apparel ThingDef ordering. Apparel graphics fully covered by higher drawOrder semantic areas are omitted from render requests. Custom head-attached layers and Behind rendering are supported. Harmony 3.0 is required. Actual four-facing and mod-combination testing is still needed.
