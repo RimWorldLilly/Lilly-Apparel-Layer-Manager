@@ -249,6 +249,10 @@ namespace Lilly.ApparelLayerManager.UI
             y += 26f;
 
             Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
+                "LillyApparelLayerManager.CoverageAreasIntro".Translate());
+            y += 24f;
+
+            Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
                 "LillyApparelLayerManager.BodyCoverageGroup".Translate());
             y += 24f;
             foreach (ApparelRenderArea area in BodyAreas)
@@ -318,6 +322,9 @@ namespace Lilly.ApparelLayerManager.UI
                 ("LillyApparelLayerManager." + rotationKeys[rotationIndex]).Translate());
 
             string buttonText = ("LillyApparelLayerManager." + valueKey).Translate();
+            TooltipHandler.TipRegion(
+                new Rect(inner.x, y, inner.width, AreaRowHeight),
+                "LillyApparelLayerManager.DirectionalBehindTooltip".Translate());
             if (Widgets.ButtonText(
                 new Rect(row.x + labelWidth, row.y + 1f,
                     inner.width - labelWidth, row.height - 2f),

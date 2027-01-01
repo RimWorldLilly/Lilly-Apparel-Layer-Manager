@@ -112,10 +112,16 @@ namespace Lilly.ApparelLayerManager
                 ApparelRenderCoverageUtility.NotifyRenderingRulesChanged();
             }
             y += 34f;
+            Text.Font = GameFont.Tiny;
             Widgets.Label(
-                new Rect(inRect.x, y, inRect.width, 30f),
+                new Rect(inRect.x + 4f, y, inRect.width - 8f, 54f),
+                "LillyApparelLayerManager.TreatMissingExtensionAsAllAreasHelp".Translate());
+            Text.Font = GameFont.Small;
+            y += 56f;
+            Widgets.Label(
+                new Rect(inRect.x, y, inRect.width, 42f),
                 "LillyApparelLayerManager.RenderingDevelopmentNotice".Translate());
-            y += 34f + gap;
+            y += 46f + gap;
 
             DrawSectionHeader(
                 inRect, ref y,

@@ -5,10 +5,12 @@
   <LillyApparelLayerManager.OpenManager>Open layer order manager</LillyApparelLayerManager.OpenManager>
   <LillyApparelLayerManager.LayerOrderDescription>Browse ApparelLayerDefs by source mod and edit their drawOrder values.</LillyApparelLayerManager.LayerOrderDescription>
   <LillyApparelLayerManager.RenderingDefaultsSection>Rendering defaults</LillyApparelLayerManager.RenderingDefaultsSection>
-  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>Treat apparel without an extension as covering all areas</LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>
-  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>When enabled, apparel without an extension covers every semantic area in its own head/body center. Only a non-Behind apparel item with a higher drawOrder that fully contains the lower item's areas suppresses that lower graphic. Behind fallback still uses the last ApparelLayerDef.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>Treat apparel without a render extension as covering all areas</LillyApparelLayerManager.TreatMissingExtensionAsAllAreas>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>When enabled, apparel without an ApparelRenderCoverageExtension is treated as covering every semantic area in its own head or body render center. If it is not Behind and is drawn in front of another apparel in that same center, it suppresses the other apparel's own graphic request only when its area set fully contains the other apparel's area set. When disabled, apparel without ThingDef area settings uses the union of the defaults configured for its apparel.layers. This option does not affect apparel that has an ApparelRenderCoverageExtension.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasTooltip>
+  <LillyApparelLayerManager.TreatMissingExtensionAsAllAreasHelp>On: apparel without a render extension is treated as covering every area in its head/body render center. Off: it uses the combined area defaults of its apparel.layers. In either mode, only a non-Behind apparel drawn in front of another apparel in the same center can hide that other graphic, and only when it fully contains the other apparel's areas. This option does not affect apparel with an ApparelRenderCoverageExtension.</LillyApparelLayerManager.TreatMissingExtensionAsAllAreasHelp>
+  
   <LillyApparelLayerManager.EditLayerDefaults>Edit layer defaults</LillyApparelLayerManager.EditLayerDefaults>
-  <LillyApparelLayerManager.RenderingDevelopmentNotice>Occlusion applies only when semantic areas are fully contained within the same head/body render center. Partial overlap and equal drawOrder do not hide; Behind apparel is never an occlusion source. Actual in-game rendering tests are still required.</LillyApparelLayerManager.RenderingDevelopmentNotice>
+  <LillyApparelLayerManager.RenderingDevelopmentNotice>Occlusion applies only within the same head/body render center when one apparel's area set fully contains the other's and it is drawn in front. Partial overlap and equal depth do not hide. Behind apparel is never an occlusion source. Actual in-game rendering tests are still required.</LillyApparelLayerManager.RenderingDevelopmentNotice>
   <LillyApparelLayerManager.HeadLayersSection>Head-attached layer classification</LillyApparelLayerManager.HeadLayersSection>
   <LillyApparelLayerManager.EditHeadPatterns>Edit patterns</LillyApparelLayerManager.EditHeadPatterns>
   <LillyApparelLayerManager.HeadPatternsSummary>Registered patterns: {0} (vanilla Overhead/EyeCover are always head-attached)</LillyApparelLayerManager.HeadPatternsSummary>
@@ -44,10 +46,12 @@
   <LillyApparelLayerManager.RuleSourceModDefault>Defaults supplied by the mod that defines this ApparelLayerDef.</LillyApparelLayerManager.RuleSourceModDefault>
   <LillyApparelLayerManager.RuleSourceBuiltInDefault>Manager's built-in vanilla-layer starter defaults.</LillyApparelLayerManager.RuleSourceBuiltInDefault>
   <LillyApparelLayerManager.RuleSourceUnconfigured>No default is declared for this layer.</LillyApparelLayerManager.RuleSourceUnconfigured>
+  <LillyApparelLayerManager.CoverageAreasIntro>Checked areas describe what apparel using this layer can cover to hide lower apparel. They do not hide the apparel itself. A ThingDef ApparelRenderCoverageExtension.areas list overrides these layer defaults for that apparel.</LillyApparelLayerManager.CoverageAreasIntro>
   <LillyApparelLayerManager.BodyCoverageGroup>Body areas</LillyApparelLayerManager.BodyCoverageGroup>
   <LillyApparelLayerManager.HeadCoverageGroup>Head areas</LillyApparelLayerManager.HeadCoverageGroup>
   <LillyApparelLayerManager.BehindDefault>Draw apparel from this layer behind the body/head</LillyApparelLayerManager.BehindDefault>
-  <LillyApparelLayerManager.BehindDefaultTooltip>Places apparel whose final ApparelLayerDef is this layer behind the body or head. Direction-specific settings below override this common value for the selected facing.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.BehindDefaultTooltip>When enabled, apparel whose final ApparelLayerDef is this layer is capped behind its own body or head render center. Such apparel cannot act as an occlusion source for other apparel. When disabled, normal rendering order is used without a Behind cap. Direction-specific settings override this common value for their selected facing.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.DirectionalBehindTooltip>Click the button to cycle through Use common value → Draw behind body/head → Behind disabled. Use common value follows the checkbox above; a directional value applies only to the selected facing.</LillyApparelLayerManager.DirectionalBehindTooltip>
   <LillyApparelLayerManager.DirectionBehindGroup>Directional Behind settings</LillyApparelLayerManager.DirectionBehindGroup>
   <LillyApparelLayerManager.RotationNorth>Back (North)</LillyApparelLayerManager.RotationNorth>
   <LillyApparelLayerManager.RotationEast>Side (East)</LillyApparelLayerManager.RotationEast>
@@ -55,7 +59,7 @@
   <LillyApparelLayerManager.RotationWest>Side (West)</LillyApparelLayerManager.RotationWest>
   <LillyApparelLayerManager.DirectionalBehindInherit>Use common value</LillyApparelLayerManager.DirectionalBehindInherit>
   <LillyApparelLayerManager.DirectionalBehindEnabled>Behind body/head</LillyApparelLayerManager.DirectionalBehindEnabled>
-  <LillyApparelLayerManager.DirectionalBehindDisabled>Normal order</LillyApparelLayerManager.DirectionalBehindDisabled>
+  <LillyApparelLayerManager.DirectionalBehindDisabled>Behind disabled</LillyApparelLayerManager.DirectionalBehindDisabled>
   <LillyApparelLayerManager.LayerRuleScopeNote>Coverage uses the union of all apparel.layers defaults. Common/directional Behind uses the final ApparelLayerDef defaults. A ThingDef extension takes priority for its apparel.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>Save changes</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>Remove rule</LillyApparelLayerManager.RemoveRule>
@@ -71,14 +75,14 @@
   <LillyApparelLayerManager.Area.Ears>Ear area</LillyApparelLayerManager.Area.Ears>
   <LillyApparelLayerManager.Area.HeadTop>Top-of-head area</LillyApparelLayerManager.Area.HeadTop>
 
-  <LillyApparelLayerManager.AreaTooltip.TorsoUpper>TorsoUpper</LillyApparelLayerManager.AreaTooltip.TorsoUpper>
-  <LillyApparelLayerManager.AreaTooltip.TorsoLower>TorsoLower</LillyApparelLayerManager.AreaTooltip.TorsoLower>
-  <LillyApparelLayerManager.AreaTooltip.ChestAccessory>ChestAccessory</LillyApparelLayerManager.AreaTooltip.ChestAccessory>
-  <LillyApparelLayerManager.AreaTooltip.WaistAccessory>WaistAccessory</LillyApparelLayerManager.AreaTooltip.WaistAccessory>
-  <LillyApparelLayerManager.AreaTooltip.BackAccessory>BackAccessory</LillyApparelLayerManager.AreaTooltip.BackAccessory>
-  <LillyApparelLayerManager.AreaTooltip.Eyes>Eyes</LillyApparelLayerManager.AreaTooltip.Eyes>
-  <LillyApparelLayerManager.AreaTooltip.Ears>Ears</LillyApparelLayerManager.AreaTooltip.Ears>
-  <LillyApparelLayerManager.AreaTooltip.HeadTop>HeadTop</LillyApparelLayerManager.AreaTooltip.HeadTop>
+  <LillyApparelLayerManager.AreaTooltip.TorsoUpper>Apparel using this layer is treated as covering the upper torso area. A front apparel whose selected areas fully contain a lower apparel's areas may suppress that lower apparel's own graphic.</LillyApparelLayerManager.AreaTooltip.TorsoUpper>
+  <LillyApparelLayerManager.AreaTooltip.TorsoLower>Apparel using this layer is treated as covering the lower-body area. A front apparel whose selected areas fully contain a lower apparel's areas may suppress that lower apparel's own graphic.</LillyApparelLayerManager.AreaTooltip.TorsoLower>
+  <LillyApparelLayerManager.AreaTooltip.ChestAccessory>Apparel using this layer is treated as covering the chest-accessory area. A front apparel that contains this and all other areas of a lower apparel may suppress its own graphic.</LillyApparelLayerManager.AreaTooltip.ChestAccessory>
+  <LillyApparelLayerManager.AreaTooltip.WaistAccessory>Apparel using this layer is treated as covering the waist-accessory area. A front apparel that contains this and all other areas of a lower apparel may suppress its own graphic.</LillyApparelLayerManager.AreaTooltip.WaistAccessory>
+  <LillyApparelLayerManager.AreaTooltip.BackAccessory>Apparel using this layer is treated as covering the back-accessory area. A front apparel that contains this and all other areas of a lower apparel may suppress its own graphic.</LillyApparelLayerManager.AreaTooltip.BackAccessory>
+  <LillyApparelLayerManager.AreaTooltip.Eyes>Head apparel using this layer is treated as covering the eye area. A front head apparel whose areas fully contain a lower head apparel's areas may suppress its own graphic.</LillyApparelLayerManager.AreaTooltip.Eyes>
+  <LillyApparelLayerManager.AreaTooltip.Ears>Head apparel using this layer is treated as covering the ear area. A front head apparel whose areas fully contain a lower head apparel's areas may suppress its own graphic.</LillyApparelLayerManager.AreaTooltip.Ears>
+  <LillyApparelLayerManager.AreaTooltip.HeadTop>Head apparel using this layer is treated as covering the top-of-head area. A front head apparel whose areas fully contain a lower head apparel's areas may suppress its own graphic.</LillyApparelLayerManager.AreaTooltip.HeadTop>
 
   <LillyApparelLayerManager.HeadPatternsWindowTitle>Custom head-layer patterns</LillyApparelLayerManager.HeadPatternsWindowTitle>
   <LillyApparelLayerManager.HeadPatternsExplanation>* matches any sequence, and ? matches one character. Patterns are matched against the entire DefName, case-insensitively. Vanilla Overhead and EyeCover are always head-attached.</LillyApparelLayerManager.HeadPatternsExplanation>

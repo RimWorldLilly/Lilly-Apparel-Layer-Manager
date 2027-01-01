@@ -137,3 +137,13 @@
 - Custom render order uses the worker's virtual LayerFor implementation (including DrawData direction and flip handling), then invokes registered PawnRenderSubWorker.TransformLayer calls exactly once. Behind is applied afterward as a separate body/head depth cap.
 - Occlusion compares final PawnRenderNodeWorker.AltitudeFor depth for the current facing rather than comparing only LastLayer.drawOrder. Cache validation includes facing and resolved apparel depth snapshots.
 - The modder guide includes the user's coat/cape/accessory direction table. Four-facing in-game validation is still pending.
+
+
+## Rendering defaults UI explanations (2027-01-01)
+
+- Global TreatMissingExtensionAsAllAreas UI must explain both states: enabled means apparel without ApparelRenderCoverageExtension is treated as covering every area in its own head/body center; disabled means use the union of the per-ApparelLayerDef area defaults for all apparel.layers.
+- The global option does not affect apparel that defines ApparelRenderCoverageExtension. Occlusion requires the source apparel to be non-Behind, in the same render center, drawn at greater final depth, and to fully contain all target areas; only the target apparel's own draw request is removed.
+- Per-layer area checkboxes do not hide the selected apparel. They declare which semantic areas apparel using that layer is treated as covering. ThingDef extension areas override layer defaults for that apparel.
+- Every semantic area checkbox has a tooltip that describes what lower-apparel graphic can be suppressed. Avoid enum-name-only tooltips.
+- Common Behind tooltip must explain on/off behavior and that Behind apparel is not an occlusion source. Directional Behind row tooltip documents the three-state cycle.
+- UI copy must say final render depth rather than drawOrder when describing current occlusion comparisons.
