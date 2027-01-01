@@ -1,13 +1,13 @@
 # Lilly Apparel Layer Manager - 모더 통합 가이드
 
-> **개발 중 API 안내:** 이 문서는 현재 구현된 XML 확장 타입과 최종 목표 동작을 설명합니다. 현 단계에서는 데이터 타입, 설정 저장 및 Mod Options 편집 UI가 준비되어 있으며 실제 렌더 노드 연결, 가림 처리, Behind 렌더링은 아직 완성되지 않았습니다. 이 기능에 의존하는 모드를 Workshop이나 정식 릴리스로 배포하지 마세요. 렌더링 단계와 실제 RimWorld 1.7 테스트가 완료되면 이 안내의 개발 중 표시를 제거합니다.
+> **개발 중 API 안내:** 이 문서는 현재 구현된 XML 확장 타입과 최종 목표 동작을 설명합니다. 현 단계에서는 데이터 타입, 설정 저장, Mod Options 편집 UI 및 커스텀 머리 레이어 분류 Harmony 패치가 구현되어 있습니다. 실제 게임의 네 방향 렌더링 검증은 아직 완료되지 않았으며, 영역 가림과 Behind 깊이 처리는 후속 단계입니다. 이 기능에 의존하는 모드를 Workshop이나 정식 릴리스로 배포하지 마세요. 렌더링 단계와 실제 RimWorld 1.7 테스트가 완료되면 이 안내의 개발 중 표시를 제거합니다.
 
 ## 1. 지원 환경 및 의존성
 
 - 대상 게임: RimWorld 1.7
 - Manager PackageId: `Lilly.ApparelLayerManager`
 - 현재 제공하는 데이터 확장 클래스: `Lilly.ApparelLayerManager.ApparelRenderCoverageExtension`
-- 소비 모드는 Manager를 필수 의존성으로 선언하고 Manager보다 나중에 로드되도록 지정해야 합니다.
+- 소비 모드는 Manager를 필수 의존성으로 선언하고 Manager보다 나중에 로드되도록 지정해야 합니다. Manager 자체는 Harmony 3.0 (PackageId: brrainz.harmony)을 필수 의존성으로 요구합니다.
 
 About.xml 의존성 예시:
 
@@ -102,7 +102,7 @@ Manager가 설치되지 않은 상태에서 아래 확장 클래스를 사용하
 </modExtensions>
 ```
 
-위 예시는 API 스키마 예시이며 현재 개발 중 빌드에서는 아직 렌더링 효과가 적용되지 않습니다.
+위 예시는 API 스키마 예시입니다. 커스텀 머리 레이어 분류는 Harmony 렌더 패치에 연결되어 있으나 영역 가림과 Behind는 아직 구현되지 않았고 실제 게임 렌더링 검증도 진행 중입니다.
 
 ## 5. 확장이 없는 의류
 
@@ -135,6 +135,28 @@ ThingDef에 확장이 없으면 사용자의 Manager 설정이 적용됩니다.
 - `*_EyeCover`
 
 따라서 DefName을 `MyMod_Overhead` 또는 `MyMod_EyeCover`로 지정한 커스텀 ApparelLayerDef를 기본 머리 레이어 규칙에 연결할 수 있습니다. 패턴은 사용자가 Mod Options에서 변경할 수 있으므로 모더는 기본 규칙을 전제로만 사용하고, 사용자 설정 변경 가능성을 안내해야 합니다.
+
+다른 모드의 C# 코드에서 동일한 분류 기능을 사용할 때는 Manager 어셈블리를 참조하고 다음 공개 API를 사용합니다.
+
+```csharp
+using Lilly.ApparelLayerManager;
+using RimWorld;
+
+public static bool UsesHeadRenderCenter(ApparelLayerDef layer)
+{
+    return ApparelLayerRenderUtility.IsHeadAttachedLayer(layer);
+}
+
+public static bool MatchesLayerConvention(string defName)
+{
+    return ApparelLayerRenderUtility.MatchesPattern(defName, "*_Overhead");
+}
+```
+
+공개 API:
+- IsHeadAttachedLayer(ApparelLayerDef): 바닐라 Overhead/EyeCover 또는 현재 Manager 패턴에 일치하는 레이어인지 판별합니다.
+- IsHeadAttachedLayerDefName(string): DefName 문자열만으로 동일 판정을 수행합니다.
+- MatchesPattern(string, string): DefName 전체에 대소문자 구분 없이 glob 패턴을 적용합니다. 별표는 0개 이상, 물음표는 정확히 한 문자입니다.
 
 ## 7. 동작상 한계
 

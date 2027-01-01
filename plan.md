@@ -313,7 +313,7 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
 | 1 | RimWorld 1.7 렌더링 파이프라인 재조사 | 오름차순 정렬과 렌더 노드 경로 구분, 머리/몸통 부모 태그 및 mesh 경로, LayerFor/Altitude, 숨김 훅 부작용과 IL 패치 제한 문서화 | 완료 (실제 1.7 런타임 IL 및 렌더 방향 확인은 게임 테스트에 포함) |
 | 2 | 확장 데이터 및 설정 모델 구현 | ApparelRenderCoverageExtension, 영역 enum, ApparelLayerDef 기본값, 전역 옵션, 패턴 저장 및 구버전 설정 로드. 외부 모더용 한국어/영어 MODDING_GUIDE 작성 | 완료 (GitHub Actions 빌드 성공) |
 | 3 | Mod Options 메인 레이아웃과 설정 UI 구현 | 세 구역 레이아웃, 레이어 규칙 편집, 전체 가림 옵션, 머리 패턴 편집, 한/영 번역 | 코드 및 CI 빌드 완료, 실제 게임 UI 검증 대기 |
-| 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, Framework와 Harmony 순서 통합, 미일치 IL 경고, 머리 중심 렌더링 | 대기 |
+| 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, Framework와 Harmony 순서 통합, 미일치 IL 경고, 머리 중심 렌더링 | 코드 반영, CI 확인 대기 |
 | 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 서로의 중심 좌표를 유지하며 올바른 깊이에 표시 | 대기 |
 | 6 | 우선순위 기반 가림 판정 | 정확히 겹치거나 상위 영역이 하위 영역 전체를 포함할 때만 하위 렌더 생략, 부분 중첩과 동순위 보존 | 대기 |
 | 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
@@ -337,7 +337,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - 렌더 숨김은 일반 Pawn Body/Head 노드가 아니라 Apparel 전용 노드로 한정한다. Worker.CanDrawNow의 조기 반환으로 자식 노드도 숨겨지는지 별도 검사한다.
 - Behind는 머리/몸통 각각의 실제 기본 노드 LayerFor 값과 비교해 레이어만 이동한다. 앞/뒤에 해당하는 부호 및 필요한 간격은 네 방향 렌더 테스트로 확정하며, 임의의 부호나 고정 전역 altitude를 먼저 사용하지 않는다.
 - 공개 RimWorldLib의 decompiled source에는 iterator가 생성한 `<ProcessApparel>d__5.MoveNext` 본문이 포함되어 있지 않다. 따라서 코드 소스만으로 IL 패턴을 최종 확정할 수 없다. Manager의 초기 패치 구현에서는 실제 로드된 1.7 대상 메서드의 IL을 진단하고, 예상 패턴 불일치 시 vanilla 렌더링을 유지하며 정확한 경고를 남긴다.
-- Harmony 3.0은 렌더 노드 분류 패치에 필요한 참조다. Framework의 현재 프로젝트 설정을 참고해 로컬 Workshop 경로와 CI의 ModBase/dll/0Harmony.dll 참조를 함께 구성한다.
+- Harmony 3.0은 렌더 노드 분류 패치에 필요한 필수 의존성이다. 로컬 Workshop 경로와 CI의 ModBase/dll/0Harmony.dll 참조를 csproj/Build.bat/workflow/About.xml에서 함께 관리한다.
 
 참고 코드:
 - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Pawn_ApparelTracker.cs
@@ -361,6 +361,13 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - 예상 IL 두 패턴 또는 Framework predicate 호출을 찾지 못하면 원본 IL을 수정하지 않고 경고를 남긴다. 바닐라 렌더 동작은 보존하며 커스텀 머리 레이어 분류 확장만 비활성 상태로 남긴다.
 - Harmony 3.0을 About.xml 필수 의존성과 loadAfter에 추가한다. 로컬 Build.bat은 Workshop `2009463077/1.7/Assemblies/0Harmony.dll`을 검사하고, GitHub Actions는 ModBase `dll/0Harmony.dll`을 참조하도록 csproj 및 workflow를 함께 갱신한다.
 - 단계 4 검증은 CI 빌드와 IL 패치 대상/패턴 검출 진단을 구분한다. 실제 머리 메시 선택과 네 방향 렌더링은 게임 내 테스트가 완료되기 전까지 성공으로 표시하지 않는다.
+
+### 단계 4 구현 내용
+
+- 공개 C# 유틸리티 ApparelLayerRenderUtility를 추가해 Def 인스턴스, DefName 및 glob 패턴 판별을 제공한다.
+- Harmony 3.0 부트스트랩과 DynamicPawnRenderNodeSetup_Apparel.ProcessApparel iterator MoveNext Transpiler를 연결한다.
+- Framework가 먼저 적용된 경우 Framework의 head-layer predicate 호출 operand를 Manager predicate로 교체하고, Framework가 없는 경우 vanilla Overhead/EyeCover 비교 IL을 직접 교체한다.
+- 이번 단계의 렌더링 변경은 머리/몸통 부모 노드 선택에 한정한다. 가림 판정이나 Behind 깊이 이동은 변경하지 않는다.
 
 ## 12. 기술 조사 및 위험
 

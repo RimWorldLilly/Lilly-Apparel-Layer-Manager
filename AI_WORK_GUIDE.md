@@ -11,7 +11,7 @@
 - 지원 게임 버전: RimWorld 1.7 전용
 - 빌드: .NET SDK 10
 - 라이선스: GPL-3.0-only
-- 현재 기준 의존성: 없음. 현재 C# 기준선은 Harmony 패치를 사용하지 않지만, 계획된 렌더 노드 패치 단계에서 Harmony 3.0 필수 의존성을 추가하고 csproj/Build.bat/GitHub Actions/About.xml을 함께 갱신한다.
+- 필수 의존성: Harmony 3.0 (PackageId: brrainz.harmony). csproj의 HarmonyPath, Build.bat의 Workshop 2009463077/1.7/Assemblies/0Harmony.dll 검사, GitHub Actions의 ModBase/dll/0Harmony.dll 참조 및 About.xml 의존성을 함께 유지한다.
 
 ## 확정 기능 및 설계
 
@@ -34,6 +34,8 @@
 | Source/Mod.cs | ModSettings 연결, 옵션 화면 진입, 시작 시 저장 설정 적용 예약 |
 | Source/Settings/ApparelLayerManagerSettings.cs | Scribe 저장 모델 및 중복 항목 정리 |
 | Source/Runtime/ApparelLayerOrderController.cs | 원본 drawOrder 캡처, 설정 적용, 폰 및 의류 진열대 갱신 |
+| Source/Runtime/ApparelLayerRenderUtility.cs | 공개 커스텀 head-attached 레이어 glob 판별 API |
+| Source/Patches/DynamicPawnRenderNodeSetupApparelPatch.cs | ProcessApparel iterator MoveNext의 Harmony 머리 레이어 분류 패치 |
 | Source/UI/SettingsCheckboxRow.cs | 체크박스 왼쪽 및 라벨 오른쪽의 공통 설정 행 |
 | Source/UI/ApparelLayerRenderDefaultsWindow.cs | 모드별 ApparelLayerDef 탐색, 영역/Behind draft 편집 및 저장 |
 | Source/UI/HeadAttachedLayerPatternsWindow.cs | 커스텀 머리 레이어 glob 패턴 편집 및 저장 |
@@ -87,3 +89,14 @@
 - ApparelLayerDef별 기본 영역 편집은 `ApparelLayerRenderDefaultsWindow`에서 수행한다. 레이어 선택, 검색, 몸통/머리 영역 다중 선택, Behind 및 저장/규칙 제거를 지원한다. 변경 전 draft는 레이어 간 전환 중 유지하고 저장 시에만 ModSettings를 수정한다.
 - 커스텀 머리 레이어 패턴은 `HeadAttachedLayerPatternsWindow`에서 편집한다. 빈 항목과 대소문자 무시 중복은 저장을 거부하며, 기본 패턴 복원을 제공한다.
 - 이 UI 단계의 설정은 저장 데이터만 준비한다. 실제 렌더링은 단계 4~6의 패치가 구현되어야 효력이 생긴다.
+
+
+## Harmony 및 머리 렌더 분류
+
+- Harmony ID는 Lilly.ApparelLayerManager이며 Mod 생성 시 PatchAll을 실행한다.
+- DynamicPawnRenderNodeSetupApparelPatch는 RimWorld 1.7 DynamicPawnRenderNodeSetup_Apparel.ProcessApparel iterator의 MoveNext를 패치한다.
+- HarmonyAfter(Lilly.Framework)로 Framework 패치 뒤에 적용한다. Framework predicate 호출이 있으면 해당 호출을 Manager predicate로 바꾸고, Framework가 없으면 바닐라 Overhead/EyeCover 비교 IL을 직접 교체한다.
+- Framework와 Manager가 함께 로드되면 머리 레이어 패턴 설정의 소유자는 Manager다. Framework 단독 사용자는 기존 동작을 유지한다. 중복 Framework 패치 제거는 단계 7에서 수행한다.
+- 공개 API: ApparelLayerRenderUtility.IsHeadAttachedLayer(ApparelLayerDef), IsHeadAttachedLayerDefName(string), MatchesPattern(string, string).
+- 패턴은 DefName 전체를 대소문자 구분 없이 비교한다. *는 0개 이상, ?는 정확히 한 문자다.
+- 대상 메서드 또는 IL 패턴을 찾지 못하면 원본 IL을 보존하고 경고한다. CI 컴파일 성공은 실제 런타임 IL 매칭이나 네 방향 렌더 성공을 보증하지 않는다.

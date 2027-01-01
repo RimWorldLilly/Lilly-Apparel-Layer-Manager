@@ -17,6 +17,7 @@ v1.0.19
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
 Unreleased
+- [추가/렌더링 API] ApparelLayerRenderUtility의 전체 DefName glob 판별, 바닐라 Overhead/EyeCover 보존, ProcessApparel iterator Harmony 연결 및 Framework predicate 교체 경로를 구현. Harmony 3.0을 필수 의존성으로 추가.
 - [계획/렌더링] 단계 4에서 HarmonyAfter(Lilly.Framework)를 이용해 기존 Framework iterator 패치와 협조하고, Framework predicate 호출 또는 vanilla Overhead/EyeCover IL을 Manager glob API로 연결하는 충돌 회피 방식을 plan.md에 확정.
 - [빌드 검증] 단계 3 Mod Options 설정 메인 화면 및 두 편집창의 C# 컴파일과 Assemblies DLL 생성·커밋을 GitHub Actions에서 확인. 실제 게임 내 화면 배치와 조작 검증은 미실행.
 - [수정/빌드] HeadAttachedLayerPatternsWindow에 RimWorld 네임스페이스를 추가해 MessageTypeDefOf 참조를 해결.

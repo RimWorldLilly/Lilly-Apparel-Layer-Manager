@@ -39,7 +39,7 @@ Closing the editor without applying discards edits made in that editor session.
 - Runtime changes affect loaded Defs. Saved values are applied again after Def loading on the next game launch.
 - Current pawns have their worn-apparel order refreshed. Apparel graphics cached by outfit stands on loaded maps are also regenerated.
 - Another mod that changes the same drawOrder at runtime may override these values depending on execution order. Check mod load order and application timing when combining such mods.
-- RimWorld 1.7 only. No external mod dependency is required.
+- RimWorld 1.7 only. Harmony 3.0 is required.
 
 ## Build
 - .NET SDK 10
@@ -62,3 +62,10 @@ See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML ext
 Mod Options now exposes per-ApparelLayerDef semantic coverage and Behind defaults, extension-less apparel handling, and custom head-layer patterns. **The settings UI and persistence model are present, but runtime render-node integration is still in development.** Do not expect these settings to change rendering until that work is complete.
 
 For XML integration examples, see the [Korean modder guide](MODDING_GUIDE.ko.md) or [English modder guide](MODDING_GUIDE.en.md).
+
+
+## Custom head-attached apparel layers
+
+The head-layer patterns in Mod Options match the entire DefName using * and ? wildcards. Vanilla Overhead and EyeCover are always classified as head-attached. Harmony 3.0 is required. Actual four-facing in-game rendering still needs validation.
+
+For the public C# classifier and XML extension examples, see the [English modder integration guide](MODDING_GUIDE.en.md).

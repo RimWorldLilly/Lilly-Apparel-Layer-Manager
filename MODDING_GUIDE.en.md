@@ -1,13 +1,13 @@
 # Lilly Apparel Layer Manager - Modder Integration Guide
 
-> **Development API notice:** This document describes the XML extension type currently being introduced and its intended final behavior. At this stage, the data type, settings persistence, and Mod Options editors are implemented. Render-node routing, apparel occlusion, and Behind rendering are not complete. Do not release mods that depend on this feature until the rendering stages and in-game RimWorld 1.7 validation are complete. This notice will be removed when the feature is ready for release.
+> **Development API notice:** This document describes the XML extension type currently being introduced and its intended final behavior. At this stage, the data type, settings persistence, Mod Options editors, and custom head-layer classification patch are implemented. Four-facing in-game rendering validation is not complete, and area-based occlusion and Behind depth handling remain future stages. Do not release mods that depend on this feature until the rendering stages and in-game RimWorld 1.7 validation are complete. This notice will be removed when the feature is ready for release.
 
 ## 1. Supported version and dependency
 
 - Target game: RimWorld 1.7
 - Manager PackageId: `Lilly.ApparelLayerManager`
 - Current data extension class: `Lilly.ApparelLayerManager.ApparelRenderCoverageExtension`
-- A consuming mod must declare the Manager as a required dependency and load after it.
+- A consuming mod must declare the Manager as a required dependency and load after it. The Manager itself requires Harmony 3.0 (PackageId: brrainz.harmony).
 
 Example About.xml dependency:
 
@@ -102,7 +102,7 @@ These are not inferred from texture pixels or anatomical body parts. They are se
 </modExtensions>
 ```
 
-These snippets document the planned schema. They do not produce rendering effects in the current development build.
+These snippets document the XML schema. Custom head-layer classification is connected to the Harmony render patch, but area occlusion and Behind rendering are not implemented, and in-game rendering validation is still pending.
 
 ## 5. Apparel without the extension
 
@@ -135,6 +135,28 @@ The default custom patterns are:
 - `*_EyeCover`
 
 A custom ApparelLayerDef named `MyMod_Overhead` or `MyMod_EyeCover` can therefore match the default head-layer convention. Users can edit the patterns in Mod Options, so consuming mods should document that these defaults can be changed.
+
+Other mods can reuse the classifier by referencing the Manager assembly and calling its public API:
+
+```csharp
+using Lilly.ApparelLayerManager;
+using RimWorld;
+
+public static bool UsesHeadRenderCenter(ApparelLayerDef layer)
+{
+    return ApparelLayerRenderUtility.IsHeadAttachedLayer(layer);
+}
+
+public static bool MatchesLayerConvention(string defName)
+{
+    return ApparelLayerRenderUtility.MatchesPattern(defName, "*_Overhead");
+}
+```
+
+Public API:
+- IsHeadAttachedLayer(ApparelLayerDef): classifies vanilla Overhead/EyeCover and layers matching the current Manager patterns.
+- IsHeadAttachedLayerDefName(string): performs the same classification from a DefName string.
+- MatchesPattern(string, string): case-insensitive glob matching against the entire value. An asterisk matches zero or more characters; a question mark matches one character.
 
 ## 7. Behavioral limits
 
