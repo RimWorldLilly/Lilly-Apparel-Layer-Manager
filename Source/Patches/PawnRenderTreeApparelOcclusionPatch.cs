@@ -42,20 +42,15 @@ namespace Lilly.ApparelLayerManager.Patches
                 new List<PawnRenderNode>();
             public readonly List<float> ApparelDepths =
                 new List<float>();
-            public readonly HashSet<Apparel> SuppressedApparel =
-                new HashSet<Apparel>();
-        }
-
-        private enum RenderCenter
-        {
-            Body,
-            Head
+            public readonly HashSet<PawnRenderNode_Apparel> SuppressedApparelNodes =
+                new HashSet<PawnRenderNode_Apparel>();
         }
 
         private sealed class ApparelEntry
         {
+            public PawnRenderNode_Apparel Node;
             public Apparel Apparel;
-            public RenderCenter Center;
+            public ApparelRenderCenter Center;
             public float Depth;
             public bool Behind;
             public HashSet<ApparelRenderArea> Areas;
@@ -88,7 +83,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     requests.AddRange(cache.UnfilteredRequests);
                     cache.HasUnfilteredBackup = false;
                     cache.UnfilteredRequests.Clear();
-                    cache.SuppressedApparel.Clear();
+                    cache.SuppressedApparelNodes.Clear();
                     cache.Initialized = false;
                     CaptureRequestNodes(requests, cache.FilteredRequestNodes);
                     cache.RestoreFailedThisCall = true;
@@ -153,7 +148,7 @@ namespace Lilly.ApparelLayerManager.Patches
                             parms)
                         && RequestNodesMatch(requests, cache.UnfilteredRequestNodes))
                     {
-                        ApplySuppression(requests, cache.SuppressedApparel);
+                        ApplySuppression(requests, cache.SuppressedApparelNodes);
                         CaptureRequestNodes(requests, cache.FilteredRequestNodes);
                         return;
                     }
@@ -185,9 +180,9 @@ namespace Lilly.ApparelLayerManager.Patches
                         }
                     }
 
-                    cache.SuppressedApparel.Clear();
+                    cache.SuppressedApparelNodes.Clear();
                     foreach (Apparel apparel in suppressed)
-                        cache.SuppressedApparel.Add(apparel);
+                        cache.SuppressedApparelNodes.Add(apparel);
 
                     cache.UnfilteredRequests.Clear();
                     cache.HasUnfilteredBackup = suppressed.Count > 0;
@@ -198,7 +193,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     cache.FacingIndex = ApparelRenderDirectionSettings.RotationIndex(parms.facing);
                     cache.Initialized = true;
 
-                    ApplySuppression(requests, cache.SuppressedApparel);
+                    ApplySuppression(requests, cache.SuppressedApparelNodes);
                     CaptureRequestNodes(requests, cache.FilteredRequestNodes);
                 }
             }
@@ -217,7 +212,7 @@ namespace Lilly.ApparelLayerManager.Patches
                         }
                         cache.HasUnfilteredBackup = false;
                         cache.Initialized = false;
-                        cache.SuppressedApparel.Clear();
+                        cache.SuppressedApparelNodes.Clear();
                     }
                 }
 
@@ -231,7 +226,7 @@ namespace Lilly.ApparelLayerManager.Patches
 
         private static void ApplySuppression(
             List<PawnGraphicDrawRequest> requests,
-            HashSet<Apparel> suppressed)
+            HashSet<PawnRenderNode_Apparel> suppressed)
         {
             if (suppressed == null || suppressed.Count == 0)
                 return;
@@ -241,8 +236,7 @@ namespace Lilly.ApparelLayerManager.Patches
                 PawnRenderNode_Apparel apparelNode =
                     requests[i].node as PawnRenderNode_Apparel;
                 if (apparelNode != null
-                    && apparelNode.apparel != null
-                    && suppressed.Contains(apparelNode.apparel))
+                    && suppressed.Contains(apparelNode))
                 {
                     // Remove only this apparel node's own draw request.
                     // Requests belonging to its child nodes remain intact.
@@ -348,33 +342,32 @@ namespace Lilly.ApparelLayerManager.Patches
             PawnDrawParms parms)
         {
             List<ApparelEntry> entries = new List<ApparelEntry>();
-            HashSet<Apparel> seenApparel = new HashSet<Apparel>();
+            HashSet<PawnRenderNode_Apparel> seenNodes =
+                new HashSet<PawnRenderNode_Apparel>();
 
             for (int i = 0; i < nodes.Count; i++)
             {
                 PawnRenderNode_Apparel node = nodes[i];
-                Apparel apparel = node.apparel;
-                if (apparel == null || apparel.def == null || apparel.def.apparel == null)
+                Apparel apparel = node != null ? node.apparel : null;
+                if (node == null || node.Worker == null || apparel == null
+                    || apparel.def == null || apparel.def.apparel == null)
                     continue;
-                if (!seenApparel.Add(apparel))
+
+                // Distinguish render nodes, not Apparels. One Apparel can own more than
+                // one render node, and each node must be classified independently.
+                if (!seenNodes.Add(node))
                     continue;
 
                 PawnRenderNodeTagDef parentTag =
                     node.Props != null ? node.Props.parentTagDef : null;
 
-                RenderCenter center;
-                bool headRenderCenter;
-                if (parentTag == PawnRenderNodeTagDefOf.ApparelHead)
-                {
-                    center = RenderCenter.Head;
-                    headRenderCenter = true;
-                }
-                else if (parentTag == PawnRenderNodeTagDefOf.ApparelBody)
-                {
-                    center = RenderCenter.Body;
-                    headRenderCenter = false;
-                }
-                else
+                ApparelRenderCenter center;
+                if (!ApparelRenderOcclusionResolver.TryResolveRenderCenter(
+                    parentTag == PawnRenderNodeTagDefOf.ApparelHead,
+                    parentTag == PawnRenderNodeTagDefOf.ApparelBody,
+                    node.Worker is PawnRenderNodeWorker_Apparel_Head,
+                    node.Worker is PawnRenderNodeWorker_Apparel_Body,
+                    out center))
                 {
                     continue;
                 }
@@ -385,14 +378,19 @@ namespace Lilly.ApparelLayerManager.Patches
                     continue;
 
                 HashSet<ApparelRenderArea> areas =
-                    ApparelRenderCoverageUtility.GetCoverageAreas(apparel, headRenderCenter);
+                    ApparelRenderCoverageUtility.GetCoverageAreas(
+                        apparel, center == ApparelRenderCenter.Head);
+
+                Rot4 layerFacing =
+                    ApparelRenderFacingUtility.Resolve(node.Worker, node, parms);
 
                 entries.Add(new ApparelEntry
                 {
+                    Node = node,
                     Apparel = apparel,
                     Center = center,
                     Depth = node.Worker.AltitudeFor(node, parms),
-                    Behind = ApparelRenderCoverageUtility.IsBehind(apparel, parms.facing),
+                    Behind = ApparelRenderCoverageUtility.IsBehind(apparel, layerFacing),
                     Areas = areas
                 });
             }
@@ -400,9 +398,11 @@ namespace Lilly.ApparelLayerManager.Patches
             return entries;
         }
 
-        private static HashSet<Apparel> FindSuppressedApparel(List<ApparelEntry> entries)
+        private static HashSet<PawnRenderNode_Apparel> FindSuppressedApparel(
+            List<ApparelEntry> entries)
         {
-            HashSet<Apparel> suppressed = new HashSet<Apparel>();
+            HashSet<PawnRenderNode_Apparel> suppressed =
+                new HashSet<PawnRenderNode_Apparel>();
 
             for (int sourceIndex = 0; sourceIndex < entries.Count; sourceIndex++)
             {
@@ -418,15 +418,20 @@ namespace Lilly.ApparelLayerManager.Patches
                     ApparelEntry target = entries[targetIndex];
                     if (ReferenceEquals(source.Apparel, target.Apparel))
                         continue;
-                    if (source.Center != target.Center)
-                        continue;
-                    if (source.Depth <= target.Depth)
-                        continue;
-                    if (target.Areas == null || target.Areas.Count == 0)
-                        continue;
 
-                    if (ApparelRenderAreaSetUtility.CoversEveryArea(source.Areas, target.Areas))
-                        suppressed.Add(target.Apparel);
+                    if (ApparelRenderOcclusionResolver.ShouldSuppress(
+                        source.Depth,
+                        source.Behind,
+                        source.Center,
+                        source.Areas,
+                        target.Depth,
+                        target.Center,
+                        target.Areas))
+                    {
+                        // Suppress only the specific node whose complete coverage was
+                        // established. Other render nodes belonging to this Apparel remain.
+                        suppressed.Add(target.Node);
+                    }
                 }
             }
 

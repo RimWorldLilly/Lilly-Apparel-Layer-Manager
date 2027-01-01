@@ -10,6 +10,7 @@
     <Compile Include="..\Source\ApparelRenderArea.cs" Link="ApparelRenderArea.cs" />
     <Compile Include="..\Source\Runtime\ApparelLayerPatternMatcher.cs" Link="ApparelLayerPatternMatcher.cs" />
     <Compile Include="..\Source\Runtime\ApparelRenderAreaSetUtility.cs" Link="ApparelRenderAreaSetUtility.cs" />
+    <Compile Include="..\Source\Runtime\ApparelRenderOcclusionResolver.cs" Link="ApparelRenderOcclusionResolver.cs" />
     <Compile Include="..\Source\Runtime\ApparelRenderCoverageSourceResolver.cs" Link="ApparelRenderCoverageSourceResolver.cs" />
     <Compile Include="..\Source\Runtime\ApparelLayerDefaultSourceResolver.cs" Link="ApparelLayerDefaultSourceResolver.cs" />
     <Compile Include="..\Source\Runtime\ApparelRenderRuleResolver.cs" Link="ApparelRenderRuleResolver.cs" />

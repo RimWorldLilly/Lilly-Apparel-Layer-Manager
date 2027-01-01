@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace Lilly.ApparelLayerManager.Patches
@@ -23,8 +24,10 @@ namespace Lilly.ApparelLayerManager.Patches
             {
                 // Skipping AppendRequests also prevents child nodes owned by this apparel
                 // from being traversed, regardless of the apparel's custom worker.
+                Rot4 layerFacing = ApparelRenderFacingUtility.Resolve(
+                    apparelNode.Worker, apparelNode, parms);
                 return ApparelRenderCoverageUtility.IsVisibleInRotation(
-                    apparelNode.apparel, parms.facing);
+                    apparelNode.apparel, layerFacing);
             }
             catch (Exception ex)
             {

@@ -15,6 +15,7 @@ namespace Lilly.ApparelLayerManager.Tests
             TestLayerDefaultSourceResolution();
             TestCoverageContainment();
             TestRenderCenterClassification();
+            TestApparelRenderNodeOcclusion();
             TestDirectionalRenderRules();
             TestLayerFacingResolution();
             TestLastNonNullLayerReference();
@@ -139,6 +140,79 @@ namespace Lilly.ApparelLayerManager.Tests
             Expect(!ApparelRenderAreaSetUtility.IsAreaForRenderCenter((ApparelRenderArea)999, true), "unknown enum values are rejected");
         }
 
+
+        private static void TestApparelRenderNodeOcclusion()
+        {
+            HashSet<ApparelRenderArea> coatAreas = new HashSet<ApparelRenderArea>
+            {
+                ApparelRenderArea.TorsoUpper,
+                ApparelRenderArea.TorsoLower
+            };
+            HashSet<ApparelRenderArea> outerAreas = new HashSet<ApparelRenderArea>
+            {
+                ApparelRenderArea.TorsoUpper,
+                ApparelRenderArea.TorsoLower
+            };
+            HashSet<ApparelRenderArea> upperOnly = new HashSet<ApparelRenderArea>
+            {
+                ApparelRenderArea.TorsoUpper
+            };
+
+            Expect(ApparelRenderOcclusionResolver.ShouldSuppress(
+                349f, false, ApparelRenderCenter.Body, coatAreas,
+                299f, ApparelRenderCenter.Body, outerAreas),
+                "Lilly Clothes Coat (349) suppresses Outer (299) when both cover the torso");
+
+            Expect(!ApparelRenderOcclusionResolver.ShouldSuppress(
+                299f, false, ApparelRenderCenter.Body, outerAreas,
+                349f, ApparelRenderCenter.Body, coatAreas),
+                "lower draw order does not suppress a higher draw order apparel");
+
+            Expect(!ApparelRenderOcclusionResolver.ShouldSuppress(
+                349f, false, ApparelRenderCenter.Body, coatAreas,
+                349f, ApparelRenderCenter.Body, outerAreas),
+                "equal render depth does not suppress either apparel");
+
+            Expect(!ApparelRenderOcclusionResolver.ShouldSuppress(
+                349f, false, ApparelRenderCenter.Head, coatAreas,
+                299f, ApparelRenderCenter.Body, outerAreas),
+                "Head and Body render nodes never suppress each other");
+
+            Expect(!ApparelRenderOcclusionResolver.ShouldSuppress(
+                349f, true, ApparelRenderCenter.Body, coatAreas,
+                299f, ApparelRenderCenter.Body, outerAreas),
+                "Behind apparel cannot become an occlusion source");
+
+            Expect(ApparelRenderOcclusionResolver.ShouldSuppress(
+                349f, false, ApparelRenderCenter.Body, coatAreas,
+                299f, ApparelRenderCenter.Body, upperOnly),
+                "full torso coverage suppresses a target that covers only the upper torso");
+
+            Expect(!ApparelRenderOcclusionResolver.ShouldSuppress(
+                349f, false, ApparelRenderCenter.Body, upperOnly,
+                299f, ApparelRenderCenter.Body, coatAreas),
+                "partial torso coverage does not suppress a full-body apparel");
+
+            ApparelRenderCenter center;
+            Expect(ApparelRenderOcclusionResolver.TryResolveRenderCenter(
+                true, false, false, true, out center)
+                && center == ApparelRenderCenter.Head,
+                "explicit Head parent tag takes precedence over a Body worker");
+
+            Expect(ApparelRenderOcclusionResolver.TryResolveRenderCenter(
+                false, false, true, false, out center)
+                && center == ApparelRenderCenter.Head,
+                "missing parent tag falls back to the Head apparel worker");
+
+            Expect(ApparelRenderOcclusionResolver.TryResolveRenderCenter(
+                false, false, false, true, out center)
+                && center == ApparelRenderCenter.Body,
+                "missing parent tag falls back to the Body apparel worker");
+
+            Expect(!ApparelRenderOcclusionResolver.TryResolveRenderCenter(
+                false, false, false, false, out center),
+                "unknown parent tag and worker do not guess a render center");
+        }
 
         private static void TestDirectionalRenderRules()
         {

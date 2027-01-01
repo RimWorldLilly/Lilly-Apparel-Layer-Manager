@@ -35,10 +35,10 @@ namespace Lilly.ApparelLayerManager.Patches
                     return true;
                 }
 
-                // Match vanilla AltitudeFor: preserve the worker's virtual LayerFor
-                // implementation (including directional DrawData and flip handling),
-                // then run each registered TransformLayer subworker exactly once.
-                float layer = __instance.LayerFor(node, parms);
+                // An explicit renderOrder is an absolute pawn render-layer override.
+                // Without one, vanilla AltitudeFor (and its LayerFor/DrawData behavior)
+                // remains untouched. TransformLayer subworkers still run exactly once.
+                float layer = renderOrder;
                 if (node.Props != null)
                 {
                     foreach (PawnRenderSubWorker subWorker in node.Props.SubWorkers)
@@ -122,29 +122,7 @@ namespace Lilly.ApparelLayerManager.Patches
             PawnRenderNode node,
             PawnDrawParms parms)
         {
-            if (!parms.flipHead)
-                return parms.facing;
-
-            bool workerUsesOppositeFacing =
-                worker is PawnRenderNodeWorker_FlipWhenCrawling;
-
-            // Body apparel only flips its layer-facing when this property is enabled.
-            if (!workerUsesOppositeFacing
-                && worker is PawnRenderNodeWorker_Apparel_Body
-                && node.Props != null
-                && node.Props.oppositeFacingLayerWhenFlipped)
-            {
-                workerUsesOppositeFacing = true;
-            }
-
-            int effectiveFacingIndex = ApparelRenderRuleResolver.ResolveLayerFacingIndex(
-                parms.facing.AsInt,
-                parms.flipHead,
-                workerUsesOppositeFacing);
-
-            return effectiveFacingIndex == parms.facing.AsInt
-                ? parms.facing
-                : parms.facing.Opposite;
+            return ApparelRenderFacingUtility.Resolve(worker, node, parms);
         }
     }
 }
