@@ -1,83 +1,312 @@
 # Lilly Apparel Layer Manager 개발 계획
 
 ## 계획서 관리
-- 상태: [~] C# 구현 및 CI 빌드 성공, 실제 게임 검증 진행 필요
-- 갱신일: 2026-12-27
+- 갱신일: 2027-01-01
 - PackageId: Lilly.ApparelLayerManager
+- 저장소: https://github.com/RimWorldLilly/Lilly-Apparel-Layer-Manager
 - 기본 브랜치: main
-- 대상 게임: RimWorld 1.7
+- 대상 게임: RimWorld 1.7 전용
 - 빌드: .NET SDK 10
+- 작업 방식: 이 문서의 단계를 하나씩 진행한다. 각 단계의 구현과 빌드를 확인한 뒤 다음 단계로 넘어간다.
+- 현재 상태: 기존 drawOrder 관리 기능은 구현되어 있다. 새 렌더링 기능은 계획 단계이며 아직 구현 또는 게임 내 검증되지 않았다.
 
 ## 1. 목표와 범위
-모드별로 흩어진 ApparelLayerDef를 한 화면에서 찾아 drawOrder를 수정하고, 해당 레이어를 사용하는 의류를 아이콘으로 확인한다.
 
-포함:
-- 모드별 ApparelLayerDef 탐색
-- 원본값 및 편집값 표시
-- 즉시 적용, 설정 저장, 시작 시 자동 적용
-- 선택 레이어를 사용하는 의류의 아이콘 그리드
-- 전체 초기화 및 미적용 변경 취소
+기존 Lilly Apparel Layer Manager 저장소를 독립적인 의류 레이어 및 렌더링 관리자 모드로 확장한다.
+
+모드가 소유할 기능:
+- 모든 로드된 ApparelLayerDef의 drawOrder 편집
+- ApparelLayerDef별 기본 가림 영역 및 뒤쪽 렌더링 설정
+- ThingDef에 선택적으로 선언하는 ApparelRenderCoverageExtension 지원
+- 우선순위와 가림 영역에 따른 하위 의류 렌더 생략
+- 뒤쪽(Behind) 의류를 머리/몸통의 올바른 렌더 중심 뒤에 배치
+- 사용자 지정 와일드카드 패턴으로 머리 장착 레이어 분류
+- 위 설정을 Mod Options에서 구성하고 세이브에 보존
+
+렌더링 제어는 화면 표시만 변경한다. 의류 착용 상태, 방어력, 능력치, 보온성, 인벤토리, 제작, 저장 데이터 및 게임 로직은 변경하지 않는다.
 
 제외:
-- ThingDef 개별 drawOrder override
-- ApparelLayerDef 신규 생성/삭제
-- 의류 Def의 레이어 할당 수정
+- ThingDef별 drawOrder 편집
+- 의류 Def의 apparel.layers 자동 변경
+- bodyPartGroups를 가림 영역을 추정하는 근거로 사용하는 것
+- 텍스처의 실제 투명 픽셀을 분석하는 픽셀 단위 가림 판정
 - RimWorld 1.6 이하 지원
 
-## 2. 요구사항
-| ID | 요구사항 | 완료 조건 | 상태 |
+## 2. 이미 구현된 기존 기능
+
+기존 기능은 새 기능을 추가해도 보존한다.
+
+- ApparelLayerDef를 소유 모드별로 탐색한다.
+- 선택한 레이어의 원본 drawOrder와 편집값을 표시한다.
+- 즉시 적용, 변경 취소, 전체 초기화를 제공한다.
+- 선택한 레이어를 사용하는 ThingDef를 아이콘 그리드로 표시한다.
+- 설정을 DefName 기준으로 저장하고 게임 시작 시 적용한다.
+- 현재 Pawn의 착용 의류 정렬 및 렌더 캐시, Building_OutfitStand 그래픽 캐시를 갱신한다.
+- 현재 로드되지 않은 모드의 저장 설정은 제거하지 않는다.
+
+기존 창의 3열 구조(모드 / 레이어 / 의류 아이콘)는 유지하고 새 설정 편집 진입점을 추가한다.
+
+## 3. 가림 영역 데이터 모델
+
+### 3.1 ThingDef의 선택적 확장 속성
+
+각 의류 ThingDef에 다음 DefModExtension을 선택적으로 선언할 수 있게 한다.
+
+```xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>TorsoUpper</li>
+      <li>TorsoLower</li>
+    </areas>
+    <Behind>true</Behind>
+  </li>
+</modExtensions>
+```
+
+확장 클래스는 Lilly Apparel Layer Manager 어셈블리에 제공한다. 확장 속성은 다음 두 값으로 구성한다.
+- `areas`: 가리는 영역의 목록. 여러 개 지정 가능.
+- `Behind`: 의류를 해당 머리/몸통 렌더 중심 뒤에 배치할지 여부.
+
+확장 속성이 존재하면 해당 ThingDef의 영역과 Behind 값이 명시적 설정으로 사용된다. 확장 속성이 존재하지만 areas가 비어 있으면 가림 영역이 없는 것으로 취급한다. 이 경우 ApparelLayerDef 기본 영역으로 대체하지 않는다.
+
+### 3.2 의미 영역 목록
+
+초기 영역은 다음과 같이 분리한다.
+
+| 좌표 영역 | 속성 ID | 표시 의미 |
+|---|---|---|
+| 몸통 | `TorsoUpper` | 상의 영역 |
+| 몸통 | `TorsoLower` | 하의 영역 |
+| 몸통 | `ChestAccessory` | 가슴 악세서리 영역 |
+| 몸통 | `WaistAccessory` | 허리 악세서리 영역 |
+| 몸통 | `BackAccessory` | 등 악세서리 영역 |
+| 머리 | `Eyes` | 눈 영역 |
+| 머리 | `Ears` | 귀 영역 |
+| 머리 | `HeadTop` | 머리 위/모자 영역 |
+
+영역 ID는 실제 텍스처 픽셀을 측정하는 값이 아니라 모드가 정의한 의미적 가림 영역이다. 영역이 동일하거나 한쪽 목록이 다른 쪽의 모든 영역을 포함하면 완전 가림으로 판정할 수 있다.
+
+머리와 몸통은 서로 다른 렌더 중심 좌표를 사용한다. 하나의 의류가 머리와 몸통 양쪽 중심에 동시에 속하는 구조가 아니므로 두 좌표 영역을 섞어 판정하지 않는다. 전체 가림 기본값도 해당 의류가 속한 좌표 영역 안에서만 적용한다.
+
+## 4. ApparelRenderCoverageExtension이 없는 의류의 기본값
+
+### 4.1 ApparelLayerDef별 기본값
+
+Extension이 없는 의류는 Mod Options에서 사용자가 지정한 ApparelLayerDef별 기본값을 사용한다.
+
+레이어 기본값은 다음을 저장한다.
+- 해당 ApparelLayerDef의 DefName
+- 복수 선택 가능한 기본 가림 영역
+- Behind 기본값
+
+기본값은 DefName으로 저장한다. 해당 모드나 ApparelLayerDef가 일시적으로 로드되지 않아도 저장 데이터를 보존하고, 다시 로드되면 적용한다.
+
+판정 시 `bodyPartGroups`를 읽거나 추론하지 않는다. 자동 영역 추정도 하지 않는다. 사용자가 설정한 ApparelLayerDef 기본값만 사용한다.
+
+### 4.2 Extension 없는 의류 전체 가림 옵션
+
+Mod Options에 다음 전역 옵션을 추가한다.
+
+- 한국어: **ApparelRenderCoverageExtension이 없는 의류는 전체 영역을 가리는 것으로 취급**
+- 영어: **Treat apparel without ApparelRenderCoverageExtension as covering all areas**
+
+옵션이 켜져 있으면:
+- Extension이 없는 의류의 가림 영역을 해당 렌더 중심의 모든 영역으로 취급한다.
+- 이 규칙은 ApparelLayerDef별 가림 영역 기본값보다 우선한다.
+- Behind 값은 별도 설정으로 유지하며, ThingDef 확장 속성이 없으므로 ApparelLayerDef 기본값을 따른다.
+- 머리 의류는 머리 영역 전체만, 몸통 의류는 몸통 영역 전체만 가린다. 서로 다른 렌더 중심 사이에는 가림을 적용하지 않는다.
+
+옵션이 꺼져 있으면:
+- Extension이 없는 의류는 ThingDef의 apparel.layers에 연결된 ApparelLayerDef 기본값을 사용한다.
+- 연결된 레이어에 기본값이 없으면 가림 영역이 없는 것으로 처리한다. 이 의류는 정상적으로 그려지며 다른 의류를 숨기지 않는다.
+- 여러 레이어가 연결된 경우 가림 영역은 설정된 레이어 기본 영역의 합집합으로 구성한다.
+- Behind 충돌 해결은 렌더링 조사 단계에서 확정한다. 잠정 기준은 실제 렌더 순서에 사용되는 LastLayer 설정이다.
+
+### 4.3 설정 우선순위
+
+최종 판정 순서는 다음과 같다.
+
+1. ThingDef에 ApparelRenderCoverageExtension이 있으면 해당 확장의 areas와 Behind를 사용한다.
+2. Extension이 없고 전역 전체 가림 옵션이 켜져 있으면 해당 좌표 영역 전체를 가림 영역으로 사용한다. Behind는 ApparelLayerDef 기본값에서 가져온다.
+3. Extension이 없고 전체 가림 옵션이 꺼져 있으면 ApparelLayerDef별 기본 영역 및 Behind 설정을 사용한다.
+4. 해당 레이어에 기본값이 없으면 가림 영역 없음, Behind=false로 처리한다.
+
+이 우선순위는 XML에 명시된 예외 설정이 Mod Options의 일반 기본값에 의해 덮어써지지 않도록 한다.
+
+## 5. 가림 판정 규칙
+
+- 의류별 최종 렌더 우선순위는 기존 ApparelLayerDef.drawOrder를 사용한다.
+- ThingDef별 우선순위 값은 추가하지 않는다.
+- 더 앞에서 그려지는 의류의 가림 영역이 뒤쪽 의류의 가림 영역을 전부 포함하면 뒤쪽 의류의 렌더 노드를 생략한다.
+- 영역이 정확히 같아도 완전 가림으로 처리한다.
+- 상위 의류의 영역이 일부만 겹치면 하위 의류 전체를 생략하지 않는다.
+- 하위 의류가 여러 영역을 가지면 상위 의류가 그 영역을 모두 포함해야 생략한다.
+- 우선순위가 같으면 서로 숨기지 않는다.
+- Behind=true 의류는 일반 앞쪽 가림 판정의 가림 주체가 되지 않는다.
+- 영역 정보가 없거나 판정할 수 없으면 안전하게 그린다. 정보 부족만으로 의류를 생략하지 않는다.
+- 숨김은 PawnRenderNode의 렌더링 단계에서만 적용하며 Apparel 인스턴스를 제거하거나 착용 상태를 변경하지 않는다.
+
+RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향을 단정하지 않는다. 렌더 노드 생성 순서와 레이어 오프셋까지 조사한 뒤, 높은 값/낮은 값 중 어느 쪽이 실제 앞쪽인지 확정하여 구현한다.
+
+## 6. Behind 렌더링 규칙
+
+`Behind`는 가림 영역과 독립된 깊이 설정이다.
+
+- 몸통 중심 의류에서 Behind=true이면 폰 몸통과 일반 몸통 의류보다 뒤에 그린다. 등 악세서리는 항상 몸통과 옷의 뒤쪽에 표시한다.
+- 머리 중심 의류에서 Behind=true이면 폰 머리와 일반 머리 의류보다 뒤에 그린다.
+- 머리/몸통 분류는 아래의 바닐라 레이어 및 와일드카드 판정 결과를 사용한다.
+- 서로 다른 중심 좌표를 유지한다. 머리 뒤 장식을 몸통 좌표로 옮기거나 등 장식을 머리 좌표로 옮기지 않는다.
+- Behind=true 자체는 다른 의류를 가리는 영역을 추가하지 않는다.
+- Behind=false 또는 기본값이면 기존 vanilla 및 모드의 렌더 순서를 유지한다.
+
+구현 전 렌더 노드의 부모 태그, LayerFor/Altitude 계산, 방향별 렌더링을 조사한다. 임의의 전역 고정값으로 모든 노드를 이동해 중심 좌표와 기존 방향별 순서를 깨뜨리지 않는다.
+
+## 7. 머리 레이어 와일드카드 판정
+
+바닐라의 다음 레이어는 항상 머리 장착 레이어로 취급한다.
+- ApparelLayerDefOf.Overhead
+- ApparelLayerDefOf.EyeCover
+
+그 외 커스텀 레이어는 Mod Options에 저장된 와일드카드 패턴으로 판정한다.
+
+기본 패턴:
+- `*_Overhead`
+- `*_EyeCover`
+
+패턴 규칙:
+- `*`: 문자 수에 제한 없이 임의 문자열
+- `?`: 임의의 한 문자
+- 대소문자 구분 없이 DefName 전체와 비교
+- 정규식이 아닌 단순 glob 패턴으로 처리
+- 패턴 추가, 편집, 삭제, 기본값 복원을 지원
+- 바닐라 Overhead/EyeCover 판정은 사용자 패턴과 관계없이 유지
+
+머리 레이어로 분류된 의류는 vanilla 머리 장착 렌더 노드 경로 및 머리 중심 좌표를 사용하도록 한다. 이 기능은 Harmony 3.0 기반 RimWorld 1.7 렌더 노드 패치가 필요하다.
+
+## 8. Mod Options 메인 레이아웃
+
+현재 Mod Options 화면은 기존 레이어 관리자 버튼과 간단한 설명만 있다. 새 기능을 추가할 때 설정을 한 화면에 과도하게 나열하지 않고 다음의 세 구역으로 구성한다.
+
+### A. 레이어 순서
+- 섹션 제목과 한 줄 설명
+- **레이어 순서 및 의류 목록 열기** 버튼
+- 기존 3열 레이어 관리 창을 연다.
+
+### B. 렌더링 기본 동작
+- 전역 체크박스: **Extension이 없는 의류는 전체 영역을 가리는 것으로 취급**
+- 툴팁에 이 옵션이 ApparelLayerDef 기본 가림 영역보다 우선하고, 해당 의류의 머리/몸통 중심 내부에서만 적용된다는 점을 설명한다.
+- **ApparelLayerDef 기본값 편집** 버튼
+- 레이어별 가림 영역과 Behind 기본값을 설정하는 전용 편집 UI를 연다.
+
+### C. 머리 레이어 판정
+- **머리 레이어 패턴 편집** 버튼
+- 현재 등록된 패턴 수 또는 기본 패턴을 간략히 표시한다.
+- 패턴 편집창에서 추가, 수정, 삭제, 기본값 복원을 지원한다.
+
+메인 옵션 화면은 세로로 짧게 유지한다. 전역 체크박스는 오른쪽 설명 라벨과 툴팁을 사용한다. 긴 레이어/패턴 목록은 별도 창의 독립 스크롤로 제공한다.
+
+### 8.1 기존 3열 레이어 관리자 확장
+- 왼쪽: 전체 모드 및 레이어 소유 모드
+- 중앙: 레이어 이름, 원본 drawOrder, 편집 drawOrder
+- 오른쪽: 해당 ApparelLayerDef를 사용하는 의류 아이콘 그리드
+- 선택 레이어의 기본 가림 규칙을 확인하고 편집하는 진입 버튼을 추가한다.
+- 기존 검색, 스크롤, 즉시 적용, 변경 취소, 전체 초기화는 보존한다.
+- 의류 아이콘 그리드는 체크박스 없이 항목 자체를 시각화하고 선택 상태를 명확하게 표시한다.
+
+### 8.2 ApparelLayerDef 기본값 편집창
+- 선택한 ApparelLayerDef의 이름과 소유 모드를 표시한다.
+- 몸통 영역과 머리 영역을 별도 그룹으로 나눈다.
+- 각 영역은 체크박스로 복수 선택 가능하다.
+- Behind 기본값 체크박스를 제공한다.
+- 저장/취소 동작을 제공하며 저장 후 관련 Pawn 렌더 캐시를 갱신한다.
+- 체크박스는 라벨 오른쪽이 아니라 왼쪽에 표시하는 기본 UI 지침을 따른다.
+- 저장된 설정이 없는 경우 미설정 상태를 명확히 표시한다.
+
+### 8.3 머리 레이어 패턴 편집창
+- 현재 패턴 목록, 패턴 편집 입력란, 추가/삭제 기능
+- `*`와 `?` 사용 예제
+- 기본 패턴 복원
+- 중복 패턴 제거 및 빈 문자열 거부
+- 저장 후 머리 렌더 분류 캐시와 관련 Pawn 렌더 트리를 갱신한다.
+
+## 9. 설정 저장 및 호환성
+
+- drawOrder override, ApparelLayerDef 기본값, 전역 Extension 없음 처리 옵션, 머리 레이어 패턴을 ModSettings에 저장한다.
+- ApparelLayerDef와 설정은 DefName 기준으로 연결한다.
+- 현재 로드되지 않은 모드의 설정을 삭제하지 않는다.
+- 기존 v1.0.x 설정 파일은 새 키가 없을 때 기본 동작으로 정상 로드되어야 한다.
+- 기본값:
+  - Extension 없는 의류 전체 가림 옵션: 꺼짐
+  - 머리 레이어 패턴: `*_Overhead`, `*_EyeCover`
+  - ApparelLayerDef별 가림 영역: 미설정(가림 영역 없음)
+  - ApparelLayerDef별 Behind: false
+- 기존 drawOrder 저장 데이터는 마이그레이션 없이 유지한다.
+
+## 10. Framework 및 소비 모드 통합
+
+새 렌더링 기능의 소유자는 Lilly Apparel Layer Manager 하나로 통일한다.
+
+- Manager에서 머리 레이어 분류 API와 렌더 패치가 안정화된 뒤 Framework의 중복 `*_Overhead` / `*_EyeCover` 분류·렌더 패치를 정리한다.
+- Framework의 다른 공통 장비 설정 기능과 HideBaseBodyWhenWorn 기능은 이번 작업에서 제거하지 않는다.
+- Lilly-Clothes는 Manager API를 사용하도록 통합한다. Manager가 필수 의존성이 되는 시점에 About.xml, csproj, 빌드 파이프라인과 문서를 함께 갱신한다.
+- Lilly-Random-Apparel 등 다른 모드는 Def에 확장 속성을 추가하거나 Manager의 레이어 기본값을 사용한다.
+- 소비 모드별 Def 적용은 Manager의 렌더 기능이 독립적으로 검증된 뒤 별도 단계로 진행한다.
+- 동일한 머리 레이어 판정 패치가 Framework와 Manager에서 동시에 실행되지 않도록 이관 순서를 지킨다.
+
+## 11. 작업 단계 및 완료 기준
+
+한 단계씩 진행한다. 각 단계가 끝나면 구현 내용, 빌드 결과, 게임 내 검증 여부를 구분해 기록하고 다음 단계로 넘어간다.
+
+| 단계 | 작업 | 완료 기준 | 상태 |
 |---|---|---|---|
-| REQ-01 | ApparelLayerDef를 소유 모드별로 나눈다. | Core 및 모드별 선택, 전체 모드 표시 | [~] |
-| REQ-02 | 레이어 원본값과 편집값을 표시한다. | 중앙 열에서 정수 값 편집 | [~] |
-| REQ-03 | 즉시 적용을 제공한다. | Def, 착용 의류 정렬, 진열대 캐시 갱신 | [~] |
-| REQ-04 | 레이어 사용 의류를 표시한다. | 오른쪽에 ThingDef 아이콘 그리드 표시 | [~] |
-| REQ-05 | 설정을 저장하고 시작 시 적용한다. | Scribe 저장 후 다음 게임 실행 시 적용 | [~] |
-| REQ-06 | 전체 초기화와 변경 취소를 제공한다. | override 삭제 및 미적용 입력 취소 | [~] |
+| 0 | 기존 저장소 기준 복원 및 본 계획서 확정 | 미완성 코드 없음, 기존 drawOrder 기능 보존, 요구사항 계획 문서화 | 진행 |
+| 1 | RimWorld 1.7 렌더링 파이프라인 재조사 | drawOrder 앞/뒤 방향, head/body 노드 경로, Behind 적용 지점, Harmony IL 패턴 검증 | 대기 |
+| 2 | 확장 데이터 및 설정 모델 구현 | ApparelRenderCoverageExtension, 영역 enum, ApparelLayerDef 기본값, 전역 옵션, 패턴 저장 및 구버전 설정 로드 | 대기 |
+| 3 | Mod Options 메인 레이아웃과 설정 UI 구현 | 세 구역 레이아웃, 레이어 규칙 편집, 전체 가림 옵션, 머리 패턴 편집, 한/영 번역 | 대기 |
+| 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, 미일치 IL 경고, 머리 중심 렌더링 | 대기 |
+| 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 서로의 중심 좌표를 유지하며 올바른 깊이에 표시 | 대기 |
+| 6 | 우선순위 기반 가림 판정 | 정확히 겹치거나 상위 영역이 하위 영역 전체를 포함할 때만 하위 렌더 생략, 부분 중첩과 동순위 보존 | 대기 |
+| 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
+| 8 | 회귀 테스트, 문서와 릴리스 | 기존 drawOrder 동작, 설정 복원, 대량 의류, 렌더링, 모드 조합 테스트 및 CI 빌드 성공 | 대기 |
 
-## 3. UI 설계
-- Options > Mod Settings에서 전용 관리자 창을 연다.
-- 편집 창은 화면 너비와 높이에 맞춰 크게 표시한다.
-- 왼쪽 모드 목록과 중앙 레이어 목록은 고정 폭이다.
-- 오른쪽 의류 아이콘 그리드는 나머지 너비를 사용한다.
-- 각 열은 독립 검색과 스크롤을 가진다.
-- 목록 행은 일반 선택 행이며 버튼 모양을 사용하지 않는다.
-- 의류는 체크박스 없는 아이콘 그리드로 표시한다.
+## 12. 기술 조사 및 위험
 
-## 4. 기술 설계
-- ModSettings의 IExposable 목록에 DefName과 변경 drawOrder를 저장한다.
-- 최초 Def 로드 완료 시 원본 drawOrder를 메모리에 캡처한다.
-- 기본값과 다른 항목만 override로 저장한다.
-- 없는 Def에 대한 저장값은 제거하지 않는다.
-- 즉시 적용은 현재 Pawn_ApparelTracker의 정렬을 다시 호출하고, public Notify_ApparelChanged()로 PawnRenderer 렌더 트리 캐시를 무효화한다.
-- Pawn_ApparelTracker.SortWornApparelIntoDrawOrder 및 Building_OutfitStand.RecacheGraphics는 RimWorldLib 소스에서 private으로 확인되어 Reflection으로 호출한다. 폰은 정렬 후 public Notify_ApparelChanged()를 통해 그래픽 캐시를 갱신한다.
-- 아이콘 대상은 ThingDef.IsApparel이며 apparel.layers에 선택 레이어가 포함된 Def다.
-- 조사 근거:
-  - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/ApparelLayerDef.cs
-  - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Pawn_ApparelTracker.cs
-  - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Building_OutfitStand.cs
+- `Pawn_ApparelTracker.SortWornApparelIntoDrawOrder`는 LastLayer.drawOrder 오름차순으로 목록을 정렬한다. 이 사실만으로 최종 렌더링의 앞/뒤 방향을 판단하지 말고 DynamicPawnRenderNodeSetup_Apparel의 생성 순서와 layerOffsets까지 확인한다.
+- 커스텀 머리 레이어 분류는 RimWorld 1.7 `DynamicPawnRenderNodeSetup_Apparel.ProcessApparel`의 컴파일된 IEnumerator MoveNext를 패치하는 방식이 기존 검토안이다. 실제 CI 빌드 대상 Assembly-CSharp에서 IL 패턴을 검사하고 실패 시 안전하게 vanilla 처리를 유지해야 한다.
+- Behind는 head/body 각각의 부모 노드와 transform을 유지해야 한다. 임의로 전역 고정 altitude를 부여하지 않는다.
+- 가림 판정은 의미 영역 집합 비교다. 부분 가림, 투명 텍스처, 방향별 실루엣을 자동 인식하지 않는다.
+- 여러 ApparelLayerDef를 가진 의류의 areas 합집합 및 Behind 기본값 충돌 규칙은 1단계 렌더링 조사에서 확정한다.
+- 패치 대상 메서드가 예상한 형식과 다르거나 렌더 노드를 확인할 수 없으면 해당 의류를 숨기지 않고 vanilla 렌더링을 유지한다.
+- 설정 UI 오류가 Mod Options 전체 진입을 막지 않도록 작업별 예외를 격리한다.
+- 새 Harmony 의존성을 추가할 경우 로컬 Build.bat, csproj, GitHub Actions의 참조 경로를 동시에 갱신한다.
 
-## 5. 프로젝트 및 빌드
-- PackageId / AssemblyName / RootNamespace: Lilly.ApparelLayerManager
-- 프로젝트: Source/LillyApparelLayerManager.csproj
-- 출력: Assemblies/Lilly.ApparelLayerManager.dll
-- 참조: Assembly-CSharp.dll, UnityStubs.dll
-- Harmony 의존성 없음
-- Build.bat 및 Windows/.NET SDK 10 GitHub Actions 제공
+조사 참고:
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Pawn_ApparelTracker.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/DynamicPawnRenderNodeSetup_Apparel.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderTree.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Body.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Head.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNode_Apparel.cs
 
-## 6. 검증 계획
+## 13. 검증 계획
+
 | 테스트 | 내용 | 상태 |
 |---|---|---|
-| TEST-01 | .NET SDK 10 Release 빌드 | [x] GitHub Actions run #3 성공 |
-| TEST-02 | RimWorld 1.7에서 모드 로드 | [?] |
-| TEST-03 | 모드/레이어 검색과 열 전환 | [?] |
-| TEST-04 | 즉시 적용 후 착용 의류 정렬 | [?] |
-| TEST-05 | 의류 진열대 그래픽 갱신 | [?] |
-| TEST-06 | 게임 재시작 후 설정 복원 | [?] |
-| TEST-07 | 누락된 모드 Def 설정 보존 | [?] |
-| TEST-08 | 대량 아이콘 그리드 스크롤/검색 성능 | [?] |
+| TEST-01 | 기존 drawOrder 편집, 즉시 적용, 취소 및 전체 초기화 | 기존 기능 |
+| TEST-02 | Extension이 있는 ThingDef의 다중 areas 및 Behind | 대기 |
+| TEST-03 | Extension 없는 의류의 ApparelLayerDef 기본값 적용 | 대기 |
+| TEST-04 | Extension 없는 의류 전체 가림 옵션 on/off 및 우선순위 | 대기 |
+| TEST-05 | 머리 패턴 기본값, 사용자 패턴, 별표/물음표, 대소문자 | 대기 |
+| TEST-06 | 등 악세서리가 몸통과 몸통 의류 뒤에 표시 | 대기 |
+| TEST-07 | 머리 악세서리가 머리 뒤에 표시 | 대기 |
+| TEST-08 | 완전 포함, 동일 영역, 부분 중첩, 동순위 가림 판정 | 대기 |
+| TEST-09 | 같은 좌표 영역 내에서만 전체 가림 적용 | 대기 |
+| TEST-10 | 의류 착용 상태, 스탯, 방어력, 보온성 및 저장 데이터 불변 | 대기 |
+| TEST-11 | 구버전 설정 로드 및 미설치 모드 Def 설정 보존 | 대기 |
+| TEST-12 | Lilly Framework, Lilly-Clothes 및 다른 렌더 패치 모드 조합 | 대기 |
+| TEST-13 | GitHub Actions Release 빌드 및 DLL 반영 | 대기 |
+| TEST-14 | 실제 RimWorld 1.7 게임 로드 및 장착 렌더링 | 대기 |
 
-## 7. 위험과 현재 상태
-- Reflection private 메서드는 RimWorld 1.7 소스에서 확인했으나 실제 게임 런타임 테스트가 필요하다.
-- 제3자 모드가 같은 drawOrder를 실행 중 변경하면 적용 시점에 따라 값이 달라질 수 있다.
-- 빌드, 게임 로드, 기능 테스트 결과를 서로 구분한다.
-- GitHub Actions run #3에서 Release 컴파일, DLL 검증, Assemblies 커밋이 성공했다. 실제 RimWorld 1.7 게임 로드 및 기능 테스트는 아직 실행하지 않았다.
+빌드 성공, 모드 로드 성공, 실제 렌더링 동작 확인은 각각 별도로 보고한다.

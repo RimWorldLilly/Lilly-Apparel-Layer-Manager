@@ -1,3 +1,6 @@
+Unreleased
+- [계획] ThingDef 확장 속성, ApparelLayerDef별 기본 가림 영역, Extension 없는 의류 전체 가림 옵션, Behind 렌더링, 머리 레이어 와일드카드와 Mod Options 레이아웃의 단계별 구현 계획을 plan.md에 정리.
+
 v1.0.13
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 

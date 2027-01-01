@@ -51,11 +51,7 @@ namespace Lilly.ApparelLayerManager
             Rect openRect = new Rect(inRect.x, inRect.y, inRect.width, buttonHeight);
             if (Widgets.ButtonText(openRect, "LillyApparelLayerManager.OpenManager".Translate()))
                 Find.WindowStack.Add(new ApparelLayerManagerWindow(this));
-            Rect patternsRect = new Rect(inRect.x, openRect.yMax + 6f, inRect.width, buttonHeight);
-            if (Widgets.ButtonText(patternsRect, "LillyApparelLayerManager.EditHeadPatterns".Translate()))
-                Find.WindowStack.Add(new HeadLayerPatternsWindow(this));
-
-            Rect descriptionRect = new Rect(inRect.x, patternsRect.yMax + 8f, inRect.width, 54f);
+            Rect descriptionRect = new Rect(inRect.x, openRect.yMax + 8f, inRect.width, 54f);
             Widgets.Label(descriptionRect, "LillyApparelLayerManager.SettingsDescription".Translate());
         }
     }

@@ -27,14 +27,8 @@ if not exist "%GAME_ROOT%\UnityStubs.dll" (
     set "BUILD_EXIT_CODE=1"
     goto :finish
 )
-set "HARMONY_PATH=%GAME_ROOT%\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll"
-if not exist "%HARMONY_PATH%" (
-    echo ERROR: Could not find Harmony 3.0: "%HARMONY_PATH%".
-    set "BUILD_EXIT_CODE=1"
-    goto :finish
-)
 
-dotnet build "Source\LillyApparelLayerManager.csproj" --configuration Release --nologo "-p:HarmonyPath=%HARMONY_PATH%"
+dotnet build "Source\LillyApparelLayerManager.csproj" --configuration Release --nologo
 set "BUILD_EXIT_CODE=%ERRORLEVEL%"
 if "%BUILD_EXIT_CODE%"=="0" echo Build succeeded: "Assemblies\Lilly.ApparelLayerManager.dll"
 
