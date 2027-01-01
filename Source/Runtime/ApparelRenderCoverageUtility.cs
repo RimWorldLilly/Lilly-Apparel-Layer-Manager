@@ -140,31 +140,31 @@ namespace Lilly.ApparelLayerManager
                         modDefaults.visibilityByRotation,
                         rule.HasDirectionalVisibility,
                         rule.DirectionalVisibility);
+                }
 
-                    // Keep the source-specific directional defaults alongside the resolved
-                    // common value. A user directional override replaces matching directions.
-                    if (hasUserOverride)
-                    {
-                        ApparelRenderDirectionSettings.CopyBehindValues(
-                            saved.BehindByRotation,
-                            rule.HasDirectionalBehind,
-                            rule.DirectionalBehind);
-                    }
-                    else if (hasSaved && saved.BehindByRotation != null
-                        && saved.BehindByRotation.Count > 0)
-                    {
-                        ApparelRenderDirectionSettings.CopyBehindValues(
-                            saved.BehindByRotation,
-                            rule.HasDirectionalBehind,
-                            rule.DirectionalBehind);
-                    }
-                    else
-                    {
-                        ApparelRenderDirectionSettings.CopyBehindValues(
-                            modDefaults.behindByRotation,
-                            rule.HasDirectionalBehind,
-                            rule.DirectionalBehind);
-                    }
+                // Keep source-specific directional Behind defaults alongside the resolved
+                // common value. User-provided entries override only their own directions.
+                if (hasUserOverride)
+                {
+                    ApparelRenderDirectionSettings.CopyBehindValues(
+                        saved.BehindByRotation,
+                        rule.HasDirectionalBehind,
+                        rule.DirectionalBehind);
+                }
+                else if (hasSaved && saved.BehindByRotation != null
+                    && saved.BehindByRotation.Count > 0)
+                {
+                    ApparelRenderDirectionSettings.CopyBehindValues(
+                        saved.BehindByRotation,
+                        rule.HasDirectionalBehind,
+                        rule.DirectionalBehind);
+                }
+                else if (modDefaults != null)
+                {
+                    ApparelRenderDirectionSettings.CopyBehindValues(
+                        modDefaults.behindByRotation,
+                        rule.HasDirectionalBehind,
+                        rule.DirectionalBehind);
                 }
 
                 layerRules[layer.defName] = rule;

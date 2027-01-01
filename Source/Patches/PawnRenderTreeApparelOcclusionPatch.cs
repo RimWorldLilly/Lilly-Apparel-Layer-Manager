@@ -40,8 +40,8 @@ namespace Lilly.ApparelLayerManager.Patches
                 new List<PawnRenderNode>();
             public readonly List<PawnRenderNode> ApparelNodes =
                 new List<PawnRenderNode>();
-            public readonly List<int> ApparelDrawOrders =
-                new List<int>();
+            public readonly List<float> ApparelDepths =
+                new List<float>();
             public readonly HashSet<Apparel> SuppressedApparel =
                 new HashSet<Apparel>();
         }
@@ -56,7 +56,7 @@ namespace Lilly.ApparelLayerManager.Patches
         {
             public Apparel Apparel;
             public RenderCenter Center;
-            public int DrawOrder;
+            public float Depth;
             public bool Behind;
             public HashSet<ApparelRenderArea> Areas;
         }
@@ -149,7 +149,8 @@ namespace Lilly.ApparelLayerManager.Patches
                         && RequestsMatchCachedApparelNodes(
                             requests,
                             cache.ApparelNodes,
-                            cache.ApparelDrawOrders)
+                            cache.ApparelDepths,
+                            parms)
                         && RequestNodesMatch(requests, cache.UnfilteredRequestNodes))
                     {
                         ApplySuppression(requests, cache.SuppressedApparel);
@@ -160,26 +161,26 @@ namespace Lilly.ApparelLayerManager.Patches
                     // The Prefix restored all previously suppressed requests. If vanilla
                     // rebuilt the tree this is also the complete new request list.
                     List<PawnRenderNode_Apparel> currentNodes = CollectApparelNodes(requests);
-                    List<ApparelEntry> entries = BuildEntries(currentNodes, parms.facing);
+                    List<ApparelEntry> entries = BuildEntries(currentNodes, parms);
                     HashSet<Apparel> suppressed = FindSuppressedApparel(entries);
 
                     cache.UnfilteredRequestNodes.Clear();
                     CaptureRequestNodes(requests, cache.UnfilteredRequestNodes);
                     cache.ApparelNodes.Clear();
-                    cache.ApparelDrawOrders.Clear();
+                    cache.ApparelDepths.Clear();
                     cache.DrawOrderSnapshotValid = true;
                     for (int i = 0; i < currentNodes.Count; i++)
                     {
                         PawnRenderNode_Apparel node = currentNodes[i];
                         cache.ApparelNodes.Add(node);
-                        int drawOrder;
-                        if (TryGetLastLayerDrawOrder(node, out drawOrder))
+                        float depth;
+                        if (TryGetApparelDepth(node, parms, out depth))
                         {
-                            cache.ApparelDrawOrders.Add(drawOrder);
+                            cache.ApparelDepths.Add(depth);
                         }
                         else
                         {
-                            cache.ApparelDrawOrders.Add(0);
+                            cache.ApparelDepths.Add(0f);
                             cache.DrawOrderSnapshotValid = false;
                         }
                     }
@@ -296,9 +297,10 @@ namespace Lilly.ApparelLayerManager.Patches
         private static bool RequestsMatchCachedApparelNodes(
             List<PawnGraphicDrawRequest> requests,
             List<PawnRenderNode> cachedNodes,
-            List<int> cachedDrawOrders)
+            List<float> cachedDepths,
+            PawnDrawParms parms)
         {
-            if (cachedNodes.Count != cachedDrawOrders.Count)
+            if (cachedNodes.Count != cachedDepths.Count)
                 return false;
 
             int cachedIndex = 0;
@@ -315,9 +317,9 @@ namespace Lilly.ApparelLayerManager.Patches
                     return false;
                 }
 
-                int currentDrawOrder;
-                if (!TryGetLastLayerDrawOrder(apparelNode, out currentDrawOrder)
-                    || cachedDrawOrders[cachedIndex] != currentDrawOrder)
+                float currentDepth;
+                if (!TryGetApparelDepth(apparelNode, parms, out currentDepth)
+                    || Math.Abs(cachedDepths[cachedIndex] - currentDepth) > 0.000001f)
                 {
                     return false;
                 }
@@ -328,30 +330,22 @@ namespace Lilly.ApparelLayerManager.Patches
             return cachedIndex == cachedNodes.Count;
         }
 
-        private static bool TryGetLastLayerDrawOrder(
+        private static bool TryGetApparelDepth(
             PawnRenderNode_Apparel node,
-            out int drawOrder)
+            PawnDrawParms parms,
+            out float depth)
         {
-            drawOrder = 0;
-            if (node == null || node.apparel == null
-                || node.apparel.def == null || node.apparel.def.apparel == null)
+            depth = 0f;
+            if (node == null || node.apparel == null || node.Worker == null)
                 return false;
 
-            List<ApparelLayerDef> layers = node.apparel.def.apparel.layers;
-            if (layers == null || layers.Count == 0)
-                return false;
-
-            ApparelLayerDef lastLayer = layers[layers.Count - 1];
-            if (lastLayer == null)
-                return false;
-
-            drawOrder = lastLayer.drawOrder;
+            depth = node.Worker.AltitudeFor(node, parms);
             return true;
         }
 
         private static List<ApparelEntry> BuildEntries(
             List<PawnRenderNode_Apparel> nodes,
-            Rot4 facing)
+            PawnDrawParms parms)
         {
             List<ApparelEntry> entries = new List<ApparelEntry>();
             HashSet<Apparel> seenApparel = new HashSet<Apparel>();
@@ -400,8 +394,8 @@ namespace Lilly.ApparelLayerManager.Patches
                 {
                     Apparel = apparel,
                     Center = center,
-                    DrawOrder = lastLayer.drawOrder,
-                    Behind = ApparelRenderCoverageUtility.IsBehind(apparel, facing),
+                    Depth = node.Worker.AltitudeFor(node, parms),
+                    Behind = ApparelRenderCoverageUtility.IsBehind(apparel, parms.facing),
                     Areas = areas
                 });
             }
@@ -429,7 +423,7 @@ namespace Lilly.ApparelLayerManager.Patches
                         continue;
                     if (source.Center != target.Center)
                         continue;
-                    if (source.DrawOrder <= target.DrawOrder)
+                    if (source.Depth <= target.Depth)
                         continue;
                     if (target.Areas == null || target.Areas.Count == 0)
                         continue;
