@@ -17,6 +17,7 @@ if errorlevel 1 (
 
 rem Paths are relative to this mod root.
 set "GAME_ROOT=..\.."
+set "HARMONY_PATH=%GAME_ROOT%\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll"
 if not exist "%GAME_ROOT%\Assembly-CSharp.dll" (
     echo ERROR: Could not find "%GAME_ROOT%\Assembly-CSharp.dll".
     set "BUILD_EXIT_CODE=1"
@@ -24,6 +25,12 @@ if not exist "%GAME_ROOT%\Assembly-CSharp.dll" (
 )
 if not exist "%GAME_ROOT%\UnityStubs.dll" (
     echo ERROR: Could not find "%GAME_ROOT%\UnityStubs.dll".
+    set "BUILD_EXIT_CODE=1"
+    goto :finish
+)
+if not exist "%HARMONY_PATH%" (
+    echo ERROR: Could not find "%HARMONY_PATH%".
+    echo Install Harmony 3.0 for RimWorld 1.7.
     set "BUILD_EXIT_CODE=1"
     goto :finish
 )

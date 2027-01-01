@@ -40,7 +40,11 @@ jobs:
         shell: pwsh
         run: |
           $referenceDir = Join-Path $env:GITHUB_WORKSPACE "RimWorldModBase/dll"
-          dotnet build "Source/LillyApparelLayerManager.csproj" --configuration Release --nologo "-p:GameRoot=$referenceDir"
+          $harmonyPath = Join-Path $referenceDir "0Harmony.dll"
+          if (-not (Test-Path -LiteralPath $harmonyPath -PathType Leaf)) {
+            throw "Required Harmony 3.0 reference DLL was not checked out: $harmonyPath"
+          }
+          dotnet build "Source/LillyApparelLayerManager.csproj" --configuration Release --nologo "-p:GameRoot=$referenceDir" "-p:HarmonyPath=$harmonyPath"
 
       - name: Verify assembly
         shell: pwsh

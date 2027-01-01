@@ -1,4 +1,6 @@
 using System;
+using System.Reflection;
+using HarmonyLib;
 using Lilly.ApparelLayerManager.Runtime;
 using Lilly.ApparelLayerManager.Settings;
 using Lilly.ApparelLayerManager.UI;
@@ -17,6 +19,7 @@ namespace Lilly.ApparelLayerManager
             Instance = this;
             Settings = GetSettings<ApparelLayerManagerSettings>();
             Settings.EnsureDefaults();
+            InitializeHarmonyPatches();
 
             LongEventHandler.QueueLongEvent(
                 () =>
@@ -38,6 +41,26 @@ namespace Lilly.ApparelLayerManager
                 ex => Log.Error("[Lilly Apparel Layer Manager] Startup apply failed:\n" + ex),
                 false,
                 false);
+        }
+
+        internal const string HarmonyId = "Lilly.ApparelLayerManager";
+        private static bool harmonyInitialized;
+
+        private static void InitializeHarmonyPatches()
+        {
+            if (harmonyInitialized)
+                return;
+
+            try
+            {
+                new Harmony(HarmonyId).PatchAll(Assembly.GetExecutingAssembly());
+                harmonyInitialized = true;
+                Log.Message("[Lilly Apparel Layer Manager] Harmony patches initialized.");
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[Lilly Apparel Layer Manager] Harmony initialization failed:\\n" + ex);
+            }
         }
 
         public override string SettingsCategory()
