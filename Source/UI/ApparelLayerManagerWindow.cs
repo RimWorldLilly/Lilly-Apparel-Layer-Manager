@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Lilly.ALM;
 using Lilly.ApparelLayerManager.Runtime;
 using Lilly.ApparelLayerManager.Settings;
 using RimWorld;

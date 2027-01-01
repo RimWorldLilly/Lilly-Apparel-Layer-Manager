@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using Verse;
+using Lilly.ApparelLayerManager;
 
-namespace Lilly.ApparelLayerManager
+// The namespace must match the public XML type name "Lilly.ALM.RenderExtension"
+// used in Def Class attributes; Verse resolves DefModExtension types by full name.
+namespace Lilly.ALM
 {
     /// <summary>
     /// Short-form unified render extension usable on both ThingDef apparel and
