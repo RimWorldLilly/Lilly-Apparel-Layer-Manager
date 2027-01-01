@@ -313,7 +313,7 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
 | 1 | RimWorld 1.7 렌더링 파이프라인 재조사 | 오름차순 정렬과 렌더 노드 경로 구분, 머리/몸통 부모 태그 및 mesh 경로, LayerFor/Altitude, 숨김 훅 부작용과 IL 패치 제한 문서화 | 완료 (실제 1.7 런타임 IL 및 렌더 방향 확인은 게임 테스트에 포함) |
 | 2 | 확장 데이터 및 설정 모델 구현 | ApparelRenderCoverageExtension, 영역 enum, ApparelLayerDef 기본값, 전역 옵션, 패턴 저장 및 구버전 설정 로드. 외부 모더용 한국어/영어 MODDING_GUIDE 작성 | 완료 (GitHub Actions 빌드 성공) |
 | 3 | Mod Options 메인 레이아웃과 설정 UI 구현 | 세 구역 레이아웃, 레이어 규칙 편집, 전체 가림 옵션, 머리 패턴 편집, 한/영 번역 | 코드 및 CI 빌드 완료, 실제 게임 UI 검증 대기 |
-| 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, 미일치 IL 경고, 머리 중심 렌더링 | 대기 |
+| 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, Framework와 Harmony 순서 통합, 미일치 IL 경고, 머리 중심 렌더링 | 대기 |
 | 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 서로의 중심 좌표를 유지하며 올바른 깊이에 표시 | 대기 |
 | 6 | 우선순위 기반 가림 판정 | 정확히 겹치거나 상위 영역이 하위 영역 전체를 포함할 때만 하위 렌더 생략, 부분 중첩과 동순위 보존 | 대기 |
 | 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
@@ -349,6 +349,18 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Body.cs
 - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Head.cs
 - https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/PawnRenderNodeTagDefOf.cs
+
+## 11-B. 단계 4 구현 상세 설계
+
+- Manager는 `Lilly.ApparelLayerManager` Harmony ID로 Harmony 3.0 패치를 등록한다.
+- 대상은 RimWorld 1.7 `DynamicPawnRenderNodeSetup_Apparel.ProcessApparel` iterator의 컴파일된 `MoveNext` 메서드다.
+- Framework와 Manager가 같은 vanilla 비교 IL을 동시에 독립적으로 치환하는 충돌을 피하기 위해 Manager Transpiler는 `[HarmonyAfter("Lilly.Framework")]`로 적용한다. Framework가 먼저 실행되어 그 비교가 `EquipmentApparelLayerUtility.IsHeadAttachedLayerForRendering(ApparelLayerDef)` 호출로 바뀐 경우 Manager는 해당 호출 operand만 Manager의 공개 판별 메서드로 교체한다. Framework가 없거나 해당 치환이 실행되지 않은 경우에는 vanilla Overhead/EyeCover 비교 IL의 두 알려진 형태를 Manager predicate 호출로 대체한다.
+- 이 연결 상태에서 Manager가 로드된 경우 머리 레이어 분류의 설정 소유자는 Manager다. Framework만 사용하는 다른 모드 조합에서는 기존 Framework 판별 기능을 그대로 유지한다. 향후 단계 7에서 Framework 중복 패치를 제거한다.
+- 공개 API는 `ApparelLayerRenderUtility.IsHeadAttachedLayer(ApparelLayerDef)`, `IsHeadAttachedLayerDefName(string)`, `MatchesPattern(string, string)`로 제공한다. 바닐라 Overhead/EyeCover는 사용자 패턴 목록이 비어 있어도 항상 true다.
+- glob은 DefName 전체 문자열을 대소문자 구분 없이 비교한다. `*`는 0개 이상의 임의 문자, `?`는 정확히 한 문자를 의미한다. 정규식이나 접미사 전용 비교가 아니다.
+- 예상 IL 두 패턴 또는 Framework predicate 호출을 찾지 못하면 원본 IL을 수정하지 않고 경고를 남긴다. 바닐라 렌더 동작은 보존하며 커스텀 머리 레이어 분류 확장만 비활성 상태로 남긴다.
+- Harmony 3.0을 About.xml 필수 의존성과 loadAfter에 추가한다. 로컬 Build.bat은 Workshop `2009463077/1.7/Assemblies/0Harmony.dll`을 검사하고, GitHub Actions는 ModBase `dll/0Harmony.dll`을 참조하도록 csproj 및 workflow를 함께 갱신한다.
+- 단계 4 검증은 CI 빌드와 IL 패치 대상/패턴 검출 진단을 구분한다. 실제 머리 메시 선택과 네 방향 렌더링은 게임 내 테스트가 완료되기 전까지 성공으로 표시하지 않는다.
 
 ## 12. 기술 조사 및 위험
 
