@@ -28,6 +28,7 @@ namespace Lilly.ApparelLayerManager
                     try
                     {
                         Settings.EnsureDefaults();
+                        ApparelRenderCoverageUtility.RefreshSnapshot(Settings);
                         int changed = ApparelLayerOrderController.ApplyStoredSettings(Settings);
                         if (changed > 0)
                             Log.Message("[Lilly Apparel Layer Manager] Loaded " + changed + " apparel layer order override(s).");

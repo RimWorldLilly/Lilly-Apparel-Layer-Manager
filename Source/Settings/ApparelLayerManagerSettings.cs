@@ -30,6 +30,7 @@ namespace Lilly.ApparelLayerManager.Settings
         public string DefName;
         public List<ApparelRenderArea> Areas = new List<ApparelRenderArea>();
         public bool Behind;
+        public bool IsUserOverride;
 
         public ApparelLayerRenderDefault() { }
 
@@ -40,6 +41,7 @@ namespace Lilly.ApparelLayerManager.Settings
         {
             DefName = defName ?? string.Empty;
             Behind = behind;
+            IsUserOverride = true;
             Areas = areas == null
                 ? new List<ApparelRenderArea>()
                 : areas.Distinct().ToList();
@@ -50,6 +52,7 @@ namespace Lilly.ApparelLayerManager.Settings
             Scribe_Values.Look(ref DefName, "defName", string.Empty);
             Scribe_Collections.Look(ref Areas, "areas", LookMode.Value);
             Scribe_Values.Look(ref Behind, "behind", false);
+            Scribe_Values.Look(ref IsUserOverride, "isUserOverride", false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
                 EnsureDefaults();
@@ -81,6 +84,7 @@ namespace Lilly.ApparelLayerManager.Settings
         // This marker allows older settings files to receive the new defaults once,
         // while preserving intentional empty lists in settings written by this version.
         public bool RenderSettingsDefaultsInitialized;
+        public bool LayerDefaultOriginsInitialized;
 
         public override void ExposeData()
         {
@@ -98,6 +102,10 @@ namespace Lilly.ApparelLayerManager.Settings
             Scribe_Values.Look(
                 ref RenderSettingsDefaultsInitialized,
                 "renderSettingsDefaultsInitialized",
+                false);
+            Scribe_Values.Look(
+                ref LayerDefaultOriginsInitialized,
+                "layerDefaultOriginsInitialized",
                 false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -125,30 +133,29 @@ namespace Lilly.ApparelLayerManager.Settings
                 .Select(group => group.First())
                 .ToList();
 
+            if (!LayerDefaultOriginsInitialized)
+            {
+                // Legacy values were entered through the old settings UI. Preserve
+                // them as explicit choices before adding new mod-authored defaults.
+                foreach (ApparelLayerRenderDefault entry in LayerRenderDefaults)
+                    entry.IsUserOverride = true;
+                LayerDefaultOriginsInitialized = true;
+            }
+
             HeadAttachedLayerPatterns ??= new List<string>();
+
+            // Seed missing vanilla defaults on every normalization pass. Existing
+            // entries are preserved, and these records are not user overrides.
+            AddLayerRenderDefault("Middle", true,
+                ApparelRenderArea.TorsoUpper, ApparelRenderArea.TorsoLower);
+            AddLayerRenderDefault("Shell", true,
+                ApparelRenderArea.TorsoUpper, ApparelRenderArea.TorsoLower);
+            AddLayerRenderDefault("Belt", false, ApparelRenderArea.WaistAccessory);
+            AddLayerRenderDefault("Overhead", false, ApparelRenderArea.HeadTop);
+            AddLayerRenderDefault("EyeCover", false, ApparelRenderArea.Eyes);
 
             if (!RenderSettingsDefaultsInitialized)
             {
-                // Seed vanilla defaults only once. Existing user entries win, and
-                // unknown modded layer names are retained without inferred coverage.
-                AddLayerRenderDefault(
-                    "Middle", true,
-                    ApparelRenderArea.TorsoUpper,
-                    ApparelRenderArea.TorsoLower);
-                AddLayerRenderDefault(
-                    "Shell", true,
-                    ApparelRenderArea.TorsoUpper,
-                    ApparelRenderArea.TorsoLower);
-                AddLayerRenderDefault(
-                    "Belt", false,
-                    ApparelRenderArea.WaistAccessory);
-                AddLayerRenderDefault(
-                    "Overhead", false,
-                    ApparelRenderArea.HeadTop);
-                AddLayerRenderDefault(
-                    "EyeCover", false,
-                    ApparelRenderArea.Eyes);
-
                 if (HeadAttachedLayerPatterns.Count == 0)
                 {
                     HeadAttachedLayerPatterns.Add("*_Overhead");
@@ -174,8 +181,10 @@ namespace Lilly.ApparelLayerManager.Settings
                 string.Equals(entry.DefName, defName, StringComparison.Ordinal)))
                 return;
 
-            LayerRenderDefaults.Add(
-                new ApparelLayerRenderDefault(defName, behind, areas));
+            ApparelLayerRenderDefault builtIn =
+                new ApparelLayerRenderDefault(defName, behind, areas);
+            builtIn.IsUserOverride = false;
+            LayerRenderDefaults.Add(builtIn);
         }
     }
 }

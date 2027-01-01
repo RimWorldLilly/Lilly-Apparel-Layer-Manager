@@ -61,31 +61,50 @@ namespace Lilly.ApparelLayerManager
             Dictionary<string, bool> layerBehind =
                 new Dictionary<string, bool>(StringComparer.Ordinal);
 
+            Dictionary<string, ApparelLayerRenderDefault> savedDefaults =
+                new Dictionary<string, ApparelLayerRenderDefault>(StringComparer.Ordinal);
             if (settings != null && settings.LayerRenderDefaults != null)
             {
                 for (int i = 0; i < settings.LayerRenderDefaults.Count; i++)
                 {
                     ApparelLayerRenderDefault entry = settings.LayerRenderDefaults[i];
-                    if (entry == null || string.IsNullOrWhiteSpace(entry.DefName))
-                        continue;
-
-                    List<ApparelRenderArea> areas = new List<ApparelRenderArea>();
-                    if (entry.Areas != null)
-                    {
-                        for (int j = 0; j < entry.Areas.Count; j++)
-                        {
-                            ApparelRenderArea area = entry.Areas[j];
-                            if (Enum.IsDefined(typeof(ApparelRenderArea), area)
-                                && !areas.Contains(area))
-                            {
-                                areas.Add(area);
-                            }
-                        }
-                    }
-
-                    layerAreas[entry.DefName] = areas.ToArray();
-                    layerBehind[entry.DefName] = entry.Behind;
+                    if (entry != null && !string.IsNullOrWhiteSpace(entry.DefName))
+                        savedDefaults[entry.DefName] = entry;
                 }
+            }
+
+            List<ApparelLayerDef> loadedLayers = DefDatabase<ApparelLayerDef>.AllDefsListForReading;
+            for (int i = 0; i < loadedLayers.Count; i++)
+            {
+                ApparelLayerDef layer = loadedLayers[i];
+                if (layer == null || string.IsNullOrWhiteSpace(layer.defName))
+                    continue;
+
+                ApparelLayerRenderDefault saved;
+                bool hasSaved = savedDefaults.TryGetValue(layer.defName, out saved);
+                ApparelLayerRenderDefaultsExtension modDefaults =
+                    layer.GetModExtension<ApparelLayerRenderDefaultsExtension>();
+
+                ApparelRenderArea[] resolvedAreas;
+                bool resolvedBehind;
+                bool hasResolved = ApparelLayerDefaultSourceResolver.TryResolve(
+                    hasSaved && saved.IsUserOverride,
+                    hasSaved ? saved.Areas : null,
+                    hasSaved && saved.Behind,
+                    modDefaults != null,
+                    modDefaults != null ? modDefaults.areas : null,
+                    modDefaults != null && modDefaults.Behind,
+                    hasSaved && !saved.IsUserOverride,
+                    hasSaved ? saved.Areas : null,
+                    hasSaved && saved.Behind,
+                    out resolvedAreas,
+                    out resolvedBehind);
+
+                if (!hasResolved)
+                    continue;
+
+                layerAreas[layer.defName] = resolvedAreas;
+                layerBehind[layer.defName] = resolvedBehind;
             }
 
             RenderRuleSnapshot next = new RenderRuleSnapshot(
@@ -108,13 +127,13 @@ namespace Lilly.ApparelLayerManager
             if (extension != null)
                 return extension.Behind;
 
-            ApparelLayerDef lastLayer = GetLastLayer(apparel);
-            if (lastLayer == null)
-                return false;
-
+            List<ApparelLayerDef> layers = apparel.def.apparel.layers;
+            ApparelLayerDef lastLayer = layers != null && layers.Count > 0
+                ? layers[layers.Count - 1]
+                : null;
             RenderRuleSnapshot snapshot = Volatile.Read(ref currentSnapshot);
             bool behind;
-            return snapshot != null
+            return lastLayer != null && snapshot != null
                 && snapshot.LayerBehind.TryGetValue(lastLayer.defName, out behind)
                 && behind;
         }
