@@ -74,7 +74,7 @@ ThingDef XML 확장 형식과 API 사용 조건은 [모더 통합 가이드](MOD
 
 - 공통 또는 방향별 Behind를 설정할 수 있습니다. North/East/South/West 방향마다 몸통·머리 뒤 배치를 독립적으로 지정합니다.
 - 방향별 Render Order와 Visibility를 ThingDef/레이어 확장으로 설정할 수 있습니다. Render Order는 값이 클수록 앞에 그립니다.
-- ThingDef의 `ApparelRenderCoverageExtension`이 있으면 해당 `Behind` 값이 우선합니다. 확장이 없으면 의류의 마지막 ApparelLayerDef(`LastLayer`) 기본값을 사용합니다. 여러 레이어가 있어도 Behind fallback은 마지막 레이어 하나로 결정합니다.
+- ThingDef에 렌더 확장이 있으면 해당 Behind 값이 우선합니다. 확장이 없으면 의류의 마지막 ApparelLayerDef(`LastLayer`) 기본값을 사용합니다. 여러 레이어가 있어도 Behind fallback은 마지막 레이어 하나로 결정합니다.
 - 기존 머리/몸통 parent tag와 메시, 방향별 렌더 워커의 오프셋·크기 계산을 유지합니다.
 - 같은 머리/몸통 중심에서 더 큰 LastLayer.drawOrder를 가진 비-Behind 의류가 하위 의류의 의미 영역을 전부 포함하면 하위 의류 그래픽 요청을 생략합니다. 동일 영역은 완전 포함으로 처리하고, 부분 중첩과 동순위는 숨기지 않습니다.
 - ThingDef 확장에 areas가 명시되면 해당 목록이 우선하고, areas 생략(null)은 모든 apparel.layers Def 기본 영역의 합집합을 상속합니다. 명시적 빈 areas는 가림 없음입니다. 전역 전체 영역 옵션은 ThingDef 확장 자체가 없는 의류에만 적용됩니다.
@@ -87,11 +87,9 @@ ThingDef XML 확장 형식과 API 사용 조건은 [모더 통합 가이드](MOD
 
 ```xml
 <modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>true</Behind>
+  <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+    <areas>BackAccessory</areas>
+    <behind>true</behind>
   </li>
 </modExtensions>
 ```

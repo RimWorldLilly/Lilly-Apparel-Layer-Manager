@@ -65,6 +65,84 @@ namespace Lilly.ApparelLayerManager
             ApparelRenderArea.HeadTop
         };
 
+        // Merged view of the legacy ThingDef extension and the short-form RenderExtension.
+        // Legacy values win where set; RenderExtension fills omitted fields.
+        private sealed class ThingRenderData
+        {
+            public bool Present;
+            public List<ApparelRenderArea> Areas;
+            public bool Behind;
+            public int RenderOrder = ApparelRenderOrderUtility.Unset;
+            public readonly bool[] HasDirectionalBehind = new bool[4];
+            public readonly bool[] DirectionalBehind = new bool[4];
+            public readonly int[] DirectionalOrders =
+            {
+                ApparelRenderOrderUtility.Unset,
+                ApparelRenderOrderUtility.Unset,
+                ApparelRenderOrderUtility.Unset,
+                ApparelRenderOrderUtility.Unset
+            };
+            public List<ApparelRenderVisibilityByRotation> VisibilityByRotation;
+        }
+
+        private static ThingRenderData GetThingRenderData(ThingDef def)
+        {
+            ThingRenderData data = new ThingRenderData();
+            if (def == null)
+                return data;
+
+            ApparelRenderCoverageExtension legacy =
+                def.GetModExtension<ApparelRenderCoverageExtension>();
+            RenderExtension shortForm = def.GetModExtension<RenderExtension>();
+
+            if (legacy == null && shortForm == null)
+                return data;
+
+            data.Present = true;
+            data.Areas = legacy != null ? legacy.areas
+                : (shortForm != null && shortForm.ParsedAreas != null
+                    ? new List<ApparelRenderArea>(shortForm.ParsedAreas)
+                    : null);
+            data.Behind = legacy != null ? legacy.Behind
+                : (shortForm != null && shortForm.behind.HasValue && shortForm.behind.Value);
+            data.RenderOrder = legacy != null && legacy.renderOrder != ApparelRenderOrderUtility.Unset
+                ? legacy.renderOrder
+                : (shortForm != null ? shortForm.renderOrder : ApparelRenderOrderUtility.Unset);
+            data.VisibilityByRotation = legacy != null ? legacy.visibilityByRotation : null;
+
+            if (legacy != null)
+            {
+                ApparelRenderDirectionSettings.CopyBehindValues(
+                    legacy.behindByRotation, data.HasDirectionalBehind, data.DirectionalBehind);
+                ApparelRenderDirectionSettings.CopyRenderOrders(
+                    legacy.renderOrderByRotation, data.DirectionalOrders);
+            }
+
+            if (shortForm != null)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    if (!data.HasDirectionalBehind[i])
+                    {
+                        bool? b = shortForm.BehindForIndex(i);
+                        if (b.HasValue)
+                        {
+                            data.HasDirectionalBehind[i] = true;
+                            data.DirectionalBehind[i] = b.Value;
+                        }
+                    }
+                    if (data.DirectionalOrders[i] == ApparelRenderOrderUtility.Unset)
+                    {
+                        int o = shortForm.OrderForIndex(i);
+                        if (o != ApparelRenderOrderUtility.Unset)
+                            data.DirectionalOrders[i] = ApparelRenderOrderUtility.Clamp(o);
+                    }
+                }
+            }
+
+            return data;
+        }
+
         private static RenderRuleSnapshot currentSnapshot = CreateEmptySnapshot();
         private static int renderRulesRevision;
 
@@ -104,6 +182,10 @@ namespace Lilly.ApparelLayerManager
                 bool hasUserOverride = userOverrides.TryGetValue(layer.defName, out saved);
                 ApparelLayerRenderDefaultsExtension modDefaults =
                     layer.GetModExtension<ApparelLayerRenderDefaultsExtension>();
+                RenderExtension layerShort =
+                    layer.GetModExtension<RenderExtension>();
+                if (layerShort != null && !layerShort.HasAnyValue)
+                    layerShort = null;
 
                 ApparelRenderArea[] resolvedAreas;
                 bool resolvedBehind;
@@ -111,13 +193,15 @@ namespace Lilly.ApparelLayerManager
                     hasUserOverride,
                     hasUserOverride ? saved.Areas : null,
                     hasUserOverride && saved.Behind,
-                    modDefaults != null,
-                    modDefaults != null ? modDefaults.areas : null,
-                    modDefaults != null && modDefaults.Behind,
+                    modDefaults != null || layerShort != null,
+                    modDefaults != null ? modDefaults.areas
+                        : (layerShort != null ? layerShort.ParsedAreas : null),
+                    modDefaults != null ? modDefaults.Behind
+                        : (layerShort != null && layerShort.behind.HasValue && layerShort.behind.Value),
                     out resolvedAreas,
                     out resolvedBehind);
 
-                if (!hasResolved && modDefaults == null)
+                if (!hasResolved && modDefaults == null && layerShort == null)
                     continue;
 
                 LayerRenderRule rule = new LayerRenderRule
@@ -139,6 +223,17 @@ namespace Lilly.ApparelLayerManager
                         modDefaults.visibilityByRotation,
                         rule.HasDirectionalVisibility,
                         rule.DirectionalVisibility);
+                }
+                else if (layerShort != null)
+                {
+                    if (layerShort.renderOrder != ApparelRenderOrderUtility.Unset)
+                        rule.RenderOrder = ApparelRenderOrderUtility.Clamp(layerShort.renderOrder);
+                    for (int dirIndex = 0; dirIndex < 4; dirIndex++)
+                    {
+                        int o = layerShort.OrderForIndex(dirIndex);
+                        if (o != ApparelRenderOrderUtility.Unset)
+                            rule.DirectionalRenderOrders[dirIndex] = ApparelRenderOrderUtility.Clamp(o);
+                    }
                 }
 
                 // Keep source-specific directional Behind defaults alongside the resolved
@@ -168,6 +263,20 @@ namespace Lilly.ApparelLayerManager
                             }
                         }
                     }
+                    else if (layerShort != null)
+                    {
+                        for (int rotation = 0; rotation < 4; rotation++)
+                        {
+                            if (rule.HasDirectionalBehind[rotation])
+                                continue;
+                            bool? defBehind = layerShort.BehindForIndex(rotation);
+                            if (defBehind.HasValue)
+                            {
+                                rule.HasDirectionalBehind[rotation] = true;
+                                rule.DirectionalBehind[rotation] = defBehind.Value;
+                            }
+                        }
+                    }
                 }
                 else if (modDefaults != null)
                 {
@@ -175,6 +284,18 @@ namespace Lilly.ApparelLayerManager
                         modDefaults.behindByRotation,
                         rule.HasDirectionalBehind,
                         rule.DirectionalBehind);
+                }
+                else if (layerShort != null)
+                {
+                    for (int rotation = 0; rotation < 4; rotation++)
+                    {
+                        bool? defBehind = layerShort.BehindForIndex(rotation);
+                        if (defBehind.HasValue)
+                        {
+                            rule.HasDirectionalBehind[rotation] = true;
+                            rule.DirectionalBehind[rotation] = defBehind.Value;
+                        }
+                    }
                 }
 
                 layerRules[layer.defName] = rule;
@@ -195,10 +316,9 @@ namespace Lilly.ApparelLayerManager
             if (apparel == null || apparel.def == null || apparel.def.apparel == null)
                 return false;
 
-            ApparelRenderCoverageExtension extension =
-                apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
-            if (extension != null)
-                return extension.Behind;
+            ThingRenderData thing = GetThingRenderData(apparel.def);
+            if (thing.Present)
+                return thing.Behind;
 
             LayerRenderRule layerRule =
                 GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
@@ -214,16 +334,14 @@ namespace Lilly.ApparelLayerManager
             if (apparel == null || apparel.def == null || apparel.def.apparel == null)
                 return false;
 
-            ApparelRenderCoverageExtension extension =
-                apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
+            ThingRenderData thing = GetThingRenderData(apparel.def);
             LayerRenderRule layerRule = GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
 
-            bool thingDirectionalBehind = false;
-            bool hasThingDirectionalBehind = extension != null
-                && ApparelRenderDirectionSettings.TryGetBehind(
-                    extension.behindByRotation, facing, out thingDirectionalBehind);
-            if (extension == null)
-                thingDirectionalBehind = false;
+            int facingIndex = ApparelRenderDirectionSettings.RotationIndex(facing);
+            bool hasThingDirectionalBehind = thing.Present && facingIndex >= 0
+                && thing.HasDirectionalBehind[facingIndex];
+            bool thingDirectionalBehind = hasThingDirectionalBehind
+                ? thing.DirectionalBehind[facingIndex] : false;
 
             bool layerDirectionalBehind = false;
             bool hasLayerDirectionalBehind = layerRule != null
@@ -236,11 +354,11 @@ namespace Lilly.ApparelLayerManager
                 layerDirectionalBehind = false;
 
             return ApparelRenderRuleResolver.ResolveBehind(
-                extension != null,
+                thing.Present,
                 hasThingDirectionalBehind,
                 thingDirectionalBehind,
-                extension != null && extension.inheritLayerBehindDefaultsForMissingRotations,
-                extension != null && extension.Behind,
+                false,
+                thing.Present && thing.Behind,
                 hasLayerDirectionalBehind,
                 layerDirectionalBehind,
                 layerRule != null && layerRule.HasBehindDefault,
@@ -260,16 +378,13 @@ namespace Lilly.ApparelLayerManager
             if (apparel == null || apparel.def == null || apparel.def.apparel == null)
                 return false;
 
-            ApparelRenderCoverageExtension extension =
-                apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
+            ThingRenderData thing = GetThingRenderData(apparel.def);
+            int facingIndex = ApparelRenderDirectionSettings.RotationIndex(facing);
             int thingDirectional = ApparelRenderOrderUtility.Unset;
-            int thingCommon = extension != null
-                ? extension.renderOrder
-                : ApparelRenderOrderUtility.Unset;
+            int thingCommon = thing.Present ? thing.RenderOrder : ApparelRenderOrderUtility.Unset;
 
-            if (extension != null)
-                ApparelRenderDirectionSettings.TryGetRenderOrder(
-                    extension.renderOrderByRotation, facing, out thingDirectional);
+            if (thing.Present && facingIndex >= 0)
+                thingDirectional = thing.DirectionalOrders[facingIndex];
 
             LayerRenderRule layerRule = GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
             int layerDirectional = ApparelRenderOrderUtility.Unset;
@@ -298,13 +413,12 @@ namespace Lilly.ApparelLayerManager
             if (apparel == null || apparel.def == null || apparel.def.apparel == null)
                 return true;
 
-            ApparelRenderCoverageExtension extension =
-                apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
+            ThingRenderData thing = GetThingRenderData(apparel.def);
             bool thingVisible = true;
-            bool hasThingVisibility = extension != null
+            bool hasThingVisibility = thing.Present
                 && ApparelRenderDirectionSettings.TryGetVisibility(
-                    extension.visibilityByRotation, facing, out thingVisible);
-            if (extension == null)
+                    thing.VisibilityByRotation, facing, out thingVisible);
+            if (!thing.Present)
                 thingVisible = true;
 
             LayerRenderRule layerRule = GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
@@ -339,17 +453,16 @@ namespace Lilly.ApparelLayerManager
             if (apparel == null || apparel.def == null || apparel.def.apparel == null)
                 return result;
 
-            ApparelRenderCoverageExtension extension =
-                apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
+            ThingRenderData thing = GetThingRenderData(apparel.def);
             RenderRuleSnapshot snapshot = Volatile.Read(ref currentSnapshot);
             ApparelRenderCoverageSource source = ApparelRenderCoverageSourceResolver.Resolve(
-                extension != null,
-                extension != null && extension.areas != null,
+                thing.Present,
+                thing.Present && thing.Areas != null,
                 snapshot != null && snapshot.TreatMissingExtensionAsCoveringAllAreas);
 
             if (source == ApparelRenderCoverageSource.ThingDef)
             {
-                AddValidAreas(result, extension.areas, headRenderCenter);
+                AddValidAreas(result, thing.Areas, headRenderCenter);
                 return result;
             }
 

@@ -74,7 +74,7 @@ See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML ext
 
 - Common and directional Behind settings are supported. North/East/South/West can independently place apparel behind its body/head center.
 - Directional Render Order and Visibility can be supplied through ThingDef and layer extensions. Higher Render Order values draw in front.
-- When a ThingDef has `ApparelRenderCoverageExtension`, its `Behind` value takes priority. Without the extension, the default comes from the final ApparelLayerDef (`LastLayer`). Multi-layer apparel uses only that last layer for its Behind fallback.
+- When a ThingDef has a render extension, its Behind value takes priority. Without the extension, the default comes from the final ApparelLayerDef (`LastLayer`). Multi-layer apparel uses only that last layer for its Behind fallback.
 - The original head/body parent tags, meshes, and directional render-worker offset/scale calculations are preserved.
 - In the same head/body center, non-Behind apparel with a higher LastLayer.drawOrder suppresses a lower apparel graphic only when it contains every semantic area of the lower item. Exact matches qualify; partial overlap and equal drawOrder do not hide.
 - Explicit ThingDef areas take priority; omitted areas (null) inherit the union of defaults from all apparel.layers, while an explicitly empty areas list means no coverage. The global all-area option applies only when the ThingDef extension itself is absent.
@@ -87,11 +87,9 @@ See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML ext
 
 ```xml
 <modExtensions>
-  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
-    <areas>
-      <li>BackAccessory</li>
-    </areas>
-    <Behind>true</Behind>
+  <li Class="Lilly.ALM.RenderExtension" MayRequire="Lilly.ApparelLayerManager">
+    <areas>BackAccessory</areas>
+    <behind>true</behind>
   </li>
 </modExtensions>
 ```
