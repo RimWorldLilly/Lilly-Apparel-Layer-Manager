@@ -215,8 +215,15 @@ namespace Lilly.ApparelLayerManager.UI
             string heading = selected == null
                 ? "LillyApparelLayerManager.Apparel".Translate()
                 : selected.LabelCap + " - " + "LillyApparelLayerManager.Apparel".Translate();
-            Rect title = new Rect(inner.x, inner.y, inner.width, 24f);
+            const float ruleButtonWidth = 154f;
+            Rect title = new Rect(inner.x, inner.y, Mathf.Max(80f, inner.width - ruleButtonWidth - 6f), 24f);
             Widgets.Label(title, Text.ClampTextWithEllipsis(title, heading));
+            Rect ruleButton = new Rect(title.xMax + 6f, inner.y, ruleButtonWidth, 24f);
+            if (selected != null
+                && Widgets.ButtonText(ruleButton, "LillyApparelLayerManager.EditLayerRule".Translate()))
+            {
+                Find.WindowStack.Add(new ApparelLayerRenderRuleWindow(mod, selected));
+            }
             Rect search = new Rect(inner.x, title.yMax + 2f, inner.width, SearchHeight);
             string nextSearch = DrawSearchField(search, apparelSearch);
             if (nextSearch != apparelSearch) { apparelSearch = nextSearch; apparelScroll = Vector2.zero; }
