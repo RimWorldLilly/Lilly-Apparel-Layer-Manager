@@ -469,19 +469,19 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | TEST-02 | Extension이 있는 ThingDef의 다중 areas 및 Behind | 코드 구현, CI/게임 검증 대기 |
 | TEST-03 | Extension 없는 의류의 모든 ApparelLayerDef 기본값 합집합 | 코드 구현, CI/게임 검증 대기 |
 | TEST-04 | Extension 없는 의류 전체 영역 옵션 on/off 및 우선순위 | 코드 구현, CI/게임 검증 대기 |
-| TEST-05 | 머리 패턴 기본값, 사용자 패턴, 별표/물음표, 대소문자 | 대기 |
+| TEST-05 | 머리 패턴 기본값, 사용자 패턴, 별표/물음표, 대소문자 | glob 알고리즘 13개 순수 테스트 run #43 성공, Manager 패턴 설정 및 실제 머리 노드 연결은 게임 검증 대기 |
 | TEST-06 | 등 악세서리가 몸통과 몸통 의류 뒤에 표시 | 코드 및 CI 완료, 실제 게임 확인 대기 |
 | TEST-07 | 머리 악세서리가 머리 뒤에 표시 | 코드 및 CI 완료, 실제 게임 확인 대기 |
-| TEST-08 | 완전 포함, 동일 영역, 부분 중첩, 동순위 가림 판정 | 코드 및 CI 완료, 게임 검증 대기 |
-| TEST-09 | 같은 좌표 영역 내에서만 전체 가림 적용 및 Behind 주체 제외 | 코드 및 CI 완료, 게임 검증 대기 |
+| TEST-08 | 완전 포함, 동일 영역, 부분 중첩, 동순위 가림 판정 | 영역 완전 포함 순수 테스트 run #43 성공, 실제 의류 조합은 게임 검증 대기 |
+| TEST-09 | 같은 좌표 영역 내에서만 전체 가림 적용 및 Behind 주체 제외 | Head/Body 의미 영역 분류 순수 테스트 run #43 성공, 실제 가림 및 Behind 상호작용은 게임 검증 대기 |
 | TEST-10 | 의류 착용 상태, 스탯, 방어력, 보온성 및 저장 데이터 불변 | 대기 |
 | TEST-11 | 구버전 설정 로드 및 미설치 모드 Def 설정 보존 | 대기 |
 | TEST-12 | Lilly Framework, Lilly-Clothes 및 다른 렌더 패치 모드 조합 | 대기 |
-| TEST-13 | GitHub Actions Release 빌드 및 DLL 반영 | run #39, #40, #41 성공. #37/#38은 C# 빌드 성공 후 동시 원격 변경으로 DLL 커밋 단계가 거절됐으며, 이후 최신 main 동기화 로직을 추가하고 후속 실행에서 반영 성공 |
+| TEST-13 | GitHub Actions Release 빌드 및 DLL 반영 | run #39~#43 성공. #37/#38의 non-fast-forward 커밋 충돌을 재현·기록하고 최신 main 동기화/오래된 소스 거부 로직 추가 후 후속 실행 성공 |
 | TEST-14 | 실제 RimWorld 1.7 게임 로드 및 장착 렌더링 | 실제 게임 환경 필요, 대기 |
 | TEST-15 | 이전 프레임에 숨겨진 Apparel의 LastLayer.drawOrder를 외부에서 변경하고 SetAllGraphicsDirty 없이 재표시 | 코드 보완, run #39 Release 빌드·DLL 반영 성공, 실제 게임 확인 대기 |
 | TEST-16 | 다른 Harmony 패치가 drawRequests를 필터 후 변경하는 충돌 상황에서 원본 요청 복원 및 해당 프레임 fail-open | 코드 보완, run #39 Release 빌드·DLL 반영 성공, 실제 모드 조합 확인 대기 |
-| TEST-17 | glob matcher, 완전 포함 집합 연산, Head/Body 영역 분류 순수 로직 테스트 | Tests 프로젝트 추가 및 GitHub Actions 연결, CI 실행 대기 |
+| TEST-17 | glob matcher, 완전 포함 집합 연산, Head/Body 영역 분류 순수 로직 테스트 | run #43 성공: 운영 소스 직접 링크, 외부 패키지/게임 DLL 없이 25개 검증 통과 |
 
 빌드 성공, 모드 로드 성공, 실제 렌더링 동작 확인은 각각 별도로 보고한다.
 
@@ -517,4 +517,11 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - [x] semantic area enum과 영역 집합/중심 판정 로직을 Unity/Verse 의존성 없는 소스 파일로 분리한다.
 - [x] Tests 콘솔 프로젝트를 추가하고 패키지 복원이나 게임 DLL 없이 production source를 직접 링크한다.
 - [x] GitHub Actions에서 game-referenced Release build 전에 순수 로직 회귀 테스트를 실행하도록 연결한다.
-- [ ] 실제 CI에서 TEST-17 성공 확인.
+- [x] GitHub Actions run #43에서 TEST-17 성공: glob 13개, area containment 6개, render-center classification 6개.
+
+
+### TEST-17 CI 결과 (2027-01-01)
+
+- GitHub Actions run #43: 순수 C# 회귀 테스트 성공, RimWorld 1.7 Release 빌드 성공, DLL 검증 및 자동 커밋/아티팩트 업로드 성공.
+- 검증 항목: glob matching 13개, semantic area containment 6개, Head/Body render-center 분류 6개. 총 25개 assertion.
+- 이 테스트는 운영 C# 소스 파일을 테스트 프로젝트에 직접 링크한다. Harmony IL, `PawnRenderTree` 런타임 패치 및 실제 네 방향 렌더링은 여전히 게임 검증 범위다.
