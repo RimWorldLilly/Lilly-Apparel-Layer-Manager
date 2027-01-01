@@ -41,6 +41,16 @@ Closing the editor without applying discards edits made in that editor session.
 - Another mod that changes the same drawOrder at runtime may override these values depending on execution order. Check mod load order and application timing when combining such mods.
 - RimWorld 1.7 only. Harmony 3.0 is required.
 
+## Pure logic regression tests
+
+Run tests that do not require game assemblies with:
+
+```powershell
+dotnet run --project Tests/Lilly.ApparelLayerManager.Tests.csproj --configuration Release
+```
+
+They cover glob matching, complete semantic-area containment, and head/body render-center classification. These tests do not replace Harmony IL or in-game rendering validation.
+
 ## Build
 - .NET SDK 10
 - Assembly-CSharp.dll and UnityStubs.dll from the RimWorld installation root

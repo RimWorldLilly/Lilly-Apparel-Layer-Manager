@@ -115,3 +115,11 @@
 - 공개 API: ApparelLayerRenderUtility.IsHeadAttachedLayer(ApparelLayerDef), IsHeadAttachedLayerDefName(string), MatchesPattern(string, string).
 - 패턴은 DefName 전체를 대소문자 구분 없이 비교한다. *는 0개 이상, ?는 정확히 한 문자다.
 - 대상 메서드 또는 IL 패턴을 찾지 못하면 원본 IL을 보존하고 경고한다. CI 컴파일 성공은 실제 런타임 IL 매칭이나 네 방향 렌더 성공을 보증하지 않는다.
+
+
+## Pure logic regression tests
+
+- Run with `dotnet run --project Tests/Lilly.ApparelLayerManager.Tests.csproj --configuration Release`.
+- The project links the production matcher, area enum, and area-set utility source directly; it has no NuGet or RimWorld/Unity DLL dependency.
+- Tests cover `*`, `?`, case-insensitive full-string matching, exact and subset containment, partial overlap rejection, empty-set rejection, and head/body semantic-area separation.
+- Passing these tests does not validate Harmony transpilers, PawnRenderTree cache interactions, four-facing draw order, or in-game behavior.

@@ -41,6 +41,16 @@ RimWorld 1.7에서 로드된 모든 ApparelLayerDef의 drawOrder를 모드별로
 - 다른 모드가 게임 실행 중 같은 drawOrder를 변경하면 마지막으로 실행된 변경이 우선할 수 있습니다. 해당 모드와 함께 사용할 때는 로드 순서와 적용 시점을 확인하십시오.
 - RimWorld 1.7 전용이며 Harmony 3.0이 필요합니다.
 
+## 순수 로직 회귀 테스트
+
+게임 DLL 없이 실행할 수 있는 테스트는 다음 명령으로 수행합니다.
+
+```powershell
+dotnet run --project Tests/Lilly.ApparelLayerManager.Tests.csproj --configuration Release
+```
+
+와일드카드 패턴, 의미 영역의 완전 포함, 머리/몸통 렌더 중심 분류를 검사합니다. 이 테스트는 Harmony IL 연결 및 실제 게임 렌더링 검증을 대체하지 않습니다.
+
 ## 빌드
 - .NET SDK 10
 - RimWorld 게임 루트의 Assembly-CSharp.dll 및 UnityStubs.dll

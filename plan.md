@@ -481,6 +481,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | TEST-14 | 실제 RimWorld 1.7 게임 로드 및 장착 렌더링 | 실제 게임 환경 필요, 대기 |
 | TEST-15 | 이전 프레임에 숨겨진 Apparel의 LastLayer.drawOrder를 외부에서 변경하고 SetAllGraphicsDirty 없이 재표시 | 코드 보완, run #39 Release 빌드·DLL 반영 성공, 실제 게임 확인 대기 |
 | TEST-16 | 다른 Harmony 패치가 drawRequests를 필터 후 변경하는 충돌 상황에서 원본 요청 복원 및 해당 프레임 fail-open | 코드 보완, run #39 Release 빌드·DLL 반영 성공, 실제 모드 조합 확인 대기 |
+| TEST-17 | glob matcher, 완전 포함 집합 연산, Head/Body 영역 분류 순수 로직 테스트 | Tests 프로젝트 추가 및 GitHub Actions 연결, CI 실행 대기 |
 
 빌드 성공, 모드 로드 성공, 실제 렌더링 동작 확인은 각각 별도로 보고한다.
 
@@ -508,3 +509,12 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - run #37/#38은 C# Release 컴파일과 DLL 파일 검증은 통과했지만, 빌드 도중 새 소스/문서 커밋이 main에 들어오면서 DLL/버전 자동 커밋의 push가 non-fast-forward로 거절됐다.
 - GitHub Actions에 빌드 전 main 동기화와 DLL 커밋 직전 원격 변경 검사를 추가했다. 원격에 새 C# 소스가 들어오면 오래된 DLL을 커밋하지 않고, 소스가 바뀌지 않았다면 최신 main으로 fast-forward 또는 rebase한 뒤 버전 커밋을 수행한다.
 - 수정 워크플로 run #40과 #41 성공. run #39부터 최신 렌더 요청 캐시 복원 코드의 Release 빌드, DLL 확인 및 DLL/버전 metadata push가 성공했다.
+
+
+### 순수 로직 회귀 테스트 추가
+
+- [x] 운영 코드에서 사용하는 glob matcher를 의존성 없는 `ApparelLayerPatternMatcher`로 분리하고 공개 호환 API는 해당 구현에 위임한다.
+- [x] semantic area enum과 영역 집합/중심 판정 로직을 Unity/Verse 의존성 없는 소스 파일로 분리한다.
+- [x] Tests 콘솔 프로젝트를 추가하고 패키지 복원이나 게임 DLL 없이 production source를 직접 링크한다.
+- [x] GitHub Actions에서 game-referenced Release build 전에 순수 로직 회귀 테스트를 실행하도록 연결한다.
+- [ ] 실제 CI에서 TEST-17 성공 확인.

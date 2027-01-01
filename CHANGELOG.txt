@@ -1,6 +1,3 @@
-v1.3.71
-- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
-
 v1.3.69
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
@@ -59,6 +56,7 @@ v1.0.19
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
 Unreleased
+- [테스트/회귀] 순수 C# 테스트 프로젝트를 추가해 glob matcher, 영역 완전 포함, Head/Body 영역 분류를 실제 운영 소스 코드로 검증하고 GitHub Actions에 연결.
 - [수정/렌더 캐시] 가려진 Apparel 요청을 영구 삭제하지 않도록 ParallelPreDraw Prefix에서 비필터 원본 drawRequests를 복원한 뒤 vanilla 행렬 계산과 Postfix 재판정을 수행. 숨겨진 장비의 외부 drawOrder 변경도 다음 프레임에 감지.
 - [호환/렌더 캐시] 다른 Harmony 패치가 필터된 요청 목록을 변경한 경우 원본 요청을 복원하고 해당 프레임의 영역 가림을 fail-open 처리. 오류 시 렌더 요청 캐시를 무효화.
 - [추가/렌더링] Stage 6 semantic area occlusion: 같은 렌더 중심에서 더 큰 LastLayer.drawOrder의 비-Behind 의류가 하위 의류의 모든 영역을 포함할 때만 하위 Apparel 그래픽 요청을 제거. Extension 우선, Extension 없는 의류 전체 영역 옵션 및 모든 apparel.layers 기본값 합집합 처리.
