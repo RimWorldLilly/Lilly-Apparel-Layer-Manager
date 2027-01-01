@@ -27,7 +27,6 @@ namespace Lilly.ApparelLayerManager.UI
         private string selectedDefName;
         private string search = string.Empty;
         private Vector2 layerScroll;
-        private readonly Vector2[] unusedScrollPositions = new Vector2[0];
 
         private static readonly ApparelRenderArea[] BodyAreas =
         {
@@ -150,9 +149,10 @@ namespace Lilly.ApparelLayerManager.UI
             {
                 Text.Font = GameFont.Tiny;
                 Rect groupHeader = new Rect(3f, y, viewWidth - 6f, HeaderHeight);
-                GUI.color = Widgets.SubtleGrayColor;
+                    Color oldColor = GUI.color;
+                GUI.color = ColoredText.SubtleGrayColor;
                 Widgets.Label(groupHeader, group.Name);
-                GUI.color = Color.white;
+                GUI.color = oldColor;
                 Text.Font = GameFont.Small;
                 y += HeaderHeight;
 
