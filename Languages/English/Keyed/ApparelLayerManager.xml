@@ -56,7 +56,7 @@
   <LillyApparelLayerManager.DirectionalBehindInherit>Use common value</LillyApparelLayerManager.DirectionalBehindInherit>
   <LillyApparelLayerManager.DirectionalBehindEnabled>Behind body/head</LillyApparelLayerManager.DirectionalBehindEnabled>
   <LillyApparelLayerManager.DirectionalBehindDisabled>Normal order</LillyApparelLayerManager.DirectionalBehindDisabled>
-  <LillyApparelLayerManager.LayerRuleScopeNote>Apparel without an extension unions the coverage defaults from all of its apparel.layers. Behind uses the last layer's default. A ThingDef ApparelRenderCoverageExtension takes priority.</LillyApparelLayerManager.LayerRuleScopeNote>
+  <LillyApparelLayerManager.LayerRuleScopeNote>Coverage uses the union of all apparel.layers defaults. Common/directional Behind uses the final ApparelLayerDef defaults. A ThingDef extension takes priority for its apparel.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>Save changes</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>Remove rule</LillyApparelLayerManager.RemoveRule>
   <LillyApparelLayerManager.Close>Close</LillyApparelLayerManager.Close>

@@ -187,7 +187,7 @@ public static bool MatchesLayerConvention(string defName)
 
 Manager는 Pawn의 바라보는 방향에 따라 의류의 몸통/머리 뒤 배치(Behind), 의류 사이의 그리기 순서(Render Order), 표시 여부(Visibility)를 개별적으로 제어합니다. 방향은 Pawn의 facing 기준이며 **North**는 후면, **South**는 정면, **East**와 **West**는 양쪽 측면입니다.
 
-각 설정은 ApparelLayerDef의 **ApparelLayerRenderDefaultsExtension**에서 기본값으로 제공할 수 있고, 개별 의류의 ThingDef에서 **ApparelRenderCoverageExtension**으로 덮어쓸 수 있습니다.
+각 설정은 ApparelLayerDef의 **ApparelLayerRenderDefaultsExtension**에서 기본값으로 제공할 수 있고, 개별 의류의 ThingDef에서 **ApparelRenderCoverageExtension**으로 덮어쓸 수 있습니다. Manager는 이름이나 필드가 비슷하다는 이유만으로 다른 모드의 임의 DefModExtension을 추측해 읽지 않습니다. 레이어 모드가 Manager 기본값을 제공하려면 이 공개 Extension을 사용해야 합니다.
 
 ### 10.1 방향별 Behind
 
@@ -283,7 +283,15 @@ ThingDef Extension이 없으면 마지막 ApparelLayerDef의 Manager 사용자 �
 
 ### 10.4 순서 예시: 외투와 망토
 
-정면·후면·측면에 보이는 레이어를 각각 분리해서 지정합니다. 숫자가 클수록 앞에 그리므로, 한 방향에서 **등 악세서리(70) → 망토(60) → 외투(50)** 순서로 보이게 하려면 각 의류에 동일한 방향 기준값을 배정합니다. 다른 방향에서는 해당 방향의 숫자만 별도로 바꿉니다. 순서 숫자를 지정하지 않은 의류는 바닐라 정렬을 유지하므로, 커스텀 순서를 쓰는 그룹 안의 모든 의류에 일관된 숫자 체계를 지정하는 편이 안전합니다.
+정렬값은 먼저 그려지는 뒤쪽 의류에서 나중에 그려지는 앞쪽 의류 순으로 커집니다. 사용자가 설명한 착용 예시는 다음처럼 표현할 수 있습니다.
+
+| Pawn 방향 | 먼저 그리기 → 나중에 그리기 | Render Order 예시 |
+|---|---|---|
+| 정면 (South) | 등 악세서리 → 망토 → 외투 | 30 → 40 → 50 |
+| 후면 (North) | 외투 → 망토 → 등 악세서리 | 30 → 40 → 50 |
+| 측면 (East/West) | 외투 → 망토 → 가슴/등 악세서리 | 30 → 40 → 50 |
+
+값이 클수록 앞에 표시됩니다. 외투가 특정 방향에서 보이지 않아야 하면 해당 방향의 **visibilityByRotation**에 **visible=false**를 지정합니다. 순서 숫자를 지정하지 않은 의류는 바닐라 정렬을 유지하므로, 커스텀 순서를 쓰는 그룹 안의 모든 의류에 일관된 숫자 체계를 지정하는 편이 안전합니다.
 
 ### 10.5 공개 API
 

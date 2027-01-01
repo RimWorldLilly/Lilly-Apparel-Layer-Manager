@@ -56,7 +56,7 @@
   <LillyApparelLayerManager.DirectionalBehindInherit>공통값 사용</LillyApparelLayerManager.DirectionalBehindInherit>
   <LillyApparelLayerManager.DirectionalBehindEnabled>몸통/머리 뒤</LillyApparelLayerManager.DirectionalBehindEnabled>
   <LillyApparelLayerManager.DirectionalBehindDisabled>일반 순서</LillyApparelLayerManager.DirectionalBehindDisabled>
-  <LillyApparelLayerManager.LayerRuleScopeNote>확장이 없는 의류는 연결된 모든 apparel.layers의 기본 가림 영역을 합집합으로 사용합니다. Behind는 마지막 레이어의 기본값을 사용합니다. ThingDef 확장이 있으면 확장값이 우선합니다.</LillyApparelLayerManager.LayerRuleScopeNote>
+  <LillyApparelLayerManager.LayerRuleScopeNote>영역은 모든 apparel.layers 기본 영역의 합집합을 사용합니다. 공통/방향별 Behind는 마지막 ApparelLayerDef 기본값을 사용합니다. ThingDef 확장은 해당 의류 설정을 우선합니다.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>변경 저장</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>규칙 제거</LillyApparelLayerManager.RemoveRule>
   <LillyApparelLayerManager.Close>닫기</LillyApparelLayerManager.Close>

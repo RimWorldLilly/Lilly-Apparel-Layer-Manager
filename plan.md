@@ -525,3 +525,34 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - GitHub Actions run #43: 순수 C# 회귀 테스트 성공, RimWorld 1.7 Release 빌드 성공, DLL 검증 및 자동 커밋/아티팩트 업로드 성공.
 - 검증 항목: glob matching 13개, semantic area containment 6개, Head/Body render-center 분류 6개. 총 25개 assertion.
 - 이 테스트는 운영 C# 소스 파일을 테스트 프로젝트에 직접 링크한다. Harmony IL, `PawnRenderTree` 런타임 패치 및 실제 네 방향 렌더링은 여전히 게임 검증 범위다.
+
+
+## Stage 8 — 방향별 렌더링 설정 (2027-01-01)
+
+### 목적
+실제 착용 순서와 Pawn의 화면 방향별 렌더링 순서를 분리한다. 몸통/머리 기준 Behind는 의류 간 상대 순서와 별도 속성으로 유지한다.
+
+### 구현 내용
+- [x] ApparelLayerRenderDefaultsExtension: 레이어 공통/방향별 Behind, 공통/방향별 Render Order, 방향별 Visibility 기본값.
+- [x] ApparelRenderCoverageExtension: 개별 ThingDef 공통/방향별 Behind, 방향별 Render Order 및 Visibility 오버라이드.
+- [x] Manager 레이어 기본값 UI: 공통 Behind와 North/East/South/West 개별 오버라이드. 각 방향은 공통값 사용/몸통·머리 뒤/일반 순서의 3상태로 편집.
+- [x] 구버전 Behind XML 및 ModSettings 데이터 호환 유지.
+- [x] 방향별 최종 렌더 깊이를 이용해 의류 가림 우선순위를 계산하고 캐시 snapshot도 방향별 depth 기준으로 변경.
+- [x] 표시 여부를 PawnRenderNode.AppendRequests에서 처리하여 커스텀 apparel worker와 자식 노드 억제 지원.
+- [x] 커스텀 Render Order에서도 PawnRenderSubWorker.TransformLayer 처리 유지.
+- [x] 타 모더용 한국어/영어 XML 예제, 우선순위, 공개 API, 기능 한계 문서화.
+- [x] 방향별 우선순위 순수 로직 테스트 및 RimWorld 1.7 Release CI 빌드.
+- [ ] 실제 게임에서 North/East/South/West의 등 악세서리/망토/외투/가슴 악세서리 조합 확인.
+- [ ] Portrait, bed visibility, crawling, render flags, custom child node, 다른 Harmony 렌더 패치 조합 확인.
+
+### 설정 우선순위
+- Render Order: ThingDef 방향별 → ThingDef 공통 → LastLayer ApparelLayerDef 방향별 → 레이어 공통 → 바닐라.
+- ThingDef에 Behind Extension이 있으면 명시된 방향별 값이 해당 방향의 공통 Behind를 덮어쓴다. 기본적으로 나머지 방향은 ThingDef 공통값을 사용한다.
+- **inheritLayerBehindDefaultsForMissingRotations=true**이고 ThingDef 방향별 Behind 엔트리가 존재하면, ThingDef에서 누락된 방향은 LastLayer의 레이어 방향별/공통 Behind를 상속한다. 상속할 레이어 값이 없으면 ThingDef 공통값으로 돌아간다.
+- ThingDef Extension이 없으면 LastLayer의 Manager 방향 설정 및 모드 방향 기본값을 공통 Behind보다 우선한다. 사용자 설정 방향 엔트리는 같은 방향의 모드 기본값을 덮어쓴다.
+- Visibility: ThingDef 방향별 엔트리 → LastLayer의 레이어 방향별 기본값 → 미설정 시 표시.
+
+### 검증 경계
+- CI Run #57: 순수 로직 회귀 테스트 성공, RimWorld 1.7 Release 빌드 성공, DLL 검증/자동 커밋/아티팩트 업로드 성공.
+- 순수 테스트는 우선순위 및 숫자 범위를 검사한다. Harmony 패치의 실제 동작과 네 방향 렌더링은 게임 내 검증이 필요하다.
+- **renderOrder**는 절대 Pawn render layer 값 0..100으로 처리한다. 커스텀 순서 그룹에 참여시키려는 모든 의류의 숫자 기준을 같은 체계로 맞춘다. 지정하지 않은 의류는 바닐라의 layer/DrawData 계산을 유지한다.

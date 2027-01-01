@@ -187,7 +187,7 @@ The XML class name, enum identifiers, and field names in this document are publi
 
 The Manager can independently control apparel Behind depth, relative render order, and visibility for each pawn facing. Directions use the pawn's facing: **North** is the back view, **South** is the front view, and **East**/**West** are the two side views.
 
-Defaults can be supplied by an **ApparelLayerRenderDefaultsExtension** on an ApparelLayerDef. Individual apparel can override them through **ApparelRenderCoverageExtension** on its ThingDef.
+Defaults can be supplied by an **ApparelLayerRenderDefaultsExtension** on an ApparelLayerDef. Individual apparel can override them through **ApparelRenderCoverageExtension** on its ThingDef. The Manager does not infer fields from unrelated DefModExtensions just because their names look similar; a mod that wants to provide Manager defaults must use this public extension.
 
 ### 10.1 Directional Behind
 
@@ -283,7 +283,15 @@ When an apparel node is hidden, its render-node children are not appended either
 
 ### 10.4 Example: coat and cape ordering
 
-Assign separate values for each pawn facing. Because higher numbers render in front, values such as **back accessory (70) → cape (60) → coat (50)** produce that visible order for the configured facing. Set different values on other facings as needed. Apparel without a custom value retains vanilla ordering, so use a consistent numeric scheme for all apparel that must participate in the same custom order group.
+Render Order values increase from the item drawn first (farther back) to the item drawn last (closer to the front). The requested example can be represented as follows:
+
+| Pawn facing | Draw first → draw last | Render Order example |
+|---|---|---|
+| Front (South) | Back accessory → cape → coat | 30 → 40 → 50 |
+| Back (North) | Coat → cape → back accessory | 30 → 40 → 50 |
+| Side (East/West) | Coat → cape → chest/back accessories | 30 → 40 → 50 |
+
+Higher values render in front. To hide the coat in a selected facing, add **visible=false** for that facing under **visibilityByRotation**. Apparel without a custom value retains vanilla ordering, so use a consistent numeric scheme for all apparel that must participate in the same custom order group.
 
 ### 10.5 Public API
 

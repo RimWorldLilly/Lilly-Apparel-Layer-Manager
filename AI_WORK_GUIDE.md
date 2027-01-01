@@ -123,3 +123,17 @@
 - The project links the production matcher, area enum, and area-set utility source directly; it has no NuGet or RimWorld/Unity DLL dependency.
 - Tests cover `*`, `?`, case-insensitive full-string matching, exact and subset containment, partial overlap rejection, empty-set rejection, and head/body semantic-area separation.
 - Passing these tests does not validate Harmony transpilers, PawnRenderTree cache interactions, four-facing draw order, or in-game behavior.
+
+
+## Directional apparel rendering (2027-01-01)
+
+- ThingDef API: **ApparelRenderCoverageExtension** supports common Behind, **behindByRotation**, **inheritLayerBehindDefaultsForMissingRotations**, common/directional **renderOrder**, and **visibilityByRotation**.
+- ApparelLayerDef API: **ApparelLayerRenderDefaultsExtension** supports areas, common/directional Behind, common/directional Render Order, and directional Visibility defaults.
+- Manager Mod Options persists per-facing Behind overrides on the last ApparelLayerDef. The UI cycles each facing among common value, Behind, and normal order.
+- Render Order precedence: ThingDef directional → ThingDef common → final ApparelLayerDef directional → layer common → vanilla. The supported absolute render-layer range is 0..100; higher values draw in front.
+- ThingDef directional Behind overrides its common Behind for that facing. Unspecified directions keep the ThingDef common value by default. Setting **inheritLayerBehindDefaultsForMissingRotations=true** and providing at least one directional entry lets other directions inherit the last ApparelLayerDef's directional/common defaults.
+- When ThingDef has no Manager coverage extension, LastLayer Manager user directions take precedence over mod-authored direction defaults. Manager user settings do not attempt to infer unknown third-party DefModExtension schemas.
+- Visibility is enforced at **PawnRenderNode.AppendRequests**, not only Worker.CanDrawNow, so custom apparel workers are covered and a hidden apparel's child render nodes are also skipped.
+- Custom render order retains registered PawnRenderSubWorker.TransformLayer processing. Behind is applied afterward as a separate body/head depth cap.
+- Occlusion compares final PawnRenderNodeWorker.AltitudeFor depth for the current facing rather than comparing only LastLayer.drawOrder. Cache validation includes facing and resolved apparel depth snapshots.
+- The modder guide includes the user's coat/cape/accessory direction table. Four-facing in-game validation is still pending.
