@@ -157,7 +157,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     // rebuilt the tree this is also the complete new request list.
                     List<PawnRenderNode_Apparel> currentNodes = CollectApparelNodes(requests);
                     List<ApparelEntry> entries = BuildEntries(currentNodes, parms);
-                    HashSet<Apparel> suppressed = FindSuppressedApparel(entries);
+                    HashSet<PawnRenderNode_Apparel> suppressed = FindSuppressedApparel(entries);
 
                     cache.UnfilteredRequestNodes.Clear();
                     CaptureRequestNodes(requests, cache.UnfilteredRequestNodes);
@@ -181,8 +181,8 @@ namespace Lilly.ApparelLayerManager.Patches
                     }
 
                     cache.SuppressedApparelNodes.Clear();
-                    foreach (Apparel apparel in suppressed)
-                        cache.SuppressedApparelNodes.Add(apparel);
+                    foreach (PawnRenderNode_Apparel suppressedNode in suppressed)
+                        cache.SuppressedApparelNodes.Add(suppressedNode);
 
                     cache.UnfilteredRequests.Clear();
                     cache.HasUnfilteredBackup = suppressed.Count > 0;
