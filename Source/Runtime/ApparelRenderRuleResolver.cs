@@ -57,10 +57,14 @@ namespace Lilly.ApparelLayerManager
                 if (hasThingDirectionalOverride)
                     return thingDirectionalBehind;
 
-                // Legacy ThingDef extensions keep their common Behind value on all
-                // unspecified directions. Inheritance is opt-in for layered apparel rules.
+                // Preserve the old common ThingDef value unless the author explicitly
+                // requests that missing directional entries inherit the layer defaults.
                 if (!inheritLayerDefaultsForMissingDirections || !hasThingDirectionalSettings)
                     return thingBehind;
+
+                if (hasLayerDirectionalOverride)
+                    return layerDirectionalBehind;
+                return hasLayerDefault ? layerBehind : thingBehind;
             }
 
             if (hasLayerDirectionalOverride)
