@@ -49,6 +49,12 @@ jobs:
           sparse-checkout: dll
           sparse-checkout-cone-mode: true
 
+      - name: Run pure logic regression tests
+        shell: pwsh
+        run: |
+          dotnet run --project "Tests/Lilly.ApparelLayerManager.Tests.csproj" --configuration Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Build mod
         shell: pwsh
         run: |

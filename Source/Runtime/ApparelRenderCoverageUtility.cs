@@ -237,31 +237,8 @@ namespace Lilly.ApparelLayerManager
             for (int i = 0; i < areas.Count; i++)
             {
                 ApparelRenderArea area = areas[i];
-                if (IsAreaForRenderCenter(area, headRenderCenter))
+                if (ApparelRenderAreaSetUtility.IsAreaForRenderCenter(area, headRenderCenter))
                     destination.Add(area);
-            }
-        }
-
-        private static bool IsAreaForRenderCenter(
-            ApparelRenderArea area,
-            bool headRenderCenter)
-        {
-            switch (area)
-            {
-                case ApparelRenderArea.Eyes:
-                case ApparelRenderArea.Ears:
-                case ApparelRenderArea.HeadTop:
-                    return headRenderCenter;
-
-                case ApparelRenderArea.TorsoUpper:
-                case ApparelRenderArea.TorsoLower:
-                case ApparelRenderArea.ChestAccessory:
-                case ApparelRenderArea.WaistAccessory:
-                case ApparelRenderArea.BackAccessory:
-                    return !headRenderCenter;
-
-                default:
-                    return false;
             }
         }
 

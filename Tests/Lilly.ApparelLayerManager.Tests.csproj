@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Source\ApparelRenderArea.cs" Link="ApparelRenderArea.cs" />
+    <Compile Include="..\Source\Runtime\ApparelLayerPatternMatcher.cs" Link="ApparelLayerPatternMatcher.cs" />
+    <Compile Include="..\Source\Runtime\ApparelRenderAreaSetUtility.cs" Link="ApparelRenderAreaSetUtility.cs" />
+  </ItemGroup>
+</Project>

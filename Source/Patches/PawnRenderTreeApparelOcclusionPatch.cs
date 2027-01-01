@@ -430,7 +430,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     if (target.Areas == null || target.Areas.Count == 0)
                         continue;
 
-                    if (CoversEveryArea(source.Areas, target.Areas))
+                    if (ApparelRenderAreaSetUtility.CoversEveryArea(source.Areas, target.Areas))
                         suppressed.Add(target.Apparel);
                 }
             }
@@ -438,23 +438,5 @@ namespace Lilly.ApparelLayerManager.Patches
             return suppressed;
         }
 
-        private static bool CoversEveryArea(
-            HashSet<ApparelRenderArea> coveringAreas,
-            HashSet<ApparelRenderArea> coveredAreas)
-        {
-            if (coveringAreas == null || coveredAreas == null
-                || coveringAreas.Count == 0 || coveredAreas.Count == 0)
-            {
-                return false;
-            }
-
-            foreach (ApparelRenderArea area in coveredAreas)
-            {
-                if (!coveringAreas.Contains(area))
-                    return false;
-            }
-
-            return true;
-        }
     }
 }
