@@ -1,3 +1,6 @@
+v1.0.19
+- [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
+
 Unreleased
 - [조사/바닐라 Def] RimWorld 1.7 바닐라 ApparelLayerDef 6종의 drawOrder 및 사용 영역을 조사하고, OnSkin/Middle/Shell은 미설정, Belt=WaistAccessory, Overhead=HeadTop(Ears는 미설정), EyeCover=Eyes, Behind=false의 초기값을 plan.md에 기록.
 
