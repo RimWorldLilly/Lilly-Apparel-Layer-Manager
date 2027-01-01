@@ -2,7 +2,7 @@ v1.0.19
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
 Unreleased
-- [계획/기본값] Middle과 Shell의 기본 가림 영역을 모두 TorsoUpper + TorsoLower로 지정. OnSkin은 미설정으로 유지하며, 두 레이어의 동일 영역이 완전 가림 판정에 미치는 영향과 개별 ThingDef 예외 설정을 plan.md에 명시.
+- [계획/기본값] Middle과 Shell의 기본 가림 영역을 TorsoUpper + TorsoLower로 지정하고 Behind=true로 설정. OnSkin은 미설정 및 Behind=false를 유지하며, 동일 영역의 완전 가림 영향과 개별 ThingDef 예외 설정을 plan.md에 명시.
 
 v1.0.16
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
