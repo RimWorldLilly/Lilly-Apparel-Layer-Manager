@@ -40,10 +40,14 @@
   <LillyApparelLayerManager.SelectLayerForDefaults>Select an ApparelLayerDef from the list on the left.</LillyApparelLayerManager.SelectLayerForDefaults>
   <LillyApparelLayerManager.RuleConfigured>Rule configured</LillyApparelLayerManager.RuleConfigured>
   <LillyApparelLayerManager.RuleUnconfigured>Unconfigured: this layer has no default coverage areas.</LillyApparelLayerManager.RuleUnconfigured>
+  <LillyApparelLayerManager.RuleSourceUserOverride>A Manager user override is active.</LillyApparelLayerManager.RuleSourceUserOverride>
+  <LillyApparelLayerManager.RuleSourceModDefault>Defaults supplied by the mod that defines this ApparelLayerDef.</LillyApparelLayerManager.RuleSourceModDefault>
+  <LillyApparelLayerManager.RuleSourceBuiltInDefault>Manager's built-in vanilla-layer starter defaults.</LillyApparelLayerManager.RuleSourceBuiltInDefault>
+  <LillyApparelLayerManager.RuleSourceUnconfigured>No default is declared for this layer.</LillyApparelLayerManager.RuleSourceUnconfigured>
   <LillyApparelLayerManager.BodyCoverageGroup>Body areas</LillyApparelLayerManager.BodyCoverageGroup>
   <LillyApparelLayerManager.HeadCoverageGroup>Head areas</LillyApparelLayerManager.HeadCoverageGroup>
-  <LillyApparelLayerManager.BehindDefault>Draw apparel from this layer behind its render center</LillyApparelLayerManager.BehindDefault>
-  <LillyApparelLayerManager.BehindDefaultTooltip>Places apparel at the vanilla behind-render depth and behind its matching head/body center. Multi-layer apparel uses the last ApparelLayerDef's value. Actual four-facing depth validation is still required.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.BehindDefault>Draw apparel from this layer behind the body/head</LillyApparelLayerManager.BehindDefault>
+  <LillyApparelLayerManager.BehindDefaultTooltip>Places apparel whose final ApparelLayerDef is this layer behind its matching body or head render center. Actual four-facing depth validation is still required.</LillyApparelLayerManager.BehindDefaultTooltip>
   <LillyApparelLayerManager.LayerRuleScopeNote>Apparel without an extension unions the coverage defaults from all of its apparel.layers. Behind uses the last layer's default. A ThingDef ApparelRenderCoverageExtension takes priority.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>Save changes</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>Remove rule</LillyApparelLayerManager.RemoveRule>

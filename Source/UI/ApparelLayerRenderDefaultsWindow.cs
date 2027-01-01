@@ -47,7 +47,10 @@ namespace Lilly.ApparelLayerManager.UI
         private sealed class RuleDraft
         {
             public bool Configured;
+            public bool HasUserOverride;
+            public bool RemoveUserOverride;
             public bool Behind;
+            public string SourceKey = "LillyApparelLayerManager.RuleSourceUnconfigured";
             public readonly HashSet<ApparelRenderArea> Areas =
                 new HashSet<ApparelRenderArea>();
         }
@@ -241,9 +244,7 @@ namespace Lilly.ApparelLayerManager.UI
             y += 24f;
 
             Widgets.Label(new Rect(inner.x, y, inner.width, 22f),
-                draft.Configured
-                    ? "LillyApparelLayerManager.RuleConfigured".Translate()
-                    : "LillyApparelLayerManager.RuleUnconfigured".Translate());
+                draft.SourceKey.Translate());
             y += 26f;
 
             Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
@@ -273,6 +274,9 @@ namespace Lilly.ApparelLayerManager.UI
             {
                 draft.Behind = nextBehind;
                 draft.Configured = true;
+                draft.HasUserOverride = true;
+                draft.RemoveUserOverride = false;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceUserOverride";
                 dirtyDefNames.Add(layer.defName);
             }
 
@@ -303,6 +307,9 @@ namespace Lilly.ApparelLayerManager.UI
                     draft.Areas.Remove(area);
 
                 draft.Configured = true;
+                draft.HasUserOverride = true;
+                draft.RemoveUserOverride = false;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceUserOverride";
                 dirtyDefNames.Add(defName);
             }
             y += AreaRowHeight;
@@ -324,7 +331,7 @@ namespace Lilly.ApparelLayerManager.UI
             x += buttonWidth + gap;
 
             bool hasSelectedRule = !string.IsNullOrEmpty(selectedDefName)
-                && GetDraft(selectedDefName).Configured;
+                && GetDraft(selectedDefName).HasUserOverride;
             if (Widgets.ButtonText(
                 new Rect(x, rect.y + 2f, buttonWidth, 32f),
                 "LillyApparelLayerManager.RemoveRule".Translate(),
@@ -350,12 +357,18 @@ namespace Lilly.ApparelLayerManager.UI
                 int index = mod.Settings.LayerRenderDefaults.FindIndex(entry =>
                     entry != null && string.Equals(entry.DefName, defName, StringComparison.Ordinal));
 
-                if (!draft.Configured)
+                if (draft.RemoveUserOverride)
                 {
-                    if (index >= 0)
+                    if (index >= 0
+                        && mod.Settings.LayerRenderDefaults[index].IsUserOverride)
+                    {
                         mod.Settings.LayerRenderDefaults.RemoveAt(index);
+                    }
                     continue;
                 }
+
+                if (!draft.Configured || !draft.HasUserOverride)
+                    continue;
 
                 List<ApparelRenderArea> areas = draft.Areas
                     .OrderBy(area => (int)area)
@@ -366,6 +379,7 @@ namespace Lilly.ApparelLayerManager.UI
                     ApparelLayerRenderDefault existing = mod.Settings.LayerRenderDefaults[index];
                     existing.Areas = areas;
                     existing.Behind = draft.Behind;
+                    existing.IsUserOverride = true;
                 }
                 else
                 {
@@ -389,28 +403,105 @@ namespace Lilly.ApparelLayerManager.UI
             if (string.IsNullOrEmpty(selectedDefName))
                 return;
 
-            RuleDraft draft = GetDraft(selectedDefName);
-            draft.Configured = false;
-            draft.Behind = false;
-            draft.Areas.Clear();
+            RuleDraft current = GetDraft(selectedDefName);
+            if (!current.HasUserOverride)
+                return;
+
+            RuleDraft sourceDefaults = CreateDraft(selectedDefName, true);
+            sourceDefaults.RemoveUserOverride = true;
+            drafts[selectedDefName] = sourceDefaults;
             dirtyDefNames.Add(selectedDefName);
         }
 
-        private RuleDraft CreateDraft(string defName)
+        private RuleDraft CreateDraft(string defName, bool ignoreUserOverride = false)
         {
             ApparelLayerRenderDefault saved = mod.Settings.LayerRenderDefaults.FirstOrDefault(entry =>
                 entry != null && string.Equals(entry.DefName, defName, StringComparison.Ordinal));
-            RuleDraft draft = new RuleDraft
+            ApparelLayerDef layer = allLayers.FirstOrDefault(entry =>
+                string.Equals(entry.defName, defName, StringComparison.Ordinal));
+
+            RuleDraft draft = new RuleDraft();
+            if (!ignoreUserOverride && saved != null && saved.IsUserOverride)
             {
-                Configured = saved != null,
-                Behind = saved != null && saved.Behind
-            };
-            if (saved != null && saved.Areas != null)
+                draft.Configured = true;
+                draft.HasUserOverride = true;
+                draft.Behind = saved.Behind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceUserOverride";
+                AddDraftAreas(draft, saved.Areas);
+                return draft;
+            }
+
+            ApparelLayerRenderDefaultsExtension modDefaults =
+                layer != null ? layer.GetModExtension<ApparelLayerRenderDefaultsExtension>() : null;
+            if (modDefaults != null)
             {
-                foreach (ApparelRenderArea area in saved.Areas)
+                draft.Configured = true;
+                draft.Behind = modDefaults.Behind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceModDefault";
+                AddDraftAreas(draft, modDefaults.areas);
+                return draft;
+            }
+
+            if (saved != null && !saved.IsUserOverride)
+            {
+                draft.Configured = true;
+                draft.Behind = saved.Behind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceBuiltInDefault";
+                AddDraftAreas(draft, saved.Areas);
+                return draft;
+            }
+
+            bool builtInBehind;
+            ApparelRenderArea[] builtInAreas;
+            if (TryGetBuiltInDefault(defName, out builtInBehind, out builtInAreas))
+            {
+                draft.Configured = true;
+                draft.Behind = builtInBehind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceBuiltInDefault";
+                AddDraftAreas(draft, builtInAreas);
+            }
+
+            return draft;
+        }
+
+        private static void AddDraftAreas(RuleDraft draft, IEnumerable<ApparelRenderArea> areas)
+        {
+            if (areas == null)
+                return;
+
+            foreach (ApparelRenderArea area in areas)
+            {
+                if (Enum.IsDefined(typeof(ApparelRenderArea), area))
                     draft.Areas.Add(area);
             }
-            return draft;
+        }
+
+        private static bool TryGetBuiltInDefault(
+            string defName,
+            out bool behind,
+            out ApparelRenderArea[] areas)
+        {
+            behind = false;
+            areas = Array.Empty<ApparelRenderArea>();
+            switch (defName)
+            {
+                case "Middle":
+                case "Shell":
+                    behind = true;
+                    areas = new[] { ApparelRenderArea.TorsoUpper, ApparelRenderArea.TorsoLower };
+                    return true;
+                case "Belt":
+                    areas = new[] { ApparelRenderArea.WaistAccessory };
+                    return true;
+                case "Overhead":
+                    areas = new[] { ApparelRenderArea.HeadTop };
+                    return true;
+                case "EyeCover":
+                    areas = new[] { ApparelRenderArea.Eyes };
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private RuleDraft GetDraft(string defName)

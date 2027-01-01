@@ -40,10 +40,14 @@
   <LillyApparelLayerManager.SelectLayerForDefaults>왼쪽 목록에서 ApparelLayerDef를 선택하세요.</LillyApparelLayerManager.SelectLayerForDefaults>
   <LillyApparelLayerManager.RuleConfigured>규칙 설정됨</LillyApparelLayerManager.RuleConfigured>
   <LillyApparelLayerManager.RuleUnconfigured>미설정: 이 레이어는 기본 가림 영역이 없습니다.</LillyApparelLayerManager.RuleUnconfigured>
+  <LillyApparelLayerManager.RuleSourceUserOverride>Manager 사용자 설정값이 적용 중입니다.</LillyApparelLayerManager.RuleSourceUserOverride>
+  <LillyApparelLayerManager.RuleSourceModDefault>이 ApparelLayerDef를 제공한 모드의 기본값입니다.</LillyApparelLayerManager.RuleSourceModDefault>
+  <LillyApparelLayerManager.RuleSourceBuiltInDefault>Manager의 바닐라 레이어 기본 추천값입니다.</LillyApparelLayerManager.RuleSourceBuiltInDefault>
+  <LillyApparelLayerManager.RuleSourceUnconfigured>이 레이어에 선언된 기본값이 없습니다.</LillyApparelLayerManager.RuleSourceUnconfigured>
   <LillyApparelLayerManager.BodyCoverageGroup>몸통 영역</LillyApparelLayerManager.BodyCoverageGroup>
   <LillyApparelLayerManager.HeadCoverageGroup>머리 영역</LillyApparelLayerManager.HeadCoverageGroup>
-  <LillyApparelLayerManager.BehindDefault>이 레이어 의류를 해당 렌더 중심 뒤에 그리기</LillyApparelLayerManager.BehindDefault>
-  <LillyApparelLayerManager.BehindDefaultTooltip>해당 레이어 의류를 바닐라 뒤쪽 렌더 깊이에 배치하고 같은 머리/몸통 중심보다 뒤에 그립니다. 다중 레이어 의류는 마지막 ApparelLayerDef의 값을 사용합니다. 실제 네 방향 깊이 검증은 필요합니다.</LillyApparelLayerManager.BehindDefaultTooltip>
+  <LillyApparelLayerManager.BehindDefault>이 레이어의 의류를 몸통/머리 뒤에 그리기</LillyApparelLayerManager.BehindDefault>
+  <LillyApparelLayerManager.BehindDefaultTooltip>해당 레이어가 마지막 ApparelLayerDef인 의류를 몸통 또는 머리 렌더 중심보다 뒤에 배치합니다. 실제 네 방향 깊이 검증은 필요합니다.</LillyApparelLayerManager.BehindDefaultTooltip>
   <LillyApparelLayerManager.LayerRuleScopeNote>확장이 없는 의류는 연결된 모든 apparel.layers의 기본 가림 영역을 합집합으로 사용합니다. Behind는 마지막 레이어의 기본값을 사용합니다. ThingDef 확장이 있으면 확장값이 우선합니다.</LillyApparelLayerManager.LayerRuleScopeNote>
   <LillyApparelLayerManager.SaveRules>변경 저장</LillyApparelLayerManager.SaveRules>
   <LillyApparelLayerManager.RemoveRule>규칙 제거</LillyApparelLayerManager.RemoveRule>
