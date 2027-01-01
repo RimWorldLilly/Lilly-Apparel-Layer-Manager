@@ -16,6 +16,7 @@ namespace Lilly.ApparelLayerManager.Patches
     {
         private const int MissingRequestsFieldWarningId = 184731933;
         private const int OcclusionFailureErrorId = 184731934;
+        private const int RequestRestoreWarningId = 184731935;
 
         private static readonly System.Reflection.FieldInfo DrawRequestsField =
             AccessTools.Field(typeof(PawnRenderTree), "drawRequests");
@@ -28,10 +29,20 @@ namespace Lilly.ApparelLayerManager.Patches
             public bool Initialized;
             public int Revision;
             public bool DrawOrderSnapshotValid = true;
-            public readonly List<PawnRenderNode> VisibleApparelNodes =
+            public bool HasUnfilteredBackup;
+            public bool RestoreFailedThisCall;
+            public readonly List<PawnGraphicDrawRequest> UnfilteredRequests =
+                new List<PawnGraphicDrawRequest>();
+            public readonly List<PawnRenderNode> UnfilteredRequestNodes =
                 new List<PawnRenderNode>();
-            public readonly List<int> VisibleApparelDrawOrders =
+            public readonly List<PawnRenderNode> FilteredRequestNodes =
+                new List<PawnRenderNode>();
+            public readonly List<PawnRenderNode> ApparelNodes =
+                new List<PawnRenderNode>();
+            public readonly List<int> ApparelDrawOrders =
                 new List<int>();
+            public readonly HashSet<Apparel> SuppressedApparel =
+                new HashSet<Apparel>();
         }
 
         private enum RenderCenter
@@ -49,11 +60,53 @@ namespace Lilly.ApparelLayerManager.Patches
             public HashSet<ApparelRenderArea> Areas;
         }
 
+        private static void Prefix(PawnRenderTree __instance)
+        {
+            if (__instance == null || DrawRequestsField == null)
+                return;
+
+            List<PawnGraphicDrawRequest> requests =
+                DrawRequestsField.GetValue(__instance) as List<PawnGraphicDrawRequest>;
+            if (requests == null || !Caches.TryGetValue(__instance, out RenderTreeCache cache))
+                return;
+
+            lock (cache)
+            {
+                cache.RestoreFailedThisCall = false;
+                if (!cache.HasUnfilteredBackup)
+                    return;
+
+                // Another patch may have modified the list after our previous postfix.
+                // Never overwrite a request list that no longer matches our own filtered output.
+                if (!RequestNodesMatch(requests, cache.FilteredRequestNodes))
+                {
+                    cache.Initialized = false;
+                    cache.HasUnfilteredBackup = false;
+                    cache.UnfilteredRequests.Clear();
+                    cache.SuppressedApparel.Clear();
+                    cache.RestoreFailedThisCall = true;
+                    Log.WarningOnce(
+                        "[Lilly Apparel Layer Manager] PawnRenderTree.drawRequests changed after "
+                        + "apparel filtering. The Manager skipped restoration for this render call "
+                        + "to avoid overwriting another mod's requests.",
+                        RequestRestoreWarningId);
+                    return;
+                }
+
+                // Restore the complete vanilla request list before vanilla applies transforms.
+                // ParallelPreDraw recalculates matrices for every restored request below.
+                requests.Clear();
+                requests.AddRange(cache.UnfilteredRequests);
+            }
+        }
+
         private static void Postfix(PawnRenderTree __instance)
         {
             if (__instance == null)
                 return;
 
+            RenderTreeCache cache = null;
+            List<PawnGraphicDrawRequest> requests = null;
             try
             {
                 if (DrawRequestsField == null)
@@ -65,101 +118,152 @@ namespace Lilly.ApparelLayerManager.Patches
                     return;
                 }
 
-                List<PawnGraphicDrawRequest> requests =
-                    DrawRequestsField.GetValue(__instance) as List<PawnGraphicDrawRequest>;
+                requests = DrawRequestsField.GetValue(__instance) as List<PawnGraphicDrawRequest>;
                 if (requests == null)
                     return;
 
-                RenderTreeCache cache = Caches.GetValue(
+                cache = Caches.GetValue(
                     __instance,
                     delegate(PawnRenderTree ignored) { return new RenderTreeCache(); });
 
                 lock (cache)
                 {
+                    if (cache.RestoreFailedThisCall)
+                    {
+                        cache.RestoreFailedThisCall = false;
+                        return;
+                    }
+
                     int revision = ApparelRenderCoverageUtility.RenderRulesRevision;
                     if (cache.Initialized
                         && cache.Revision == revision
                         && cache.DrawOrderSnapshotValid
                         && RequestsMatchCachedApparelNodes(
                             requests,
-                            cache.VisibleApparelNodes,
-                            cache.VisibleApparelDrawOrders))
+                            cache.ApparelNodes,
+                            cache.ApparelDrawOrders)
+                        && RequestNodesMatch(requests, cache.UnfilteredRequestNodes))
                     {
+                        ApplySuppression(requests, cache.SuppressedApparel);
+                        CaptureRequestNodes(requests, cache.FilteredRequestNodes);
                         return;
                     }
 
-                    // Allocate and resolve area sets only when apparel requests or rules change.
+                    // The Prefix restored all previously suppressed requests. If vanilla
+                    // rebuilt the tree this is also the complete new request list.
                     List<PawnRenderNode_Apparel> currentNodes = CollectApparelNodes(requests);
                     List<ApparelEntry> entries = BuildEntries(currentNodes);
                     HashSet<Apparel> suppressed = FindSuppressedApparel(entries);
 
-                    if (suppressed.Count > 0)
-                    {
-                        // Keep a backup so an unexpected filtering error can restore the
-                        // vanilla request list rather than leave a partially modified cache.
-                        List<PawnGraphicDrawRequest> backup =
-                            new List<PawnGraphicDrawRequest>(requests);
-
-                        try
-                        {
-                            for (int i = requests.Count - 1; i >= 0; i--)
-                            {
-                                PawnRenderNode_Apparel apparelNode =
-                                    requests[i].node as PawnRenderNode_Apparel;
-                                if (apparelNode != null
-                                    && apparelNode.apparel != null
-                                    && suppressed.Contains(apparelNode.apparel))
-                                {
-                                    // Remove only this apparel node's own draw request.
-                                    // Requests belonging to its child nodes remain intact.
-                                    requests.RemoveAt(i);
-                                }
-                            }
-                        }
-                        catch
-                        {
-                            requests.Clear();
-                            requests.AddRange(backup);
-                            throw;
-                        }
-                    }
-
-                    cache.VisibleApparelNodes.Clear();
-                    cache.VisibleApparelDrawOrders.Clear();
+                    cache.UnfilteredRequestNodes.Clear();
+                    CaptureRequestNodes(requests, cache.UnfilteredRequestNodes);
+                    cache.ApparelNodes.Clear();
+                    cache.ApparelDrawOrders.Clear();
                     cache.DrawOrderSnapshotValid = true;
                     for (int i = 0; i < currentNodes.Count; i++)
                     {
                         PawnRenderNode_Apparel node = currentNodes[i];
-                        if (node.apparel == null || suppressed.Contains(node.apparel))
-                            continue;
-
-                        cache.VisibleApparelNodes.Add(node);
+                        cache.ApparelNodes.Add(node);
                         int drawOrder;
                         if (TryGetLastLayerDrawOrder(node, out drawOrder))
                         {
-                            cache.VisibleApparelDrawOrders.Add(drawOrder);
+                            cache.ApparelDrawOrders.Add(drawOrder);
                         }
                         else
                         {
-                            // Invalid apparel definitions remain visible, but skip the
-                            // fast path so vanilla requests are re-evaluated safely.
-                            cache.VisibleApparelDrawOrders.Add(0);
+                            cache.ApparelDrawOrders.Add(0);
                             cache.DrawOrderSnapshotValid = false;
                         }
                     }
 
+                    cache.SuppressedApparel.Clear();
+                    foreach (Apparel apparel in suppressed)
+                        cache.SuppressedApparel.Add(apparel);
+
+                    cache.UnfilteredRequests.Clear();
+                    cache.HasUnfilteredBackup = suppressed.Count > 0;
+                    if (cache.HasUnfilteredBackup)
+                        cache.UnfilteredRequests.AddRange(requests);
+
                     cache.Revision = revision;
                     cache.Initialized = true;
+
+                    ApplySuppression(requests, cache.SuppressedApparel);
+                    CaptureRequestNodes(requests, cache.FilteredRequestNodes);
                 }
             }
             catch (Exception ex)
             {
+                // Restore the unfiltered list on failure so one bad apparel cannot leave
+                // the render tree permanently missing requests.
+                if (cache != null && requests != null)
+                {
+                    lock (cache)
+                    {
+                        if (cache.HasUnfilteredBackup && cache.UnfilteredRequests.Count > 0)
+                        {
+                            requests.Clear();
+                            requests.AddRange(cache.UnfilteredRequests);
+                        }
+                        cache.HasUnfilteredBackup = false;
+                        cache.Initialized = false;
+                        cache.SuppressedApparel.Clear();
+                    }
+                }
+
                 Log.ErrorOnce(
                     "[Lilly Apparel Layer Manager] Apparel coverage filtering failed. "
-                    + "The original vanilla draw-request path should be used on the next cache rebuild.\n"
+                    + "The original vanilla draw-request path was restored where possible.\n"
                     + ex,
                     OcclusionFailureErrorId);
             }
+        }
+
+        private static void ApplySuppression(
+            List<PawnGraphicDrawRequest> requests,
+            HashSet<Apparel> suppressed)
+        {
+            if (suppressed == null || suppressed.Count == 0)
+                return;
+
+            for (int i = requests.Count - 1; i >= 0; i--)
+            {
+                PawnRenderNode_Apparel apparelNode =
+                    requests[i].node as PawnRenderNode_Apparel;
+                if (apparelNode != null
+                    && apparelNode.apparel != null
+                    && suppressed.Contains(apparelNode.apparel))
+                {
+                    // Remove only this apparel node's own draw request.
+                    // Requests belonging to its child nodes remain intact.
+                    requests.RemoveAt(i);
+                }
+            }
+        }
+
+        private static void CaptureRequestNodes(
+            List<PawnGraphicDrawRequest> requests,
+            List<PawnRenderNode> target)
+        {
+            target.Clear();
+            for (int i = 0; i < requests.Count; i++)
+                target.Add(requests[i].node);
+        }
+
+        private static bool RequestNodesMatch(
+            List<PawnGraphicDrawRequest> requests,
+            List<PawnRenderNode> snapshot)
+        {
+            if (requests == null || requests.Count != snapshot.Count)
+                return false;
+
+            for (int i = 0; i < requests.Count; i++)
+            {
+                if (!ReferenceEquals(requests[i].node, snapshot[i]))
+                    return false;
+            }
+
+            return true;
         }
 
         private static List<PawnRenderNode_Apparel> CollectApparelNodes(
