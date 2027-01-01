@@ -38,7 +38,7 @@
 
 - ApparelLayerDef를 소유 모드별로 탐색한다.
 - 선택한 레이어의 원본 drawOrder와 편집값을 표시한다.
-- 즉시 적용, 변경 취소, 전체 초기화를 제공한다.
+- 즉시 적용과 변경 취소를 제공한다. 순서 초기화는 drawOrder override만 제거하고 렌더링 기본값은 유지한다.
 - 선택한 레이어를 사용하는 ThingDef를 아이콘 그리드로 표시한다.
 - 설정을 DefName 기준으로 저장하고 게임 시작 시 적용한다.
 - 현재 Pawn의 착용 의류 정렬 및 렌더 캐시, Building_OutfitStand 그래픽 캐시를 갱신한다.
@@ -466,7 +466,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 
 | 테스트 | 내용 | 상태 |
 |---|---|---|
-| TEST-01 | 기존 drawOrder 편집, 즉시 적용, 취소 및 전체 초기화 | 기존 기능 |
+| TEST-01 | 기존 drawOrder 편집, 즉시 적용, 취소 및 drawOrder override 초기화 | 기존 기능 |
 | TEST-02 | Extension이 있는 ThingDef의 다중 areas 및 Behind | 코드 구현, CI/게임 검증 대기 |
 | TEST-03 | Extension 없는 의류의 모든 ApparelLayerDef 기본값 합집합 | 코드 구현, CI/게임 검증 대기 |
 | TEST-04 | Extension 없는 의류 전체 영역 옵션 on/off 및 우선순위 | 코드 구현, CI/게임 검증 대기 |

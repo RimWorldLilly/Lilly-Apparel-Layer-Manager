@@ -99,9 +99,11 @@
 
 ### Mod Options UI 상태
 
-- 메인 설정 화면은 레이어 순서, 렌더링 기본 동작, 머리 레이어 판정의 세 구역으로 구성한다.
+- 메인 설정 화면은 레이어 순서 및 관리자 열기, 전역 렌더링 기본 동작, 머리 레이어 판정의 세 구역으로 구성한다.
+- 레이어 관리자 창은 모드 / 레이어·drawOrder / 선택 레이어 렌더링 기본값 / 의류 아이콘의 4열 통합 UI다. 별도의 ApparelLayerDef 기본값 편집창은 사용하지 않는다.
+- 렌더링 기본값 열은 선택 레이어의 몸통·머리 의미 영역, 공통 Behind, North/East/South/West 방향별 Behind를 편집한다. 레이어별 draft를 유지하며, 상단 적용/변경 취소가 drawOrder와 렌더링 기본값을 함께 처리한다.
+- 순서 초기화는 drawOrder override만 제거하고 렌더링 기본값은 보존한다. 규칙 제거는 선택 레이어의 Manager 사용자 override만 제거하고 모드 제공값 또는 내장 기본값으로 되돌린다.
 - Extension 없는 의류 전체 영역 처리 옵션은 즉시 저장되고 Stage 6의 영역 resolver에 연결된다.
-- ApparelLayerDef별 기본 영역 편집은 `ApparelLayerRenderDefaultsWindow`에서 수행한다. 레이어 선택, 검색, 몸통/머리 영역 다중 선택, Behind 및 저장/규칙 제거를 지원한다. 변경 전 draft는 레이어 간 전환 중 유지하고 저장 시에만 ModSettings를 수정한다.
 - 커스텀 머리 레이어 패턴은 `HeadAttachedLayerPatternsWindow`에서 편집한다. 빈 항목과 대소문자 무시 중복은 저장을 거부하며, 기본 패턴 복원을 제공한다.
 - Behind 설정은 단계 5에서 최종 AltitudeFor 후처리에 연결되었고 CI run #30에서 통과했다. 단계 6에서는 semantic area occlusion을 ParallelPreDraw 요청 캐시 후처리에 연결했다. 네 방향 표시, custom child node 보존, 머리 렌더링 및 Framework 공존 테스트는 게임에서 미실행이다.
 
