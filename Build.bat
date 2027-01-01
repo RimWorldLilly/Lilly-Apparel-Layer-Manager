@@ -38,7 +38,7 @@ if not exist "%HARMONY_PATH%" (
 dotnet build "Source\LillyApparelLayerManager.csproj" --configuration Release --nologo
 set "BUILD_EXIT_CODE=%ERRORLEVEL%"
 if "%BUILD_EXIT_CODE%"=="0" echo Build succeeded: "Assemblies\Lilly.ApparelLayerManager.dll"
-
+pause
 :finish
 if not "%BUILD_EXIT_CODE%"=="0" echo Build failed with exit code %BUILD_EXIT_CODE%.
 exit /b %BUILD_EXIT_CODE%
