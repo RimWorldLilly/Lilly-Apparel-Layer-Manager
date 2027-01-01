@@ -8,7 +8,7 @@
 - 대상 게임: RimWorld 1.7 전용
 - 빌드: .NET SDK 10
 - 작업 방식: 이 문서의 단계를 하나씩 진행한다. 각 단계의 구현과 빌드를 확인한 뒤 다음 단계로 넘어간다.
-- 현재 상태: 기존 drawOrder 관리 기능은 구현되어 있다. 새 렌더링 기능은 계획 단계이며 아직 구현 또는 게임 내 검증되지 않았다.
+- 현재 상태: 기존 drawOrder 관리 기능은 구현되어 있다. 렌더링 파이프라인의 소스 조사(단계 1)를 완료했으며, 새 데이터 모델 구현이 다음 단계다. 새 렌더링 기능은 아직 게임 내 검증되지 않았다.
 
 ## 1. 목표와 범위
 
@@ -199,6 +199,8 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
 
 그 외 커스텀 레이어는 Mod Options에 저장된 와일드카드 패턴으로 판정한다.
 
+외부 모더용 공개 문서는 `MODDING_GUIDE.ko.md`와 `MODDING_GUIDE.en.md`로 제공한다. 구현된 공개 XML 확장, enum 식별자, C# API, 의존성·로드 순서, 우선순위, 예제 및 한계를 실제 코드와 대조해 작성한다. 공개 API 또는 XML 스키마가 바뀌면 두 가이드와 README 링크를 같은 변경에서 갱신한다.
+
 기본 패턴:
 - `*_Overhead`
 - `*_EyeCover`
@@ -297,14 +299,45 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
 |---|---|---|---|
 | 0 | 기존 저장소 기준 복원 및 본 계획서 확정 | 미완성 코드 없음, 기존 drawOrder 기능 보존, 요구사항 계획 문서화 | 완료 |
 | 0-A | 바닐라 ApparelLayerDef 및 초기 기본값 선정 | 6개 Def 조사, 레이어별 안전 기본값과 미설정 사유 계획서 기록 | 완료 |
-| 1 | RimWorld 1.7 렌더링 파이프라인 재조사 | drawOrder 앞/뒤 방향, head/body 노드 경로, Behind 적용 지점, Harmony IL 패턴 검증 | 대기 |
-| 2 | 확장 데이터 및 설정 모델 구현 | ApparelRenderCoverageExtension, 영역 enum, ApparelLayerDef 기본값, 전역 옵션, 패턴 저장 및 구버전 설정 로드 | 대기 |
+| 1 | RimWorld 1.7 렌더링 파이프라인 재조사 | 오름차순 정렬과 렌더 노드 경로 구분, 머리/몸통 부모 태그 및 mesh 경로, LayerFor/Altitude, 숨김 훅 부작용과 IL 패치 제한 문서화 | 완료 (실제 1.7 런타임 IL 및 렌더 방향 확인은 게임 테스트에 포함) |
+| 2 | 확장 데이터 및 설정 모델 구현 | ApparelRenderCoverageExtension, 영역 enum, ApparelLayerDef 기본값, 전역 옵션, 패턴 저장 및 구버전 설정 로드. 외부 모더용 한국어/영어 MODDING_GUIDE 작성 | 대기 |
 | 3 | Mod Options 메인 레이아웃과 설정 UI 구현 | 세 구역 레이아웃, 레이어 규칙 편집, 전체 가림 옵션, 머리 패턴 편집, 한/영 번역 | 대기 |
 | 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, 미일치 IL 경고, 머리 중심 렌더링 | 대기 |
 | 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 서로의 중심 좌표를 유지하며 올바른 깊이에 표시 | 대기 |
 | 6 | 우선순위 기반 가림 판정 | 정확히 겹치거나 상위 영역이 하위 영역 전체를 포함할 때만 하위 렌더 생략, 부분 중첩과 동순위 보존 | 대기 |
 | 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
-| 8 | 회귀 테스트, 문서와 릴리스 | 기존 drawOrder 동작, 설정 복원, 대량 의류, 렌더링, 모드 조합 테스트 및 CI 빌드 성공 | 대기 |
+| 8 | 회귀 테스트, 문서와 릴리스 | 기존 drawOrder 동작, 설정 복원, 대량 의류, 렌더링, 모드 조합 테스트, README/About 가이드 링크 및 CI 빌드 성공 | 대기 |
+
+## 11-A. 단계 1 렌더링 파이프라인 조사 결과
+
+RimWorld 1.7 참조 소스에서 확인한 사항:
+
+1. **착용 목록 정렬**: `Pawn_ApparelTracker.SortWornApparelIntoDrawOrder()`는 각 Apparel의 `def.apparel.LastLayer.drawOrder`를 비교해 오름차순으로 정렬한다. 이 목록 순서가 곧 화면 앞/뒤를 의미하지는 않는다.
+2. **동적 의류 노드 생성**: `PawnRenderTree.SetupDynamicNodes()`가 `DynamicPawnRenderNodeSetup_Apparel.GetDynamicNodes()` 결과를 받아 노드와 부모를 연결한다. `ProcessApparel()`은 iterator로 구현되어 실제 조건 분기는 컴파일러 생성 `MoveNext`에 들어간다.
+3. **머리/몸통 렌더 중심**: `PawnRenderNodeTagDefOf.ApparelHead`와 `ApparelBody`가 별도 노드 태그다. `PawnRenderNode_Apparel` 생성자는 `props.parentTagDef == ApparelHead`일 때 `useHeadMesh=true`로 설정하고, MeshSetFor도 머리 메시와 몸통 메시를 분리해 선택한다. 따라서 생성 이후 parent만 바꾸는 방식은 메시 중심까지 바꾸지 못할 수 있다.
+4. **의류 전용 렌더 워커**: 몸통 의류는 `PawnRenderNodeWorker_Apparel_Body`, 머리 의류는 `PawnRenderNodeWorker_Apparel_Head`를 사용한다. Body 워커의 OffsetFor/ScaleFor에는 RenderAsPack의 방향·체형별 오프셋이 있으므로 이를 대체하거나 제거하지 않는다. Body LayerFor는 flipHead와 oppositeFacingLayerWhenFlipped를 고려한다. Head 워커 CanDrawNow는 Headgear 플래그와 HeadgearVisible, 초상화 설정도 검사한다.
+5. **LayerFor와 altitude**: 기본 `PawnRenderNodeWorker.LayerFor`는 DrawData의 방향별 LayerForRot 또는 baseLayer에 debugLayerOffset을 더한다. AltitudeFor는 하위 워커의 TransformLayer를 거친 뒤 PawnRenderUtility.AltitudeForLayer로 변환한다. Behind 구현은 XY Offset, 메시 선택, 방향별 DrawData를 건드리지 않고 해당 렌더 중심의 기준 레이어와 비교해야 한다.
+6. **숨김 훅의 부작용**: `PawnRenderNode.AppendRequests()`는 노드 Worker.CanDrawNow가 false면 즉시 반환한다. 이 경우 해당 노드 자체뿐 아니라 그 노드의 자식 노드도 순회하지 않는다. 따라서 Apparel 전용 워커에 단순히 false를 반환하는 숨김 방식은 의류 노드에 자식 렌더 노드가 있는 경우 자식까지 숨길 수 있다. 구현 전에 자식 노드 사용 여부를 확인하고, 필요하면 노드 자체의 그래픽 요청만 생략하는 더 좁은 방법을 선택한다.
+7. **기존 Framework 구현 참고**: Lilly-Framework는 `AccessTools.Method(DynamicPawnRenderNodeSetup_Apparel, "ProcessApparel")`에서 `AccessTools.EnumeratorMoveNext`로 iterator MoveNext를 찾고, Overhead/EyeCover 필드 비교를 사용자 predicate로 교체한다. 이 코드는 이 Manager의 구현 참고 자료일 뿐, 독립적으로 실제 게임 렌더링까지 검증되었다고 간주하지 않는다.
+
+구현 결정 및 미확정 사항:
+- 머리 레이어 분류는 단순히 노드 parent를 사후 변경하지 않는다. 가능하면 ProcessApparel의 head/body 분기에서 분류 predicate를 바꾸어 노드 생성 시점부터 올바른 parentTagDef와 head mesh가 선택되도록 한다.
+- 가림 판정은 실제 `PawnRenderNode_Apparel` 인스턴스의 Apparel ThingDef 및 그 LastLayer를 기준으로 계산한다. 단, 사용자에게 공개할 의미 영역은 bodyPartGroups에서 자동 추론하지 않는다.
+- 렌더 숨김은 일반 Pawn Body/Head 노드가 아니라 Apparel 전용 노드로 한정한다. Worker.CanDrawNow의 조기 반환으로 자식 노드도 숨겨지는지 별도 검사한다.
+- Behind는 머리/몸통 각각의 실제 기본 노드 LayerFor 값과 비교해 레이어만 이동한다. 앞/뒤에 해당하는 부호 및 필요한 간격은 네 방향 렌더 테스트로 확정하며, 임의의 부호나 고정 전역 altitude를 먼저 사용하지 않는다.
+- 공개 RimWorldLib의 decompiled source에는 iterator가 생성한 `<ProcessApparel>d__5.MoveNext` 본문이 포함되어 있지 않다. 따라서 코드 소스만으로 IL 패턴을 최종 확정할 수 없다. Manager의 초기 패치 구현에서는 실제 로드된 1.7 대상 메서드의 IL을 진단하고, 예상 패턴 불일치 시 vanilla 렌더링을 유지하며 정확한 경고를 남긴다.
+- Harmony 3.0은 렌더 노드 분류 패치에 필요한 참조다. Framework의 현재 프로젝트 설정을 참고해 로컬 Workshop 경로와 CI의 ModBase/dll/0Harmony.dll 참조를 함께 구성한다.
+
+참고 코드:
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/Pawn_ApparelTracker.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/DynamicPawnRenderNodeSetup_Apparel.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderTree.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNode.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNode_Apparel.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Body.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/Verse/PawnRenderNodeWorker_Apparel_Head.cs
+- https://github.com/RimWorldLilly/RimWorldLib/blob/main/Assembly-CSharp/RimWorld/PawnRenderNodeTagDefOf.cs
 
 ## 12. 기술 조사 및 위험
 
