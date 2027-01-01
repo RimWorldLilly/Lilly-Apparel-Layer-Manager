@@ -173,7 +173,7 @@ namespace Lilly.ApparelLayerManager.Tests
                 true, false, false, false, false, true, true, true, true),
                 "layer directional Behind applies even without the legacy opt-in flag");
             Expect(ApparelRenderRuleResolver.ResolveBehind(
-                true, false, false, false, false, false, false, true, true),
+                false, false, false, false, false, false, false, true, true),
                 "extension-less common layer Behind applies when no directional source declares a value");
             Expect(ApparelRenderRuleResolver.ResolveBehind(
                 false, false, false, false, true, true, true, true, false),

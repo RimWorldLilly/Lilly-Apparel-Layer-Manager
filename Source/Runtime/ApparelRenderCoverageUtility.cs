@@ -160,7 +160,7 @@ namespace Lilly.ApparelLayerManager
                             bool defBehind;
                             if (ApparelRenderDirectionSettings.TryGetBehind(
                                 modDefaults.behindByRotation,
-                                (Rot4)rotation,
+                                RotationFromIndex(rotation),
                                 out defBehind))
                             {
                                 rule.HasDirectionalBehind[rotation] = true;
@@ -445,6 +445,18 @@ namespace Lilly.ApparelLayerManager
             return snapshot.LayerRules.TryGetValue(lastLayer.defName, out rule)
                 ? rule
                 : null;
+        }
+
+        private static Rot4 RotationFromIndex(int index)
+        {
+            switch (index)
+            {
+                case 0: return Rot4.North;
+                case 1: return Rot4.East;
+                case 2: return Rot4.South;
+                case 3: return Rot4.West;
+                default: return Rot4.North;
+            }
         }
 
         private static void AddValidAreas(
