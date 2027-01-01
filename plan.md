@@ -314,7 +314,7 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
 | 2 | 확장 데이터 및 설정 모델 구현 | ApparelRenderCoverageExtension, 영역 enum, ApparelLayerDef 기본값, 전역 옵션, 패턴 저장 및 구버전 설정 로드. 외부 모더용 한국어/영어 MODDING_GUIDE 작성 | 완료 (GitHub Actions 빌드 성공) |
 | 3 | Mod Options 메인 레이아웃과 설정 UI 구현 | 세 구역 레이아웃, 레이어 규칙 편집, 전체 가림 옵션, 머리 패턴 편집, 한/영 번역 | 코드 및 CI 빌드 완료, 실제 게임 UI 검증 대기 |
 | 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, Framework와 Harmony 순서 통합, 미일치 IL 경고, 머리 중심 렌더링 | 코드 및 CI 빌드 완료, 실제 게임 내 IL/네 방향 렌더 검증 대기 |
-| 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 각자의 렌더 중심을 유지하며 바닐라 뒤쪽 깊이에 표시 | 코드 구현 완료, CI 컴파일 수정 후 재검증 대기 |
+| 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 각자의 렌더 중심을 유지하며 바닐라 뒤쪽 깊이에 표시 | 코드 및 CI run #30 완료, 실제 게임 검증 대기 |
 | 6 | 우선순위 기반 가림 판정 | 정확히 겹치거나 상위 영역이 하위 영역 전체를 포함할 때만 하위 렌더 생략, 부분 중첩과 동순위 보존 | 대기 |
 | 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
 | 8 | 회귀 테스트, 문서와 릴리스 | 기존 drawOrder 동작, 설정 복원, 대량 의류, 렌더링, 모드 조합 테스트, README/About 가이드 링크 및 CI 빌드 성공 | 대기 |
@@ -371,7 +371,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 
 ## 11-C. 단계 5 Behind 렌더링 구현 상세
 
-> CI run #29는 `Apparel` 타입의 `RimWorld` using 누락으로 C# 빌드 단계에서 실패했다. `ApparelRenderCoverageUtility.cs`에 해당 using을 추가한 뒤 재빌드한다.
+> CI run #29는 `Apparel` 타입의 `RimWorld` using 누락으로 C# 빌드 단계에서 실패했다. `ApparelRenderCoverageUtility.cs`에 `using RimWorld;`를 추가했고 run #30에서 C# 빌드, DLL 검증, DLL/버전 메타데이터 커밋 및 아티팩트 업로드가 성공했다. 실제 게임 렌더링 테스트는 미완료다.
 
 ### Behind 값 해석
 - ThingDef에 `ApparelRenderCoverageExtension`이 있으면 `Behind` 필드가 항상 우선한다. 명시적 `false`도 ApparelLayerDef 기본값을 덮어쓴다.
@@ -429,8 +429,8 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | TEST-03 | Extension 없는 의류의 ApparelLayerDef 기본값 적용 | 대기 |
 | TEST-04 | Extension 없는 의류 전체 가림 옵션 on/off 및 우선순위 | 대기 |
 | TEST-05 | 머리 패턴 기본값, 사용자 패턴, 별표/물음표, 대소문자 | 대기 |
-| TEST-06 | 등 악세서리가 몸통과 몸통 의류 뒤에 표시 | 코드 구현, 실제 게임 확인 대기 |
-| TEST-07 | 머리 악세서리가 머리 뒤에 표시 | 코드 구현, 실제 게임 확인 대기 |
+| TEST-06 | 등 악세서리가 몸통과 몸통 의류 뒤에 표시 | 코드 및 CI 완료, 실제 게임 확인 대기 |
+| TEST-07 | 머리 악세서리가 머리 뒤에 표시 | 코드 및 CI 완료, 실제 게임 확인 대기 |
 | TEST-08 | 완전 포함, 동일 영역, 부분 중첩, 동순위 가림 판정 | 대기 |
 | TEST-09 | 같은 좌표 영역 내에서만 전체 가림 적용 | 대기 |
 | TEST-10 | 의류 착용 상태, 스탯, 방어력, 보온성 및 저장 데이터 불변 | 대기 |

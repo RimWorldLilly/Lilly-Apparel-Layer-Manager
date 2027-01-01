@@ -71,8 +71,9 @@
 
 - 저장소 구조 및 공통 규칙: 확인
 - RimWorld 1.7 참조 소스의 필드와 정렬/캐시 갱신 메서드: 확인
-- C# 및 UI 구현: 단계 2~5 코드 구현 완료 (Stage 5 첫 빌드에서 using 누락 발견, 수정 후 재검증 대기)
-- GitHub Actions 컴파일: Stage 4 run #27 및 docs run #28 성공. Stage 5 run #29는 `Apparel`의 `RimWorld` using 누락으로 C# 빌드 실패
+- C# 및 UI 구현: 단계 2~5 코드 구현 완료
+- GitHub Actions 컴파일: Stage 5 run #30 성공. C# Release 빌드, DLL 검증, DLL/버전 메타데이터 커밋 및 아티팩트 업로드 완료. run #29에서 확인된 `Apparel`의 `RimWorld` using 누락은 수정됨.
+- 자동 빌드 버전: 1.2.47 (commit `8156c47e24edc7f3e9ae60c557d97a02983703b1`)
 - Harmony Transpiler의 실제 런타임 IL 매칭: 미검증
 - 머리 장비의 네 방향 실제 렌더링: 미검증
 - 실제 게임 로드 및 UI: 미실행
@@ -94,7 +95,7 @@
 - Extension 없는 의류 전체 영역 처리 옵션은 즉시 저장된다. 아직 렌더링 엔진과 연결되지 않았으므로 화면에 개발 중임을 표시한다.
 - ApparelLayerDef별 기본 영역 편집은 `ApparelLayerRenderDefaultsWindow`에서 수행한다. 레이어 선택, 검색, 몸통/머리 영역 다중 선택, Behind 및 저장/규칙 제거를 지원한다. 변경 전 draft는 레이어 간 전환 중 유지하고 저장 시에만 ModSettings를 수정한다.
 - 커스텀 머리 레이어 패턴은 `HeadAttachedLayerPatternsWindow`에서 편집한다. 빈 항목과 대소문자 무시 중복은 저장을 거부하며, 기본 패턴 복원을 제공한다.
-- Behind 설정은 단계 5에서 Harmony의 최종 AltitudeFor 후처리에 연결되었다. 영역 가림과 Extension 없는 의류 전체 영역 처리는 단계 6 전까지 실제 동작을 바꾸지 않는다. Behind와 머리 레이어 분류 모두 실제 네 방향 표시 및 Framework 공존 테스트는 미실행이다.
+- Behind 설정은 단계 5에서 Harmony의 최종 AltitudeFor 후처리에 연결되었고 CI run #30에서 빌드 및 DLL 검증을 통과했다. 영역 가림과 Extension 없는 의류 전체 영역 처리는 단계 6 전까지 실제 동작을 바꾸지 않는다. Behind와 머리 레이어 분류 모두 실제 네 방향 표시 및 Framework 공존 테스트는 미실행이다.
 
 
 ## Harmony 및 머리 렌더 분류

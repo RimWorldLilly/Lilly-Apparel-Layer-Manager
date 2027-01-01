@@ -28,7 +28,7 @@ v1.0.19
 Unreleased
 - [추가/렌더링] Stage 5 Behind: ThingDef Extension의 Behind 우선 적용, 미확장 의류의 LastLayer 기본값, Head/Body 기준 노드 뒤쪽으로 최종 AltitudeFor 결과 제한. 원본 방향별 워커 및 RenderAsPack 변환 유지.
 - [설계/호환성] 여러 ApparelLayerDef를 사용하는 의류의 Behind 기본값은 LastLayer 하나로 결정하며, 전역 Extension 없는 의류 전체 가림 옵션과 독립적으로 처리.
-- [수정/빌드] Stage 5 CI run #29에서 확인한 Apparel 타입 네임스페이스 누락을 수정하고 재빌드 예정.
+- [수정/빌드] Stage 5 run #29에서 발견된 Apparel 타입 네임스페이스 누락에 `using RimWorld;`를 추가. GitHub Actions run #30에서 C# 빌드, DLL 검증, 버전 메타데이터 커밋 및 아티팩트 업로드 성공.
 - [검증/렌더링] Stage 5 실제 게임 네 방향, 초상화, 침대/크롤링 및 다른 렌더 패치 조합은 아직 미검증.
 - [검증/렌더링] Stage 4 Harmony 3.0 통합의 GitHub Actions run #27에서 C# 컴파일, DLL 생성 확인 및 DLL/버전 커밋 성공. 실제 게임의 ProcessApparel IL 매칭과 머리 렌더 방향 검증은 미실행.
 - [추가/렌더링 API] ApparelLayerRenderUtility의 전체 DefName glob 판별, 바닐라 Overhead/EyeCover 보존, ProcessApparel iterator Harmony 연결 및 Framework predicate 교체 경로를 구현. Harmony 3.0을 필수 의존성으로 추가.
