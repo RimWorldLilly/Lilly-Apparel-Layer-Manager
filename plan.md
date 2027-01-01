@@ -284,12 +284,12 @@ Mod Options에 다음 전역 옵션을 추가한다.
 
 새 렌더링 기능의 소유자는 Lilly Apparel Layer Manager 하나로 통일한다.
 
-- Manager에서 머리 레이어 분류 API와 렌더 패치가 안정화된 뒤 Framework의 중복 `*_Overhead` / `*_EyeCover` 분류·렌더 패치를 정리한다.
-- Framework의 다른 공통 장비 설정 기능과 HideBaseBodyWhenWorn 기능은 이번 작업에서 제거하지 않는다.
-- Lilly-Clothes는 Manager API를 사용하도록 통합한다. Manager가 필수 의존성이 되는 시점에 About.xml, csproj, 빌드 파이프라인과 문서를 함께 갱신한다.
-- Lilly-Random-Apparel 등 다른 모드는 Def에 확장 속성을 추가하거나 Manager의 레이어 기본값을 사용한다.
-- 소비 모드별 Def 적용은 Manager의 렌더 기능이 독립적으로 검증된 뒤 별도 단계로 진행한다.
-- 동일한 머리 레이어 판정 패치가 Framework와 Manager에서 동시에 실행되지 않도록 이관 순서를 지킨다.
+- [완료] Framework의 중복 `*_Overhead` / `*_EyeCover` 렌더 Transpiler와 해당 Mod Options 토글을 제거했다. 기존 설정 XML의 토글 키는 inert 값으로 직렬화해 호환성을 유지한다.
+- [완료] Framework의 다른 공통 장비 설정 기능과 `HideBaseBodyWhenWorn` 기능은 유지했다. 레거시 `EquipmentApparelLayerUtility`는 공개 호환 API로 남기고 Manager가 로드되면 Manager 판별 API에 위임한다.
+- [완료] Lilly-Clothes는 코드 판별을 Manager API로 통일하고, About.xml, csproj, Build.bat, GitHub Actions에 Manager 필수 의존성을 연결했다.
+- [완료] Lilly-Clothes의 커스텀 레이어 등록은 Framework `EquipmentApparelLayerManager`로 위임하며, 프리셋 drawOrder는 Framework 공통 Extension을 사용한다.
+- 다른 소비 모드의 Def 적용은 별도 단계에서 진행하며, 이 Stage 7에서는 Lilly-Clothes의 Def/XML을 변경하지 않았다.
+- 기존 Framework 빌드와 Manager가 없는 설치 조합의 vanilla Overhead/EyeCover 동작을 유지하는지 실제 게임에서 확인해야 한다.
 
 
 
@@ -316,7 +316,7 @@ Mod Options에 다음 전역 옵션을 추가한다.
 | 4 | 머리 레이어 glob 판정 및 렌더 노드 연결 | 기본/사용자 패턴 판정, 바닐라 레이어 보존, Framework와 Harmony 순서 통합, 미일치 IL 경고, 머리 중심 렌더링 | 코드 및 CI 빌드 완료, 실제 게임 내 IL/네 방향 렌더 검증 대기 |
 | 5 | Behind 렌더링 | 몸통 뒤 악세서리와 머리 뒤 악세서리가 각자의 렌더 중심을 유지하며 바닐라 뒤쪽 깊이에 표시 | 코드 및 CI run #30 완료, 실제 게임 검증 대기 |
 | 6 | 우선순위 기반 가림 판정 | 같은 중심에서 더 큰 drawOrder의 비-Behind 영역 집합이 하위 의류 영역을 전부 포함할 때만 하위 그래픽 요청 생략, 자식 노드 보존 | 코드 및 CI run #32~#34 성공, 실제 게임 검증 대기 |
-| 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 대기 |
+| 7 | Framework/소비 모드 통합 | 중복 머리 렌더 패치 제거, Lilly-Clothes의 Manager API 전환 및 의존성/문서 갱신 | 코드 완료, Framework CI run #308~#310 성공, Clothes CI run #272 성공, 실제 게임 검증 대기 |
 | 8 | 회귀 테스트, 문서와 릴리스 | 기존 drawOrder 동작, 설정 복원, 대량 의류, 렌더링, 모드 조합 테스트, README/About 가이드 링크 및 CI 빌드 성공 | 대기 |
 
 ## 11-A. 단계 1 렌더링 파이프라인 조사 결과
@@ -355,7 +355,7 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - Manager는 `Lilly.ApparelLayerManager` Harmony ID로 Harmony 3.0 패치를 등록한다.
 - 대상은 RimWorld 1.7 `DynamicPawnRenderNodeSetup_Apparel.ProcessApparel` iterator의 컴파일된 `MoveNext` 메서드다.
 - Framework와 Manager가 같은 vanilla 비교 IL을 동시에 독립적으로 치환하는 충돌을 피하기 위해 Manager Transpiler는 `[HarmonyAfter("Lilly.Framework")]`로 적용한다. Framework가 먼저 실행되어 그 비교가 `EquipmentApparelLayerUtility.IsHeadAttachedLayerForRendering(ApparelLayerDef)` 호출로 바뀐 경우 Manager는 해당 호출 operand만 Manager의 공개 판별 메서드로 교체한다. Framework가 없거나 해당 치환이 실행되지 않은 경우에는 vanilla Overhead/EyeCover 비교 IL의 두 알려진 형태를 Manager predicate 호출로 대체한다.
-- 이 연결 상태에서 Manager가 로드된 경우 머리 레이어 분류의 설정 소유자는 Manager다. Framework만 사용하는 다른 모드 조합에서는 기존 Framework 판별 기능을 그대로 유지한다. 향후 단계 7에서 Framework 중복 패치를 제거한다.
+- 현재 Framework는 중복 Transpiler를 제거했다. Manager가 vanilla 비교 IL을 직접 교체해 커스텀 머리 레이어를 분류한다. 이전 Framework 빌드가 함께 로드된 경우를 위한 호환 경로로 Framework predicate 호출 operand 교체와 `[HarmonyAfter("Lilly.Framework")]`는 유지한다. Manager가 없으면 vanilla Overhead/EyeCover만 원래대로 머리 노드에 연결되며 커스텀 레이어 재지정은 제공되지 않는다.
 - 공개 API는 `ApparelLayerRenderUtility.IsHeadAttachedLayer(ApparelLayerDef)`, `IsHeadAttachedLayerDefName(string)`, `MatchesPattern(string, string)`로 제공한다. 바닐라 Overhead/EyeCover는 사용자 패턴 목록이 비어 있어도 항상 true다.
 - glob은 DefName 전체 문자열을 대소문자 구분 없이 비교한다. `*`는 0개 이상의 임의 문자, `?`는 정확히 한 문자를 의미한다. 정규식이나 접미사 전용 비교가 아니다.
 - 예상 IL 두 패턴 또는 Framework predicate 호출을 찾지 못하면 원본 IL을 수정하지 않고 경고를 남긴다. 바닐라 렌더 동작은 보존하며 커스텀 머리 레이어 분류 확장만 비활성 상태로 남긴다.
@@ -478,3 +478,11 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | TEST-14 | 실제 RimWorld 1.7 게임 로드 및 장착 렌더링 | 대기 |
 
 빌드 성공, 모드 로드 성공, 실제 렌더링 동작 확인은 각각 별도로 보고한다.
+
+
+### 단계 7 완료 기록 (2027-01-01)
+
+- Framework: 중복 Harmony transpiler 제거, UI 토글 제거, 레거시 설정 키 보존, `EquipmentApparelLayerManager.IsValidDefName` 공개, 레거시 분류 유틸리티를 Manager API로 위임. Framework CI runs #308, #309, #310 성공.
+- Clothes: 몸체 숨김/악세사리/텍스처 경로/카테고리 분류를 Manager API로 통일, 커스텀 레이어 등록을 Framework 공통 API에 위임, 기존 drawOrder override 보존과 함께 Framework 공통 Extension으로 이관. Manager 의존성 및 로컬/CI 참조 경로 추가. Clothes CI run #272 성공.
+- 변경 범위는 C# 코드, About 의존성 메타데이터, 빌드 설정과 문서다. `Lilly-Clothes`의 Def/XML 파일은 수정하지 않았다.
+- 남은 검증: 실제 RimWorld 1.7에서 Manager 포함 조합의 머리/몸통 장착 렌더링, 사용자 패턴 변경, Clothes 기본 몸체 숨김, 프리셋 drawOrder, Framework 단독 설치 및 Manager 제거 시 vanilla 동작을 확인한다.
