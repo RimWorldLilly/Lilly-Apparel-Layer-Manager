@@ -1,6 +1,6 @@
 # Lilly Apparel Layer Manager - Modder Integration Guide
 
-> **Development API notice:** The data model, settings persistence, Mod Options editors, custom head-layer classification, Behind depth, and semantic area-based occlusion are implemented. Occlusion applies only when a non-Behind item with a higher drawOrder fully contains the lower item's areas in the same render center. Four-facing in-game rendering and mod-combination validation are still pending; do not release dependent mods before those tests are complete.
+> **Development API notice:** The data model, settings persistence, Mod Options editors, custom head-layer classification, common/directional Behind, directional render order and visibility, and semantic area-based occlusion are implemented. Apparel occlusion uses final directional render depth within the same render center. Four-facing in-game rendering and mod-combination validation are still pending; do not release dependent mods before those tests are complete.
 
 ## 1. Supported version and dependency
 
@@ -181,3 +181,129 @@ Public API:
 ## 9. API change policy
 
 The XML class name, enum identifiers, and field names in this document are public contracts used by external Defs. Review compatibility before renaming them or removing area values, and update this guide and consumer examples in the same change. When a public C# utility API is added, document its signatures and usage conditions here.
+
+
+## 10. Directional rendering settings
+
+The Manager can independently control apparel Behind depth, relative render order, and visibility for each pawn facing. Directions use the pawn's facing: **North** is the back view, **South** is the front view, and **East**/**West** are the two side views.
+
+Defaults can be supplied by an **ApparelLayerRenderDefaultsExtension** on an ApparelLayerDef. Individual apparel can override them through **ApparelRenderCoverageExtension** on its ThingDef.
+
+### 10.1 Directional Behind
+
+**Behind=true** places the apparel behind its own matching head or body render center. It does not define the relative order between apparel such as coats, capes, chest accessories, or back accessories. Use **renderOrder** for those relationships.
+
+ThingDef example:
+
+~~~xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>false</Behind>
+    <behindByRotation>
+      <li>
+        <rotation>North</rotation>
+        <behind>true</behind>
+      </li>
+      <li>
+        <rotation>South</rotation>
+        <behind>false</behind>
+      </li>
+    </behindByRotation>
+  </li>
+</modExtensions>
+~~~
+
+Fields:
+- **Behind**: common value used for all facings unless a directional entry overrides it. Existing ThingDef XML remains compatible.
+- **behindByRotation**: overrides the common **Behind** value for the listed facing only. Directions without entries use the common value.
+- **inheritLayerBehindDefaultsForMissingRotations**: defaults to **false**. When set to **true** and at least one **behindByRotation** entry exists, facings omitted by the ThingDef inherit the directional Behind default from the apparel's final ApparelLayerDef.
+
+A mod can supply defaults on an ApparelLayerDef:
+
+~~~xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+    <Behind>false</Behind>
+    <behindByRotation>
+      <li>
+        <rotation>North</rotation>
+        <behind>true</behind>
+      </li>
+    </behindByRotation>
+  </li>
+</modExtensions>
+~~~
+
+When no ThingDef extension is present, the final ApparelLayerDef's Manager user settings, mod-authored directional values, and common Behind default are applied. A ThingDef extension takes priority through its common and directional Behind values. The Manager's layer-default editor also supports a common value and four directional overrides. Each direction cycles through use common value, behind body/head, and normal order.
+
+### 10.2 Directional Render Order
+
+**renderOrder** specifies an absolute pawn render-layer value from 0 to 100. Higher values render in front. Directional entries override the common value for their facing. When no value is specified, the vanilla node layer and **DrawData.LayerForRot** behavior are preserved.
+
+~~~xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <renderOrder>40</renderOrder>
+    <renderOrderByRotation>
+      <li>
+        <rotation>North</rotation>
+        <order>70</order>
+      </li>
+      <li>
+        <rotation>South</rotation>
+        <order>30</order>
+      </li>
+    </renderOrderByRotation>
+  </li>
+</modExtensions>
+~~~
+
+Precedence: ThingDef directional value → ThingDef common value → final ApparelLayerDef directional default → layer common default → vanilla. A facing with **Behind=true** is capped behind its matching body/head center regardless of its render order.
+
+### 10.3 Directional Visibility
+
+A **visibilityByRotation** entry with **visible=false** omits the apparel render node for that facing. Missing entries inherit the layer default; if no layer default exists, the apparel remains visible.
+
+~~~xml
+<visibilityByRotation>
+  <li>
+    <rotation>North</rotation>
+    <visible>false</visible>
+  </li>
+</visibilityByRotation>
+~~~
+
+When an apparel node is hidden, its render-node children are not appended either. Consider this when the apparel owns child decoration nodes.
+
+### 10.4 Example: coat and cape ordering
+
+Assign separate values for each pawn facing. Because higher numbers render in front, values such as **back accessory (70) → cape (60) → coat (50)** produce that visible order for the configured facing. Set different values on other facings as needed. Apparel without a custom value retains vanilla ordering, so use a consistent numeric scheme for all apparel that must participate in the same custom order group.
+
+### 10.5 Public API
+
+~~~csharp
+using Lilly.ApparelLayerManager;
+using RimWorld;
+using Verse;
+
+bool behind = ApparelRenderCoverageUtility.IsBehind(apparel, Rot4.North);
+bool visible = ApparelRenderCoverageUtility.IsVisibleInRotation(apparel, Rot4.North);
+
+int order;
+if (ApparelRenderCoverageUtility.TryGetRenderOrder(apparel, Rot4.North, out order))
+{
+    // 'order' is an absolute pawn render-layer value from 0 to 100.
+}
+~~~
+
+- **IsBehind(Apparel, Rot4)**: returns the resolved Behind value for a facing.
+- **TryGetRenderOrder(Apparel, Rot4, out int)**: returns the resolved render-layer value. false means vanilla order should be preserved.
+- **IsVisibleInRotation(Apparel, Rot4)**: returns whether the apparel should be visible for a facing.
+
+These settings affect rendering only. They do not modify apparel wearability, layer conflicts, stats, armor, insulation, crafting, inventory, or save data.

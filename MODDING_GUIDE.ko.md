@@ -1,6 +1,6 @@
 # Lilly Apparel Layer Manager - 모더 통합 가이드
 
-> **개발 중 API 안내:** 데이터 타입, 설정 저장, Mod Options 편집 UI, 커스텀 머리 레이어 분류, Behind 깊이 및 의미 영역 기반 가림 코드는 구현되어 있습니다. 가림은 동일 렌더 중심에서 더 큰 drawOrder의 비-Behind 의류가 하위 의류의 모든 영역을 포함할 때만 적용됩니다. 실제 게임의 네 방향 렌더링 및 다른 모드 조합 검증은 아직 완료되지 않았으므로, 검증이 끝나기 전에는 이 기능에 의존하는 모드를 Workshop이나 정식 릴리스로 배포하지 마세요.
+> **개발 중 API 안내:** 데이터 타입, 설정 저장, Mod Options 편집 UI, 커스텀 머리 레이어 분류, 공통/방향별 Behind, 방향별 렌더 순서·표시 여부 및 의미 영역 기반 가림 코드는 구현되어 있습니다. 동일 렌더 중심의 의류 가림은 실제 방향별 최종 렌더 깊이를 사용합니다. 실제 게임의 네 방향 렌더링 및 다른 모드 조합 검증은 아직 완료되지 않았으므로, 검증이 끝나기 전에는 이 기능에 의존하는 모드를 Workshop이나 정식 릴리스로 배포하지 마세요.
 
 ## 1. 지원 환경 및 의존성
 
@@ -181,3 +181,129 @@ public static bool MatchesLayerConvention(string defName)
 ## 9. API 변경 정책
 
 이 문서의 XML 클래스 이름, enum 식별자 및 필드명은 외부 Def에서 사용하는 공개 계약입니다. 이름을 변경하거나 영역 값을 제거할 때는 호환성 영향을 검토하고 이 문서와 소비 모드 예제를 같은 변경에서 갱신합니다. 공개 C# 유틸리티 API가 추가되면 이 문서에 메서드 시그니처와 사용 조건을 함께 기록합니다.
+
+
+## 10. 방향별 렌더링 설정
+
+Manager는 Pawn의 바라보는 방향에 따라 의류의 몸통/머리 뒤 배치(Behind), 의류 사이의 그리기 순서(Render Order), 표시 여부(Visibility)를 개별적으로 제어합니다. 방향은 Pawn의 facing 기준이며 **North**는 후면, **South**는 정면, **East**와 **West**는 양쪽 측면입니다.
+
+각 설정은 ApparelLayerDef의 **ApparelLayerRenderDefaultsExtension**에서 기본값으로 제공할 수 있고, 개별 의류의 ThingDef에서 **ApparelRenderCoverageExtension**으로 덮어쓸 수 있습니다.
+
+### 10.1 방향별 Behind
+
+**Behind=true**는 해당 의류를 자신의 머리 또는 몸통 렌더 중심 뒤에 배치합니다. 이것은 다른 의류와의 상대 순서가 아니라 Pawn의 기본 머리/몸통 그래픽과의 관계입니다. 망토와 외투, 가슴/등 악세서리 사이의 순서는 **renderOrder**를 사용하세요.
+
+ThingDef 예시:
+
+~~~xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <Behind>false</Behind>
+    <behindByRotation>
+      <li>
+        <rotation>North</rotation>
+        <behind>true</behind>
+      </li>
+      <li>
+        <rotation>South</rotation>
+        <behind>false</behind>
+      </li>
+    </behindByRotation>
+  </li>
+</modExtensions>
+~~~
+
+지원 필드:
+- **Behind**: 모든 방향에 적용하는 공통 기본값. 기존 ThingDef XML과 호환됩니다.
+- **behindByRotation**: 지정한 방향에서만 공통 **Behind** 값을 덮어씁니다. 항목이 없는 방향은 공통값을 사용합니다.
+- **inheritLayerBehindDefaultsForMissingRotations**: 기본값은 **false**입니다. **true**이고 **behindByRotation**에 하나 이상의 항목이 있으면, ThingDef에서 지정하지 않은 방향은 해당 의류의 마지막 ApparelLayerDef에 선언된 방향별 Behind 기본값을 상속합니다.
+
+ApparelLayerDef의 모드 기본값:
+
+~~~xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelLayerRenderDefaultsExtension">
+    <Behind>false</Behind>
+    <behindByRotation>
+      <li>
+        <rotation>North</rotation>
+        <behind>true</behind>
+      </li>
+    </behindByRotation>
+  </li>
+</modExtensions>
+~~~
+
+ThingDef Extension이 없으면 마지막 ApparelLayerDef의 Manager 사용자 설정 방향값, 모드가 제공한 방향값, 공통 Behind 순으로 적용합니다. ThingDef Extension이 있으면 해당 Extension의 공통/방향별 Behind가 우선합니다. Manager의 레이어 기본값 편집 창에서도 공통값과 네 방향의 Behind를 각각 저장할 수 있습니다. 방향별 편집은 **공통값 사용 → 몸통/머리 뒤 → 일반 순서**로 순환합니다.
+
+### 10.2 방향별 Render Order
+
+**renderOrder**는 Pawn 렌더 레이어 숫자(0~100)를 직접 지정합니다. 값이 클수록 앞에 그려집니다. 방향별 값은 공통값을 해당 방향에서 덮어씁니다. 모든 방향의 값이 없으면 바닐라의 노드 레이어와 **DrawData.LayerForRot** 처리를 그대로 사용합니다.
+
+~~~xml
+<modExtensions>
+  <li Class="Lilly.ApparelLayerManager.ApparelRenderCoverageExtension">
+    <areas>
+      <li>BackAccessory</li>
+    </areas>
+    <renderOrder>40</renderOrder>
+    <renderOrderByRotation>
+      <li>
+        <rotation>North</rotation>
+        <order>70</order>
+      </li>
+      <li>
+        <rotation>South</rotation>
+        <order>30</order>
+      </li>
+    </renderOrderByRotation>
+  </li>
+</modExtensions>
+~~~
+
+적용 우선순위는 ThingDef 방향별 값 → ThingDef 공통값 → 마지막 ApparelLayerDef 방향별 기본값 → 레이어 공통 기본값 → 바닐라입니다. **Behind=true**인 방향에서는 최종 순서가 몸통/머리 뒤쪽으로 제한됩니다.
+
+### 10.3 방향별 표시 여부
+
+**visibilityByRotation**의 **visible=false**는 해당 방향에서 해당 의류 렌더 노드를 생략합니다. 항목이 없는 방향은 레이어 기본값을 따르고, 기본값도 없으면 표시합니다.
+
+~~~xml
+<visibilityByRotation>
+  <li>
+    <rotation>North</rotation>
+    <visible>false</visible>
+  </li>
+</visibilityByRotation>
+~~~
+
+의류 노드를 그리지 않으면 해당 의류 렌더 노드의 자식도 생성되지 않습니다. 의류에 자체 장식 자식 노드가 있는 경우 이 동작을 고려하세요.
+
+### 10.4 순서 예시: 외투와 망토
+
+정면·후면·측면에 보이는 레이어를 각각 분리해서 지정합니다. 숫자가 클수록 앞에 그리므로, 한 방향에서 **등 악세서리(70) → 망토(60) → 외투(50)** 순서로 보이게 하려면 각 의류에 동일한 방향 기준값을 배정합니다. 다른 방향에서는 해당 방향의 숫자만 별도로 바꿉니다. 순서 숫자를 지정하지 않은 의류는 바닐라 정렬을 유지하므로, 커스텀 순서를 쓰는 그룹 안의 모든 의류에 일관된 숫자 체계를 지정하는 편이 안전합니다.
+
+### 10.5 공개 API
+
+~~~csharp
+using Lilly.ApparelLayerManager;
+using RimWorld;
+using Verse;
+
+bool behind = ApparelRenderCoverageUtility.IsBehind(apparel, Rot4.North);
+bool visible = ApparelRenderCoverageUtility.IsVisibleInRotation(apparel, Rot4.North);
+
+int order;
+if (ApparelRenderCoverageUtility.TryGetRenderOrder(apparel, Rot4.North, out order))
+{
+    // 'order' is an absolute pawn render-layer value from 0 to 100.
+}
+~~~
+
+- **IsBehind(Apparel, Rot4)**: 특정 방향의 Behind 최종값을 반환합니다.
+- **TryGetRenderOrder(Apparel, Rot4, out int)**: 방향별 최종 렌더 레이어를 반환합니다. false이면 바닐라 순서를 유지해야 합니다.
+- **IsVisibleInRotation(Apparel, Rot4)**: 특정 방향에서 의류를 표시할지 반환합니다.
+
+이 값은 렌더링 전용입니다. 의류 착용 가능성, 의류 레이어 충돌, 방어력, 보온성, 제작, 인벤토리 및 세이브 데이터는 수정하지 않습니다.
