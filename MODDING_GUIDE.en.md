@@ -136,6 +136,7 @@ The default custom patterns are:
 
 - `*_Overhead`
 - `*_EyeCover`
+- `*_Earrings`
 
 A custom ApparelLayerDef named `MyMod_Overhead` or `MyMod_EyeCover` can therefore match the default head-layer convention. Users can edit the patterns in Mod Options, so consuming mods should document that these defaults can be changed.
 

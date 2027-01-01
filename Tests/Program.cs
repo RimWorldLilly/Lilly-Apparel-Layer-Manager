@@ -30,6 +30,7 @@ namespace Lilly.ApparelLayerManager.Tests
         {
             Expect(ApparelLayerPatternMatcher.Matches("LillyClothes_Layer_Overhead", "*_Overhead"), "custom Overhead suffix");
             Expect(ApparelLayerPatternMatcher.Matches("LillyClothes_Layer_EyeCover", "*_EyeCover"), "custom EyeCover suffix");
+            Expect(ApparelLayerPatternMatcher.Matches("LillyClothes_Layer_Earrings", "*_Earrings"), "custom Earrings suffix");
             Expect(ApparelLayerPatternMatcher.Matches("X_Overhead", "*_Overhead"), "star matches one or more characters");
             Expect(ApparelLayerPatternMatcher.Matches("_Overhead", "*_Overhead"), "star matches zero characters");
             Expect(ApparelLayerPatternMatcher.Matches("A_7", "A_?"), "question mark matches one character");

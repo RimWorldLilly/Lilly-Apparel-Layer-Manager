@@ -14,7 +14,9 @@ namespace Lilly.ApparelLayerManager
         private static readonly string[] FallbackPatterns =
         {
             "*_Overhead",
-            "*_EyeCover"
+            "*_EyeCover",
+            "*_Earrings",
+            "*_Halo"
         };
 
         /// <summary>

@@ -136,8 +136,9 @@ ThingDef 확장이 있으면 확장의 `Behind` 값이 항상 우선합니다. �
 
 - `*_Overhead`
 - `*_EyeCover`
+- `*_Earrings`
 
-따라서 DefName을 `MyMod_Overhead` 또는 `MyMod_EyeCover`로 지정한 커스텀 ApparelLayerDef를 기본 머리 레이어 규칙에 연결할 수 있습니다. 패턴은 사용자가 Mod Options에서 변경할 수 있으므로 모더는 기본 규칙을 전제로만 사용하고, 사용자 설정 변경 가능성을 안내해야 합니다.
+따라서 DefName을 `MyMod_Overhead`, `MyMod_EyeCover` 또는 `MyMod_Earrings`로 지정한 커스텀 ApparelLayerDef를 기본 머리 레이어 규칙에 연결할 수 있습니다. 패턴은 사용자가 Mod Options에서 변경할 수 있으므로 모더는 기본 규칙을 전제로만 사용하고, 사용자 설정 변경 가능성을 안내해야 합니다.
 
 다른 모드의 C# 코드에서 동일한 분류 기능을 사용할 때는 Manager 어셈블리를 참조하고 다음 공개 API를 사용합니다.
 

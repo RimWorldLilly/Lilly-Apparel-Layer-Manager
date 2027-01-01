@@ -97,6 +97,7 @@ namespace Lilly.ApparelLayerManager.Settings
         // while preserving intentional empty lists in settings written by this version.
         public bool RenderSettingsDefaultsInitialized;
         public bool LayerDefaultOriginsInitialized;
+        public bool EarringsPatternDefaultInitialized;
 
         public override void ExposeData()
         {
@@ -118,6 +119,10 @@ namespace Lilly.ApparelLayerManager.Settings
             Scribe_Values.Look(
                 ref LayerDefaultOriginsInitialized,
                 "layerDefaultOriginsInitialized",
+                false);
+            Scribe_Values.Look(
+                ref EarringsPatternDefaultInitialized,
+                "earringsPatternDefaultInitialized",
                 false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -172,9 +177,25 @@ namespace Lilly.ApparelLayerManager.Settings
                 {
                     HeadAttachedLayerPatterns.Add("*_Overhead");
                     HeadAttachedLayerPatterns.Add("*_EyeCover");
+                    HeadAttachedLayerPatterns.Add("*_Earrings");
+                    HeadAttachedLayerPatterns.Add("*_Halo");
                 }
 
                 RenderSettingsDefaultsInitialized = true;
+            }
+
+            if (!EarringsPatternDefaultInitialized)
+            {
+                // Existing settings predate the earrings layer convention.
+                foreach (string pattern in new[] { "*_Earrings", "*_Halo" })
+                {
+                    if (!HeadAttachedLayerPatterns.Any(existing =>
+                        string.Equals(existing, pattern,
+                            StringComparison.OrdinalIgnoreCase)))
+                        HeadAttachedLayerPatterns.Add(pattern);
+                }
+
+                EarringsPatternDefaultInitialized = true;
             }
 
             HeadAttachedLayerPatterns = HeadAttachedLayerPatterns
