@@ -6,21 +6,35 @@ using Verse;
 namespace Lilly.ApparelLayerManager.Patches
 {
     /// <summary>
-    /// Moves Behind apparel to the vanilla behind-render plane while retaining its
-    /// existing head/body parent, mesh, directional worker, and transforms.
+    /// Applies optional direction-specific apparel render-order altitude, then caps Behind
+    /// apparel behind its matching head/body center.
     /// </summary>
     [HarmonyPatch(typeof(PawnRenderNodeWorker), nameof(PawnRenderNodeWorker.AltitudeFor))]
     internal static class PawnRenderNodeWorkerAltitudeForBehindPatch
     {
         private const int MissingCenterWarningId = 184731920;
 
-        private static void Postfix(PawnRenderNode node, PawnDrawParms parms, ref float __result)
+        private static void Postfix(
+            PawnRenderNode node,
+            PawnDrawParms parms,
+            ref float __result)
         {
             try
             {
                 PawnRenderNode_Apparel apparelNode = node as PawnRenderNode_Apparel;
-                if (apparelNode == null
-                    || !ApparelRenderCoverageUtility.IsBehind(apparelNode.apparel))
+                if (apparelNode == null || apparelNode.apparel == null)
+                    return;
+
+                int renderOrder;
+                if (ApparelRenderCoverageUtility.TryGetRenderOrder(
+                    apparelNode.apparel, parms.facing, out renderOrder))
+                {
+                    // RenderOrder uses the same 0..100 layer scale as DrawData.LayerForRot.
+                    // A missing setting leaves the vanilla node and DrawData result untouched.
+                    __result = PawnRenderUtility.AltitudeForLayer(renderOrder);
+                }
+
+                if (!ApparelRenderCoverageUtility.IsBehind(apparelNode.apparel, parms.facing))
                     return;
 
                 if (node.Props == null || node.Props.parentTagDef == null)
@@ -47,7 +61,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     return;
                 }
 
-                // Keep the normal worker result, but cap it behind both the matching center
+                // Keep the normal/custom order result, but cap it behind both the matching center
                 // and vanilla's explicit Layer_Carried_Behind depth.
                 float centerAltitude = centerNode.Worker.AltitudeFor(centerNode, parms);
                 float vanillaBehindAltitude =
@@ -60,8 +74,8 @@ namespace Lilly.ApparelLayerManager.Patches
             catch (Exception ex)
             {
                 Log.ErrorOnce(
-                    "[Lilly Apparel Layer Manager] Failed to apply Behind apparel altitude. "
-                    + "Vanilla altitude was retained.\n" + ex,
+                    "[Lilly Apparel Layer Manager] Failed to apply directional apparel render rules. "
+                    + "Vanilla altitude was retained where possible.\n" + ex,
                     MissingCenterWarningId + 1);
             }
         }

@@ -13,6 +13,7 @@ namespace Lilly.ApparelLayerManager.Tests
             TestGlobMatching();
             TestCoverageContainment();
             TestRenderCenterClassification();
+            TestDirectionalRenderRules();
 
             if (failures > 0)
             {
@@ -83,6 +84,54 @@ namespace Lilly.ApparelLayerManager.Tests
             Expect(ApparelRenderAreaSetUtility.IsAreaForRenderCenter(ApparelRenderArea.BackAccessory, false), "BackAccessory belongs to Body");
             Expect(!ApparelRenderAreaSetUtility.IsAreaForRenderCenter(ApparelRenderArea.BackAccessory, true), "BackAccessory does not belong to Head");
             Expect(!ApparelRenderAreaSetUtility.IsAreaForRenderCenter((ApparelRenderArea)999, true), "unknown enum values are rejected");
+        }
+
+
+        private static void TestDirectionalRenderRules()
+        {
+            int unset = ApparelRenderDirectionSettings.UnsetRenderOrder;
+            int order;
+
+            Expect(ApparelRenderRuleResolver.TryResolveRenderOrder(80, 70, 60, 50, out order)
+                && order == 80, "ThingDef directional render order has highest priority");
+            Expect(ApparelRenderRuleResolver.TryResolveRenderOrder(unset, 70, 60, 50, out order)
+                && order == 70, "ThingDef common render order overrides layer defaults");
+            Expect(ApparelRenderRuleResolver.TryResolveRenderOrder(unset, unset, 60, 50, out order)
+                && order == 60, "layer directional render order overrides its common default");
+            Expect(ApparelRenderRuleResolver.TryResolveRenderOrder(unset, unset, unset, 50, out order)
+                && order == 50, "layer common render order is the last configured fallback");
+            Expect(!ApparelRenderRuleResolver.TryResolveRenderOrder(unset, unset, unset, unset, out order)
+                && order == unset, "no render order keeps vanilla ordering");
+            Expect(ApparelRenderRuleResolver.TryResolveRenderOrder(120, unset, unset, unset, out order)
+                && order == 100, "render order is clamped to the supported layer range");
+            Expect(ApparelRenderRuleResolver.TryResolveRenderOrder(-5, unset, unset, unset, out order)
+                && order == 0, "negative render order is clamped to the supported layer range");
+
+            Expect(!ApparelRenderRuleResolver.ResolveBehind(
+                true, true, true, false, true, true, true, true, true, true),
+                "ThingDef directional false explicitly overrides layer Behind true");
+            Expect(!ApparelRenderRuleResolver.ResolveBehind(
+                true, false, false, false, false, false, true, true, true, true),
+                "legacy ThingDef common false retains its override behavior");
+            Expect(ApparelRenderRuleResolver.ResolveBehind(
+                true, true, false, false, true, false, true, true, true, false),
+                "unconfigured ThingDef direction can inherit layer directional Behind");
+            Expect(!ApparelRenderRuleResolver.ResolveBehind(
+                true, true, false, false, false, false, true, true, true, true),
+                "directional ThingDef settings without inheritance use their common value");
+            Expect(ApparelRenderRuleResolver.ResolveBehind(
+                false, false, false, false, false, false, true, true, true, false),
+                "layer directional Behind applies when ThingDef has no extension");
+            Expect(!ApparelRenderRuleResolver.ResolveBehind(
+                false, false, false, false, false, false, false, false, false, false),
+                "Behind defaults to false when no source declares a value");
+
+            Expect(!ApparelRenderRuleResolver.ResolveVisibility(true, false, true, true),
+                "ThingDef directional visibility overrides layer visibility");
+            Expect(!ApparelRenderRuleResolver.ResolveVisibility(false, true, true, false),
+                "layer directional visibility is inherited when ThingDef has no entry");
+            Expect(ApparelRenderRuleResolver.ResolveVisibility(false, false, false, false),
+                "visibility defaults to true when no source declares a value");
         }
 
         private static void Expect(bool condition, string description)

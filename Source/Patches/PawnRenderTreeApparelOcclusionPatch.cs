@@ -28,6 +28,7 @@ namespace Lilly.ApparelLayerManager.Patches
         {
             public bool Initialized;
             public int Revision;
+            public int FacingIndex = -1;
             public bool DrawOrderSnapshotValid = true;
             public bool HasUnfilteredBackup;
             public bool RestoreFailedThisCall;
@@ -106,7 +107,7 @@ namespace Lilly.ApparelLayerManager.Patches
             }
         }
 
-        private static void Postfix(PawnRenderTree __instance)
+        private static void Postfix(PawnRenderTree __instance, PawnDrawParms parms)
         {
             if (__instance == null)
                 return;
@@ -143,6 +144,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     int revision = ApparelRenderCoverageUtility.RenderRulesRevision;
                     if (cache.Initialized
                         && cache.Revision == revision
+                        && cache.FacingIndex == ApparelRenderDirectionSettings.RotationIndex(parms.facing)
                         && cache.DrawOrderSnapshotValid
                         && RequestsMatchCachedApparelNodes(
                             requests,
@@ -158,7 +160,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     // The Prefix restored all previously suppressed requests. If vanilla
                     // rebuilt the tree this is also the complete new request list.
                     List<PawnRenderNode_Apparel> currentNodes = CollectApparelNodes(requests);
-                    List<ApparelEntry> entries = BuildEntries(currentNodes);
+                    List<ApparelEntry> entries = BuildEntries(currentNodes, parms.facing);
                     HashSet<Apparel> suppressed = FindSuppressedApparel(entries);
 
                     cache.UnfilteredRequestNodes.Clear();
@@ -192,6 +194,7 @@ namespace Lilly.ApparelLayerManager.Patches
                         cache.UnfilteredRequests.AddRange(requests);
 
                     cache.Revision = revision;
+                    cache.FacingIndex = ApparelRenderDirectionSettings.RotationIndex(parms.facing);
                     cache.Initialized = true;
 
                     ApplySuppression(requests, cache.SuppressedApparel);
@@ -347,7 +350,8 @@ namespace Lilly.ApparelLayerManager.Patches
         }
 
         private static List<ApparelEntry> BuildEntries(
-            List<PawnRenderNode_Apparel> nodes)
+            List<PawnRenderNode_Apparel> nodes,
+            Rot4 facing)
         {
             List<ApparelEntry> entries = new List<ApparelEntry>();
             HashSet<Apparel> seenApparel = new HashSet<Apparel>();
@@ -397,7 +401,7 @@ namespace Lilly.ApparelLayerManager.Patches
                     Apparel = apparel,
                     Center = center,
                     DrawOrder = lastLayer.drawOrder,
-                    Behind = ApparelRenderCoverageUtility.IsBehind(apparel),
+                    Behind = ApparelRenderCoverageUtility.IsBehind(apparel, facing),
                     Areas = areas
                 });
             }
