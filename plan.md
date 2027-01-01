@@ -477,10 +477,10 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 | TEST-10 | 의류 착용 상태, 스탯, 방어력, 보온성 및 저장 데이터 불변 | 대기 |
 | TEST-11 | 구버전 설정 로드 및 미설치 모드 Def 설정 보존 | 대기 |
 | TEST-12 | Lilly Framework, Lilly-Clothes 및 다른 렌더 패치 모드 조합 | 대기 |
-| TEST-13 | GitHub Actions Release 빌드 및 DLL 반영 | 대기 |
+| TEST-13 | GitHub Actions Release 빌드 및 DLL 반영 | run #39, #40, #41 성공. #37/#38은 C# 빌드 성공 후 동시 원격 변경으로 DLL 커밋 단계가 거절됐으며, 이후 최신 main 동기화 로직을 추가하고 후속 실행에서 반영 성공 |
 | TEST-14 | 실제 RimWorld 1.7 게임 로드 및 장착 렌더링 | 실제 게임 환경 필요, 대기 |
-| TEST-15 | 이전 프레임에 숨겨진 Apparel의 LastLayer.drawOrder를 외부에서 변경하고 SetAllGraphicsDirty 없이 재표시 | 코드 보완 및 CI 빌드 대기, 게임 검증 대기 |
-| TEST-16 | 다른 Harmony 패치가 drawRequests를 필터 후 변경하는 충돌 상황에서 원본 요청 복원 및 해당 프레임 fail-open | 코드 보완 및 CI 빌드 대기, 모드 조합 게임 검증 대기 |
+| TEST-15 | 이전 프레임에 숨겨진 Apparel의 LastLayer.drawOrder를 외부에서 변경하고 SetAllGraphicsDirty 없이 재표시 | 코드 보완, run #39 Release 빌드·DLL 반영 성공, 실제 게임 확인 대기 |
+| TEST-16 | 다른 Harmony 패치가 drawRequests를 필터 후 변경하는 충돌 상황에서 원본 요청 복원 및 해당 프레임 fail-open | 코드 보완, run #39 Release 빌드·DLL 반영 성공, 실제 모드 조합 확인 대기 |
 
 빌드 성공, 모드 로드 성공, 실제 렌더링 동작 확인은 각각 별도로 보고한다.
 
@@ -499,5 +499,12 @@ RimWorld 1.7 참조 소스에서 확인한 사항:
 - [x] Prefix에서 이전 프레임의 전체 비필터 drawRequests snapshot을 복원한다. vanilla의 ParallelPreDraw는 recache 여부와 무관하게 각 요청의 matrix 계산 루프를 실행하므로 현재 프레임의 행렬을 다시 채운다.
 - [x] Postfix는 전체 unfiltered request node 순서, 모든 Apparel node 및 현재 drawOrder, render-rule revision이 동일할 때만 이전 SuppressedApparel 집합을 재사용한다.
 - [x] 다른 Harmony 패치가 filtered request list를 바꾼 경우 unfiltered snapshot을 복원하고 현재 프레임 가림을 생략하는 fail-open 경로를 추가했다.
-- [ ] CI Release 빌드 및 DLL 반영 결과 확인.
-- [ ] TEST-15/16 및 네 방향 렌더링 실제 게임 검증.
+- [x] CI Release 빌드 및 DLL 반영 확인: 코드 변경 run #39, 빌드 동기화 워크플로 run #40/#41 성공. 현재 버전 1.3.67.
+- [ ] TEST-15/16, 네 방향 렌더링 및 특수 상황 실제 게임 검증.
+
+
+### CI 경쟁 상태 보완 기록 (2027-01-01)
+
+- run #37/#38은 C# Release 컴파일과 DLL 파일 검증은 통과했지만, 빌드 도중 새 소스/문서 커밋이 main에 들어오면서 DLL/버전 자동 커밋의 push가 non-fast-forward로 거절됐다.
+- GitHub Actions에 빌드 전 main 동기화와 DLL 커밋 직전 원격 변경 검사를 추가했다. 원격에 새 C# 소스가 들어오면 오래된 DLL을 커밋하지 않고, 소스가 바뀌지 않았다면 최신 main으로 fast-forward 또는 rebase한 뒤 버전 커밋을 수행한다.
+- 수정 워크플로 run #40과 #41 성공. run #39부터 최신 렌더 요청 캐시 복원 코드의 Release 빌드, DLL 확인 및 DLL/버전 metadata push가 성공했다.
