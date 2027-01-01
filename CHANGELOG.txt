@@ -34,7 +34,8 @@ v1.0.19
 Unreleased
 - [추가/렌더링] Stage 6 semantic area occlusion: 같은 렌더 중심에서 더 큰 LastLayer.drawOrder의 비-Behind 의류가 하위 의류의 모든 영역을 포함할 때만 하위 Apparel 그래픽 요청을 제거. Extension 우선, Extension 없는 의류 전체 영역 옵션 및 모든 apparel.layers 기본값 합집합 처리.
 - [개선/렌더 캐시] PawnRenderTree.ParallelPreDraw 이후 캐시에서 Apparel 자신의 요청만 필터링해 사용자 지정 자식 요청과 다른 렌더 노드를 보존. immutable rules snapshot, per-tree WeakTable 캐시 및 settings/drawOrder revision invalidation 추가.
-- [검증/렌더링] Stage 6 CI 컴파일 및 실제 게임 가림/네 방향/자식 노드 보존 테스트는 확인 대기.
+- [개선/성능] 안정된 PawnRenderTree 요청 목록에서는 매 프레임 영역 집합과 컬렉션을 새로 만들지 않고 node reference 순서만 비교. 가림 계산은 렌더 요청 또는 rule revision 변경 시에만 재실행.
+- [검증/렌더링] Stage 6 GitHub Actions run #32에서 C# Release 빌드, DLL 검증, 버전 메타데이터 커밋 및 아티팩트 업로드 성공. 실제 게임 가림/네 방향/자식 노드 보존 테스트는 미실행.
 - [추가/렌더링] Stage 5 Behind: ThingDef Extension의 Behind 우선 적용, 미확장 의류의 LastLayer 기본값, Head/Body 기준 노드 뒤쪽으로 최종 AltitudeFor 결과 제한. 원본 방향별 워커 및 RenderAsPack 변환 유지.
 - [설계/호환성] 여러 ApparelLayerDef를 사용하는 의류의 Behind 기본값은 LastLayer 하나로 결정하며, 전역 Extension 없는 의류 전체 가림 옵션과 독립적으로 처리.
 - [수정/빌드] Stage 5 run #29에서 발견된 Apparel 타입 네임스페이스 누락에 `using RimWorld;`를 추가. GitHub Actions run #30에서 C# 빌드, DLL 검증, 버전 메타데이터 커밋 및 아티팩트 업로드 성공.

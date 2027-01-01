@@ -68,15 +68,15 @@
 - `PawnRenderNodeWorkerAltitudeForBehindPatch`는 원본 AltitudeFor 계산 후 ApparelHead/ApparelBody에 대응하는 Head/Body 기준 노드 뒤로 최종 고도를 제한한다. 바닐라 `Layer_Carried_Behind`도 기준으로 사용한다. parent tag, mesh, 방향별 worker, RenderAsPack 오프셋/스케일은 유지한다.
 - Stage 6 coverage resolver: ThingDef Extension이 있으면 `areas`를 그대로 사용하며 빈 값은 무가림이다. Extension이 없으면 전역 all-areas 옵션 또는 모든 `apparel.layers` 설정의 영역 합집합을 사용한다. Behind fallback은 계속 LastLayer 기준이다.
 - Stage 6 occlusion: 같은 렌더 중심에서 비-Behind source의 LastLayer.drawOrder가 target보다 크고 source 영역이 target 영역 전체를 포함할 때 target 그래픽 요청을 제외한다. 빈 영역, 부분 중첩, 동순위는 제외하지 않는다. Behind apparel은 가림 source가 되지 않는다.
-- 필터는 `PawnRenderTree.ParallelPreDraw` 후에 `PawnGraphicDrawRequest`에서 Apparel 노드 자신만 제거하고 자식 요청을 보존한다. `CanDrawNow`를 false로 설정하지 않는다. 렌더 규칙은 immutable snapshot으로 제공하며 settings 변경과 drawOrder 갱신 시 graphics cache를 무효화한다.
+- 필터는 `PawnRenderTree.ParallelPreDraw` 후에 `PawnGraphicDrawRequest`에서 Apparel 노드 자신만 제거하고 자식 요청을 보존한다. `CanDrawNow`를 false로 설정하지 않는다. 렌더 규칙은 immutable snapshot으로 제공하며 settings 변경과 drawOrder 갱신 시 graphics cache를 무효화한다. 안정된 요청 목록에서는 할당 없이 노드 참조 순서만 확인하고, 변경 시에만 영역 집합을 다시 계산한다.
 - 실제 설치 게임과 다른 모드 조합에서의 런타임 동작은 별도 테스트가 필요하다.
 
 ## 검증 상태
 
 - 저장소 구조 및 공통 규칙: 확인
 - RimWorld 1.7 참조 소스의 필드와 정렬/캐시 갱신 메서드: 확인
-- C# 및 UI 구현: 단계 2~6 코드 구현 완료 (Stage 6 CI 검증 대기)
-- GitHub Actions 컴파일: Stage 5 run #30 성공. C# Release 빌드, DLL 검증, DLL/버전 메타데이터 커밋 및 아티팩트 업로드 완료. run #29에서 확인된 `Apparel`의 `RimWorld` using 누락은 수정됨.
+- C# 및 UI 구현: 단계 2~6 코드 구현 완료
+- GitHub Actions 컴파일: Stage 6 run #32 성공. C# Release 빌드, DLL 검증, DLL/버전 메타데이터 커밋 및 아티팩트 업로드 완료. Stage 5에서 발견된 `Apparel`의 `RimWorld` using 누락도 수정 상태 유지.
 - 자동 빌드 버전(Stage 5): 1.2.49 (main commit `2c3f1984f93706c2782aed737aa6a1128cbfaa8d`)
 - Harmony Transpiler의 실제 런타임 IL 매칭: 미검증
 - 머리 장비의 네 방향 실제 렌더링: 미검증

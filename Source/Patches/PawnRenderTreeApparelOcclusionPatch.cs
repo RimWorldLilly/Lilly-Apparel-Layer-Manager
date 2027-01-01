@@ -73,16 +73,16 @@ namespace Lilly.ApparelLayerManager.Patches
 
                 lock (cache)
                 {
-                    List<PawnRenderNode_Apparel> currentNodes = CollectApparelNodes(requests);
                     int revision = ApparelRenderCoverageUtility.RenderRulesRevision;
-
                     if (cache.Initialized
                         && cache.Revision == revision
-                        && SameNodes(cache.VisibleApparelNodes, currentNodes))
+                        && RequestsMatchCachedApparelNodes(requests, cache.VisibleApparelNodes))
                     {
                         return;
                     }
 
+                    // Allocate and resolve area sets only when apparel requests or rules change.
+                    List<PawnRenderNode_Apparel> currentNodes = CollectApparelNodes(requests);
                     List<ApparelEntry> entries = BuildEntries(currentNodes);
                     HashSet<Apparel> suppressed = FindSuppressedApparel(entries);
 
@@ -144,8 +144,6 @@ namespace Lilly.ApparelLayerManager.Patches
         {
             List<PawnRenderNode_Apparel> result =
                 new List<PawnRenderNode_Apparel>();
-            HashSet<PawnRenderNode> seen = new HashSet<PawnRenderNode>();
-
             for (int i = 0; i < requests.Count; i++)
             {
                 PawnRenderNode_Apparel apparelNode =
@@ -153,27 +151,34 @@ namespace Lilly.ApparelLayerManager.Patches
                 if (apparelNode == null || apparelNode.apparel == null)
                     continue;
 
-                if (seen.Add(apparelNode))
-                    result.Add(apparelNode);
+                result.Add(apparelNode);
             }
 
             return result;
         }
 
-        private static bool SameNodes(
-            List<PawnRenderNode> cached,
-            List<PawnRenderNode_Apparel> current)
+        private static bool RequestsMatchCachedApparelNodes(
+            List<PawnGraphicDrawRequest> requests,
+            List<PawnRenderNode> cached)
         {
-            if (cached.Count != current.Count)
-                return false;
-
-            for (int i = 0; i < current.Count; i++)
+            int cachedIndex = 0;
+            for (int i = 0; i < requests.Count; i++)
             {
-                if (!ReferenceEquals(cached[i], current[i]))
+                PawnRenderNode_Apparel apparelNode =
+                    requests[i].node as PawnRenderNode_Apparel;
+                if (apparelNode == null || apparelNode.apparel == null)
+                    continue;
+
+                if (cachedIndex >= cached.Count
+                    || !ReferenceEquals(cached[cachedIndex], apparelNode))
+                {
                     return false;
+                }
+
+                cachedIndex++;
             }
 
-            return true;
+            return cachedIndex == cached.Count;
         }
 
         private static List<ApparelEntry> BuildEntries(
