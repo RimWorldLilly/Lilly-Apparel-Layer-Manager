@@ -68,7 +68,8 @@ See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML ext
 
 ## Rendering feature status
 
-- Apparel with Behind enabled is placed at the vanilla behind-render depth for its matching head or body render center.
+- Common and directional Behind settings are supported. North/East/South/West can independently place apparel behind its body/head center.
+- Directional Render Order and Visibility can be supplied through ThingDef and layer extensions. Higher Render Order values draw in front.
 - When a ThingDef has `ApparelRenderCoverageExtension`, its `Behind` value takes priority. Without the extension, the default comes from the final ApparelLayerDef (`LastLayer`). Multi-layer apparel uses only that last layer for its Behind fallback.
 - The original head/body parent tags, meshes, and directional render-worker offset/scale calculations are preserved.
 - In the same head/body center, non-Behind apparel with a higher LastLayer.drawOrder suppresses a lower apparel graphic only when it contains every semantic area of the lower item. Exact matches qualify; partial overlap and equal drawOrder do not hide.
@@ -94,3 +95,11 @@ See the [modder integration guide](MODDING_GUIDE.en.md) for the ThingDef XML ext
 The Mod Options head-layer patterns match the entire DefName using `*` and `?` wildcards. Vanilla Overhead and EyeCover always use the head render center. Harmony 3.0 is required.
 
 For the public C# classifier and additional examples, see the [English modder integration guide](MODDING_GUIDE.en.md).
+
+
+## Directional rendering
+
+- Layer defaults and apparel-specific directional Behind overrides are supported. The Manager layer-default editor can configure each facing.
+- **renderOrder** / **renderOrderByRotation** control the relative front/back order between apparel for each facing.
+- **visibilityByRotation** can omit an apparel render node in a selected facing.
+- See the [modder integration guide](MODDING_GUIDE.en.md) for the XML schema and precedence rules.

@@ -68,7 +68,8 @@ ThingDef XML 확장 형식과 API 사용 조건은 [모더 통합 가이드](MOD
 
 ## 렌더링 기능 상태
 
-- Behind 설정이 있는 의류는 동일한 머리 또는 몸통 렌더 중심의 바닐라 뒤쪽 렌더 깊이에 배치합니다.
+- 공통 또는 방향별 Behind를 설정할 수 있습니다. North/East/South/West 방향마다 몸통·머리 뒤 배치를 독립적으로 지정합니다.
+- 방향별 Render Order와 Visibility를 ThingDef/레이어 확장으로 설정할 수 있습니다. Render Order는 값이 클수록 앞에 그립니다.
 - ThingDef의 `ApparelRenderCoverageExtension`이 있으면 해당 `Behind` 값이 우선합니다. 확장이 없으면 의류의 마지막 ApparelLayerDef(`LastLayer`) 기본값을 사용합니다. 여러 레이어가 있어도 Behind fallback은 마지막 레이어 하나로 결정합니다.
 - 기존 머리/몸통 parent tag와 메시, 방향별 렌더 워커의 오프셋·크기 계산을 유지합니다.
 - 같은 머리/몸통 중심에서 더 큰 LastLayer.drawOrder를 가진 비-Behind 의류가 하위 의류의 의미 영역을 전부 포함하면 하위 의류 그래픽 요청을 생략합니다. 동일 영역은 완전 포함으로 처리하고, 부분 중첩과 동순위는 숨기지 않습니다.
@@ -94,3 +95,11 @@ ThingDef XML 확장 형식과 API 사용 조건은 [모더 통합 가이드](MOD
 Mod Options의 머리 레이어 패턴은 DefName 전체에 `*`와 `?` 와일드카드를 적용합니다. 바닐라 Overhead와 EyeCover는 항상 머리 렌더 중심으로 분류됩니다. Harmony 3.0이 필요합니다.
 
 다른 모드에서 사용할 공개 C# 판별 API와 상세 예제는 [한국어 모더 통합 가이드](MODDING_GUIDE.ko.md)를 참조하십시오.
+
+
+## 방향별 렌더링
+
+- 레이어 기본값과 개별 의류의 방향별 Behind를 지원합니다. Manager 레이어 기본값 UI에서 네 방향을 각각 설정할 수 있습니다.
+- **renderOrder** / **renderOrderByRotation**은 의류 사이의 방향별 앞뒤 순서를 지정합니다.
+- **visibilityByRotation**은 특정 방향에서 의류 렌더 노드를 표시하지 않도록 합니다.
+- 공개 XML 형식과 우선순위는 [모더 통합 가이드](MODDING_GUIDE.ko.md)의 방향별 렌더링 설정을 참조하십시오.
