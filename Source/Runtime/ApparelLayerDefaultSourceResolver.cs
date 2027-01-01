@@ -5,6 +5,10 @@ namespace Lilly.ApparelLayerManager
 {
     internal static class ApparelLayerDefaultSourceResolver
     {
+        // An empty user area list is treated as "not configured" and falls back to the
+        // Def-provided areas. Older settings could contain generated empty entries
+        // (for example an empty Belt override) that silently disabled a layer; the
+        // user's common Behind choice is still preserved when such an entry exists.
         public static bool TryResolve(
             bool hasUserOverride,
             IList<ApparelRenderArea> userAreas,
@@ -17,7 +21,10 @@ namespace Lilly.ApparelLayerManager
         {
             if (hasUserOverride)
             {
-                areas = Normalize(userAreas);
+                ApparelRenderArea[] normalizedUserAreas = Normalize(userAreas);
+                areas = normalizedUserAreas.Length > 0
+                    ? normalizedUserAreas
+                    : hasDefExtension ? Normalize(extensionAreas) : normalizedUserAreas;
                 behind = userBehind;
                 return true;
             }

@@ -142,13 +142,32 @@ namespace Lilly.ApparelLayerManager
                 }
 
                 // Keep source-specific directional Behind defaults alongside the resolved
-                // common value. User-provided entries override only their own directions.
+                // common value. User-provided entries override only their own directions;
+                // directions the user did not configure keep the Def-provided default so
+                // an empty saved behindByRotation list cannot erase the layer default.
                 if (hasUserOverride)
                 {
                     ApparelRenderDirectionSettings.CopyBehindValues(
                         saved.BehindByRotation,
                         rule.HasDirectionalBehind,
                         rule.DirectionalBehind);
+                    if (modDefaults != null)
+                    {
+                        for (int rotation = 0; rotation < 4; rotation++)
+                        {
+                            if (rule.HasDirectionalBehind[rotation])
+                                continue;
+                            bool defBehind;
+                            if (ApparelRenderDirectionSettings.TryGetBehind(
+                                modDefaults.behindByRotation,
+                                (Rot4)rotation,
+                                out defBehind))
+                            {
+                                rule.HasDirectionalBehind[rotation] = true;
+                                rule.DirectionalBehind[rotation] = defBehind;
+                            }
+                        }
+                    }
                 }
                 else if (modDefaults != null)
                 {

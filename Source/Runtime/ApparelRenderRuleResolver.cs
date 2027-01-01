@@ -52,6 +52,11 @@ namespace Lilly.ApparelLayerManager
             return false;
         }
 
+        // Precedence, most specific first: ThingDef directional, layer directional,
+        // ThingDef common, then (extension-less apparel only) layer common. A
+        // directional layer default therefore applies to facings the ThingDef does
+        // not declare, without requiring the legacy opt-in flag; the flag parameter
+        // is retained for source compatibility and no longer changes the result.
         public static bool ResolveBehind(
             bool hasThingExtension,
             bool hasThingDirectionalOverride,
@@ -68,14 +73,9 @@ namespace Lilly.ApparelLayerManager
                 if (hasThingDirectionalOverride)
                     return thingDirectionalBehind;
 
-                // Preserve the old common ThingDef value unless the author explicitly
-                // requests that missing directional entries inherit the layer defaults.
-                if (!inheritLayerDefaultsForMissingDirections)
-                    return thingBehind;
-
                 if (hasLayerDirectionalOverride)
                     return layerDirectionalBehind;
-                return hasLayerDefault ? layerBehind : thingBehind;
+                return thingBehind;
             }
 
             if (hasLayerDirectionalOverride)
