@@ -11,6 +11,8 @@ namespace Lilly.ApparelLayerManager.Tests
         private static int Main()
         {
             TestGlobMatching();
+            TestCoverageSourceResolution();
+            TestLayerDefaultSourceResolution();
             TestCoverageContainment();
             TestRenderCenterClassification();
             TestDirectionalRenderRules();
@@ -42,6 +44,54 @@ namespace Lilly.ApparelLayerManager.Tests
             Expect(!ApparelLayerPatternMatcher.Matches("A_Overhead", "A_OverheadX"), "pattern cannot match a shorter input");
             Expect(!ApparelLayerPatternMatcher.Matches("A_Overhead", string.Empty), "empty pattern never matches");
             Expect(!ApparelLayerPatternMatcher.Matches(null, "*"), "null input never matches");
+        }
+
+        private static void TestCoverageSourceResolution()
+        {
+            Expect(ApparelRenderCoverageSourceResolver.Resolve(true, true, true)
+                == ApparelRenderCoverageSource.ThingDef,
+                "explicit ThingDef areas override layer defaults and the global fallback");
+            Expect(ApparelRenderCoverageSourceResolver.Resolve(true, false, true)
+                == ApparelRenderCoverageSource.LayerDefaults,
+                "omitted ThingDef areas inherit layer defaults even when the global fallback is enabled");
+            Expect(ApparelRenderCoverageSourceResolver.Resolve(false, false, true)
+                == ApparelRenderCoverageSource.AllAreas,
+                "the global all-area option applies when the ThingDef extension is absent");
+            Expect(ApparelRenderCoverageSourceResolver.Resolve(false, false, false)
+                == ApparelRenderCoverageSource.LayerDefaults,
+                "extension-less apparel uses layer defaults when the global option is disabled");
+        }
+
+        private static void TestLayerDefaultSourceResolution()
+        {
+            ApparelRenderArea[] areas;
+            bool behind;
+            Expect(ApparelLayerDefaultSourceResolver.TryResolve(
+                true, new[] { ApparelRenderArea.TorsoUpper }, true,
+                true, new[] { ApparelRenderArea.BackAccessory }, false,
+                out areas, out behind)
+                && areas.Length == 1 && areas[0] == ApparelRenderArea.TorsoUpper && behind,
+                "user layer overrides take priority over Def defaults");
+
+            Expect(ApparelLayerDefaultSourceResolver.TryResolve(
+                false, null, false,
+                true, new[] { ApparelRenderArea.BackAccessory }, true,
+                out areas, out behind)
+                && areas.Length == 1 && areas[0] == ApparelRenderArea.BackAccessory && behind,
+                "ApparelLayerDef extension supplies the layer default");
+
+            Expect(ApparelLayerDefaultSourceResolver.TryResolve(
+                true, Array.Empty<ApparelRenderArea>(), false,
+                true, new[] { ApparelRenderArea.BackAccessory }, true,
+                out areas, out behind)
+                && areas.Length == 0 && !behind,
+                "an explicit empty user override clears the Def-provided layer areas");
+
+            Expect(!ApparelLayerDefaultSourceResolver.TryResolve(
+                false, null, false, false, null, false,
+                out areas, out behind)
+                && areas.Length == 0 && !behind,
+                "an unconfigured layer has no default");
         }
 
         private static void TestCoverageContainment()

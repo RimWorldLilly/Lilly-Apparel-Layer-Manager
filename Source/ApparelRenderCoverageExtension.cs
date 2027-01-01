@@ -10,7 +10,9 @@ namespace Lilly.ApparelLayerManager
     public sealed class ApparelRenderCoverageExtension : DefModExtension
     {
         // Keep the field name lowercase to match the public XML schema: <areas>.
-        public List<ApparelRenderArea> areas = new List<ApparelRenderArea>();
+        // Null means omitted XML and inherits the union of all apparel layer defaults.
+        // An explicitly present empty <areas /> is an intentional no-coverage override.
+        public List<ApparelRenderArea> areas;
 
         // True places the apparel behind the pawn's matching head/body render center.
         // This common value retains the behavior of older Manager versions.

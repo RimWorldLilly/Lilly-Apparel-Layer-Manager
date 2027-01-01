@@ -78,15 +78,18 @@ namespace Lilly.ApparelLayerManager
             Dictionary<string, LayerRenderRule> layerRules =
                 new Dictionary<string, LayerRenderRule>(StringComparer.Ordinal);
 
-            Dictionary<string, ApparelLayerRenderDefault> savedDefaults =
+            Dictionary<string, ApparelLayerRenderDefault> userOverrides =
                 new Dictionary<string, ApparelLayerRenderDefault>(StringComparer.Ordinal);
             if (settings != null && settings.LayerRenderDefaults != null)
             {
                 for (int i = 0; i < settings.LayerRenderDefaults.Count; i++)
                 {
                     ApparelLayerRenderDefault entry = settings.LayerRenderDefaults[i];
-                    if (entry != null && !string.IsNullOrWhiteSpace(entry.DefName))
-                        savedDefaults[entry.DefName] = entry;
+                    if (entry != null && entry.IsUserOverride
+                        && !string.IsNullOrWhiteSpace(entry.DefName))
+                    {
+                        userOverrides[entry.DefName] = entry;
+                    }
                 }
             }
 
@@ -98,8 +101,7 @@ namespace Lilly.ApparelLayerManager
                     continue;
 
                 ApparelLayerRenderDefault saved;
-                bool hasSaved = savedDefaults.TryGetValue(layer.defName, out saved);
-                bool hasUserOverride = hasSaved && saved.IsUserOverride;
+                bool hasUserOverride = userOverrides.TryGetValue(layer.defName, out saved);
                 ApparelLayerRenderDefaultsExtension modDefaults =
                     layer.GetModExtension<ApparelLayerRenderDefaultsExtension>();
 
@@ -107,14 +109,11 @@ namespace Lilly.ApparelLayerManager
                 bool resolvedBehind;
                 bool hasResolved = ApparelLayerDefaultSourceResolver.TryResolve(
                     hasUserOverride,
-                    hasSaved ? saved.Areas : null,
+                    hasUserOverride ? saved.Areas : null,
                     hasUserOverride && saved.Behind,
                     modDefaults != null,
                     modDefaults != null ? modDefaults.areas : null,
                     modDefaults != null && modDefaults.Behind,
-                    hasSaved && !hasUserOverride,
-                    hasSaved ? saved.Areas : null,
-                    hasSaved && saved.Behind,
                     out resolvedAreas,
                     out resolvedBehind);
 
@@ -145,14 +144,6 @@ namespace Lilly.ApparelLayerManager
                 // Keep source-specific directional Behind defaults alongside the resolved
                 // common value. User-provided entries override only their own directions.
                 if (hasUserOverride)
-                {
-                    ApparelRenderDirectionSettings.CopyBehindValues(
-                        saved.BehindByRotation,
-                        rule.HasDirectionalBehind,
-                        rule.DirectionalBehind);
-                }
-                else if (hasSaved && saved.BehindByRotation != null
-                    && saved.BehindByRotation.Count > 0)
                 {
                     ApparelRenderDirectionSettings.CopyBehindValues(
                         saved.BehindByRotation,
@@ -316,8 +307,10 @@ namespace Lilly.ApparelLayerManager
         }
 
         /// <summary>
-        /// Resolves the semantic coverage set for one apparel in its existing render center.
-        /// A ThingDef extension is authoritative, even when its areas list is empty.
+        /// Resolves explicit ThingDef areas first, otherwise unions every ApparelLayerDef
+        /// default. The global all-area option applies only when the ThingDef extension is absent.
+        /// A null ThingDef areas field means omitted XML and therefore layer-default inheritance;
+        /// an empty but non-null list is an explicit no-coverage override.
         /// </summary>
         internal static HashSet<ApparelRenderArea> GetCoverageAreas(
             Apparel apparel,
@@ -329,23 +322,28 @@ namespace Lilly.ApparelLayerManager
 
             ApparelRenderCoverageExtension extension =
                 apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
-            if (extension != null)
+            RenderRuleSnapshot snapshot = Volatile.Read(ref currentSnapshot);
+            ApparelRenderCoverageSource source = ApparelRenderCoverageSourceResolver.Resolve(
+                extension != null,
+                extension != null && extension.areas != null,
+                snapshot != null && snapshot.TreatMissingExtensionAsCoveringAllAreas);
+
+            if (source == ApparelRenderCoverageSource.ThingDef)
             {
                 AddValidAreas(result, extension.areas, headRenderCenter);
                 return result;
             }
 
-            RenderRuleSnapshot snapshot = Volatile.Read(ref currentSnapshot);
-            if (snapshot == null)
-                return result;
-
-            if (snapshot.TreatMissingExtensionAsCoveringAllAreas)
+            if (source == ApparelRenderCoverageSource.AllAreas)
             {
                 ApparelRenderArea[] allAreas = headRenderCenter ? HeadAreas : BodyAreas;
                 for (int i = 0; i < allAreas.Length; i++)
                     result.Add(allAreas[i]);
                 return result;
             }
+
+            if (snapshot == null)
+                return result;
 
             List<ApparelLayerDef> layers = apparel.def.apparel.layers;
             if (layers == null)
@@ -356,12 +354,10 @@ namespace Lilly.ApparelLayerManager
                 ApparelLayerDef layer = layers[i];
                 if (layer == null)
                     continue;
-
                 LayerRenderRule rule;
                 if (snapshot.LayerRules.TryGetValue(layer.defName, out rule))
                     AddValidAreas(result, rule.Areas, headRenderCenter);
             }
-
             return result;
         }
 

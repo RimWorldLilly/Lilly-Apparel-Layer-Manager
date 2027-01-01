@@ -12,9 +12,6 @@ namespace Lilly.ApparelLayerManager
             bool hasDefExtension,
             IList<ApparelRenderArea> extensionAreas,
             bool extensionBehind,
-            bool hasBuiltInDefault,
-            IList<ApparelRenderArea> builtInAreas,
-            bool builtInBehind,
             out ApparelRenderArea[] areas,
             out bool behind)
         {
@@ -28,12 +25,6 @@ namespace Lilly.ApparelLayerManager
             {
                 areas = Normalize(extensionAreas);
                 behind = extensionBehind;
-                return true;
-            }
-            if (hasBuiltInDefault)
-            {
-                areas = Normalize(builtInAreas);
-                behind = builtInBehind;
                 return true;
             }
             areas = Array.Empty<ApparelRenderArea>();

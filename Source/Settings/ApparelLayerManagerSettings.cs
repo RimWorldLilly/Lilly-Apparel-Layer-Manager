@@ -152,24 +152,18 @@ namespace Lilly.ApparelLayerManager.Settings
 
             if (!LayerDefaultOriginsInitialized)
             {
-                // Legacy values were entered through the old settings UI. Preserve
-                // them as explicit choices before adding new mod-authored defaults.
+                // Before the source marker existed, saved entries may contain user
+                // choices. Preserve them rather than silently replacing them with Def defaults.
                 foreach (ApparelLayerRenderDefault entry in LayerRenderDefaults)
                     entry.IsUserOverride = true;
                 LayerDefaultOriginsInitialized = true;
             }
 
-            HeadAttachedLayerPatterns ??= new List<string>();
+            // DefModExtension is the source of mod defaults. Only explicit user overrides
+            // belong in ModSettings; discard old generated built-in-default records.
+            LayerRenderDefaults.RemoveAll(entry => !entry.IsUserOverride);
 
-            // Seed missing vanilla defaults on every normalization pass. Existing
-            // entries are preserved, and these records are not user overrides.
-            AddLayerRenderDefault("Middle", true,
-                ApparelRenderArea.TorsoUpper, ApparelRenderArea.TorsoLower);
-            AddLayerRenderDefault("Shell", true,
-                ApparelRenderArea.TorsoUpper, ApparelRenderArea.TorsoLower);
-            AddLayerRenderDefault("Belt", false, ApparelRenderArea.WaistAccessory);
-            AddLayerRenderDefault("Overhead", false, ApparelRenderArea.HeadTop);
-            AddLayerRenderDefault("EyeCover", false, ApparelRenderArea.Eyes);
+            HeadAttachedLayerPatterns ??= new List<string>();
 
             if (!RenderSettingsDefaultsInitialized)
             {
@@ -205,19 +199,5 @@ namespace Lilly.ApparelLayerManager.Settings
                 .ToList();
         }
 
-        private void AddLayerRenderDefault(
-            string defName,
-            bool behind,
-            params ApparelRenderArea[] areas)
-        {
-            if (LayerRenderDefaults.Any(entry =>
-                string.Equals(entry.DefName, defName, StringComparison.Ordinal)))
-                return;
-
-            ApparelLayerRenderDefault builtIn =
-                new ApparelLayerRenderDefault(defName, behind, areas);
-            builtIn.IsUserOverride = false;
-            LayerRenderDefaults.Add(builtIn);
-        }
     }
 }

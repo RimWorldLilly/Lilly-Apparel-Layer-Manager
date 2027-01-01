@@ -504,24 +504,6 @@ namespace Lilly.ApparelLayerManager.UI
                 return draft;
             }
 
-            if (saved != null && !saved.IsUserOverride)
-            {
-                draft.Configured = true;
-                draft.Behind = saved.Behind;
-                draft.SourceKey = "LillyApparelLayerManager.RuleSourceBuiltInDefault";
-                AddDraftAreas(draft, saved.Areas);
-                AddDraftBehind(draft, saved.BehindByRotation);
-                return draft;
-            }
-
-            if (TryGetBuiltInRenderDefault(defName, out bool builtInBehind,
-                out ApparelRenderArea[] builtInAreas))
-            {
-                draft.Configured = true;
-                draft.Behind = builtInBehind;
-                draft.SourceKey = "LillyApparelLayerManager.RuleSourceBuiltInDefault";
-                AddDraftAreas(draft, builtInAreas);
-            }
             return draft;
         }
 
@@ -571,32 +553,6 @@ namespace Lilly.ApparelLayerManager.UI
             foreach (ApparelRenderArea area in areas)
                 if (Enum.IsDefined(typeof(ApparelRenderArea), area))
                     draft.Areas.Add(area);
-        }
-
-        private static bool TryGetBuiltInRenderDefault(
-            string defName, out bool behind, out ApparelRenderArea[] areas)
-        {
-            behind = false;
-            areas = Array.Empty<ApparelRenderArea>();
-            switch (defName)
-            {
-                case "Middle":
-                case "Shell":
-                    behind = true;
-                    areas = new[] { ApparelRenderArea.TorsoUpper, ApparelRenderArea.TorsoLower };
-                    return true;
-                case "Belt":
-                    areas = new[] { ApparelRenderArea.WaistAccessory };
-                    return true;
-                case "Overhead":
-                    areas = new[] { ApparelRenderArea.HeadTop };
-                    return true;
-                case "EyeCover":
-                    areas = new[] { ApparelRenderArea.Eyes };
-                    return true;
-                default:
-                    return false;
-            }
         }
 
         private void DrawApparelPane(Rect rect)
