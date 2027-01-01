@@ -46,7 +46,7 @@
   <LillyApparelLayerManager.RuleSourceModDefault>이 ApparelLayerDef를 제공한 모드의 기본값입니다.</LillyApparelLayerManager.RuleSourceModDefault>
   <LillyApparelLayerManager.RuleSourceBuiltInDefault>Manager의 바닐라 레이어 기본 추천값입니다.</LillyApparelLayerManager.RuleSourceBuiltInDefault>
   <LillyApparelLayerManager.RuleSourceUnconfigured>이 레이어에 선언된 기본값이 없습니다.</LillyApparelLayerManager.RuleSourceUnconfigured>
-  <LillyApparelLayerManager.CoverageAreasIntro>체크한 영역은 이 레이어의 의류가 아래 의류를 가릴 수 있는 영역입니다. 이 체크는 이 의류 자체를 숨기지 않습니다. ThingDef에 ApparelRenderCoverageExtension.areas가 있으면 의류별 영역 설정이 우선합니다.</LillyApparelLayerManager.CoverageAreasIntro>
+  <LillyApparelLayerManager.CoverageAreasIntro>체크한 영역은 이 레이어 의류가 아래 의류를 가릴 수 있는 범위입니다. 이 체크는 의류 자체를 숨기지 않습니다.</LillyApparelLayerManager.CoverageAreasIntro>
   <LillyApparelLayerManager.BodyCoverageGroup>몸통 영역</LillyApparelLayerManager.BodyCoverageGroup>
   <LillyApparelLayerManager.HeadCoverageGroup>머리 영역</LillyApparelLayerManager.HeadCoverageGroup>
   <LillyApparelLayerManager.BehindDefault>이 레이어의 의류를 몸통/머리 뒤에 그리기</LillyApparelLayerManager.BehindDefault>

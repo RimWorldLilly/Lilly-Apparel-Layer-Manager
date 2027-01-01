@@ -46,7 +46,7 @@
   <LillyApparelLayerManager.RuleSourceModDefault>Defaults supplied by the mod that defines this ApparelLayerDef.</LillyApparelLayerManager.RuleSourceModDefault>
   <LillyApparelLayerManager.RuleSourceBuiltInDefault>Manager's built-in vanilla-layer starter defaults.</LillyApparelLayerManager.RuleSourceBuiltInDefault>
   <LillyApparelLayerManager.RuleSourceUnconfigured>No default is declared for this layer.</LillyApparelLayerManager.RuleSourceUnconfigured>
-  <LillyApparelLayerManager.CoverageAreasIntro>Checked areas describe what apparel using this layer can cover to hide lower apparel. They do not hide the apparel itself. A ThingDef ApparelRenderCoverageExtension.areas list overrides these layer defaults for that apparel.</LillyApparelLayerManager.CoverageAreasIntro>
+  <LillyApparelLayerManager.CoverageAreasIntro>Checked areas define what apparel using this layer can cover to hide lower apparel. They do not hide this apparel.</LillyApparelLayerManager.CoverageAreasIntro>
   <LillyApparelLayerManager.BodyCoverageGroup>Body areas</LillyApparelLayerManager.BodyCoverageGroup>
   <LillyApparelLayerManager.HeadCoverageGroup>Head areas</LillyApparelLayerManager.HeadCoverageGroup>
   <LillyApparelLayerManager.BehindDefault>Draw apparel from this layer behind the body/head</LillyApparelLayerManager.BehindDefault>
