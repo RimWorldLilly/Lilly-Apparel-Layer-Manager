@@ -96,8 +96,8 @@
 | DefName | 표시명 | drawOrder | 바닐라에서의 용도/점유 영역 | Manager 초기 가림 영역 | Behind 기본값 |
 |---|---|---:|---|---|---|
 | `OnSkin` | Skin | 0 | 가장 안쪽 의류 레이어. 어깨, 팔, 몸통, 다리 등에 사용되며 바지와 셔츠가 모두 사용 가능 | 미설정 | false |
-| `Middle` | Middle | 100 | 두 번째 의류 레이어. 상의와 하의 의류 모두 사용 가능 | `TorsoUpper`, `TorsoLower` | false |
-| `Shell` | Outer | 200 | 외투/갑옷 등에 쓰이는 바깥 의류 레이어. 상의와 하의 의류 모두 사용 가능 | `TorsoUpper`, `TorsoLower` | false |
+| `Middle` | Middle | 100 | 두 번째 의류 레이어. 상의와 하의 의류 모두 사용 가능 | `TorsoUpper`, `TorsoLower` | true |
+| `Shell` | Outer | 200 | 외투/갑옷 등에 쓰이는 바깥 의류 레이어. 상의와 하의 의류 모두 사용 가능 | `TorsoUpper`, `TorsoLower` | true |
 | `Belt` | Utility | 300 | 의류와 별도로 착용하는 유틸리티 슬롯. 바닐라 부위 표에서는 허리(Waist)에 대응 | `WaistAccessory` | false |
 | `Overhead` | Headgear | 400 | 모자/헬멧 등 머리 장비. Upper Head 또는 Full Head를 점유하며 귀를 포함할 수 있음 | `HeadTop` (Ears 미설정) | false |
 | `EyeCover` | Eyes | 500 | 안대 등 눈 슬롯 장비 | `Eyes` | false |
@@ -108,7 +108,7 @@
 - `Belt`는 바닐라 부위 표에서 Waist에 해당하므로 `WaistAccessory`를 초기 선택한다. 다만 모든 유틸리티 장비가 같은 그래픽 위치를 사용하는 것은 아니므로, 등 장비 등 예외는 ThingDef 확장 속성 또는 사용자 조정으로 처리한다.
 - `Overhead`는 Upper Head와 Full Head를 사용하는 머리 장비 레이어다. Full Head/Upper Head에 귀가 포함될 수 있지만 모든 모자 그래픽이 귀를 덮는 것은 아니며 레이어만으로 개별 장비를 구분할 수 없다. 따라서 안전한 기본값은 `HeadTop`만 선택하고 `Ears`는 미설정으로 둔다. 귀까지 덮는 헬멧/후드는 ThingDef 확장 속성 또는 사용자의 레이어별 설정으로 명시한다. `Eyes`는 별도의 바닐라 `EyeCover` 슬롯을 위해 여기에 포함하지 않는다.
 - `EyeCover`는 눈 슬롯이므로 `Eyes`만 초기 선택한다.
-- 모든 바닐라 레이어의 `Behind` 기본값은 false다. `Belt`가 유틸리티 슬롯이라는 사실만으로 모든 항목을 등 뒤에 그려야 한다고 단정할 수 없으며, 머리 뒤 장식도 바닐라 레이어 종류만으로 판정할 수 없다.
+- `OnSkin`, `Belt`, `Overhead`, `EyeCover`의 `Behind` 기본값은 false다. `Middle`과 `Shell`은 사용자가 몸통 뒤쪽 렌더링 대상으로 지정했으므로 `Behind=true`로 시작한다. 이 두 레이어는 가림 영역(TorsoUpper/TorsoLower)과 무관하게 몸통 렌더 중심 뒤쪽에 배치된다.
 - 이 값들은 최초 설치 시 사용할 시작 프리셋이다. 사용자가 Mod Options에서 변경할 수 있으며 XML `ApparelRenderCoverageExtension`이 있는 ThingDef의 설정을 덮어쓰지 않는다.
 - 미설정 레이어는 가림 영역이 없는 상태로 취급한다. 전역 'Extension 없는 의류 전체 가림' 옵션을 켜면 이 기본 영역 값과 무관하게 해당 머리/몸통 좌표 영역 전체를 가리는 별도 규칙이 적용된다.
 
@@ -273,7 +273,8 @@ RimWorld의 drawOrder 오름차순 목록 정렬만으로 화면 앞/뒤 방향�
   - 바닐라 Belt: WaistAccessory
   - 바닐라 Overhead: HeadTop (Ears 미설정)
   - 바닐라 EyeCover: Eyes
-  - 모든 바닐라 ApparelLayerDef Behind: false
+  - 바닐라 OnSkin / Belt / Overhead / EyeCover Behind: false
+  - 바닐라 Middle / Shell Behind: true
   - 그 외 모드 추가 레이어: 미설정(가림 영역 없음), Behind=false
 - 기존 drawOrder 저장 데이터는 마이그레이션 없이 유지한다.
 
