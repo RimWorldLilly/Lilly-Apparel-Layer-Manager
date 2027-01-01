@@ -11,6 +11,7 @@ v1.0.19
 - [빌드] GitHub Actions에서 컴파일한 DLL을 Assemblies 폴더에 커밋
 
 Unreleased
+- [빌드 검증] 단계 3 Mod Options 설정 메인 화면 및 두 편집창의 C# 컴파일과 Assemblies DLL 생성·커밋을 GitHub Actions에서 확인. 실제 게임 내 화면 배치와 조작 검증은 미실행.
 - [수정/빌드] HeadAttachedLayerPatternsWindow에 RimWorld 네임스페이스를 추가해 MessageTypeDefOf 참조를 해결.
 - [수정/UI] 레이어 기본값 편집창의 그룹 제목 색상 참조를 RimWorld 1.7의 ColoredText.SubtleGrayColor로 정정하고 사용하지 않는 필드를 제거.
 - [UI] Mod Options를 레이어 순서 / 렌더링 기본 동작 / 머리 레이어 판정의 세 구역으로 구성하고, ApparelLayerDef별 영역·Behind 편집창과 커스텀 머리 레이어 패턴 편집창을 추가. 한/영 번역을 보완했으며 렌더링 효과는 후속 단계로 명시.
