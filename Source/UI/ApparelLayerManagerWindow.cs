@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Lilly.ApparelLayerManager.Runtime;
+using Lilly.ApparelLayerManager.Settings;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -15,6 +16,8 @@ namespace Lilly.ApparelLayerManager.UI
         private const string CoreModKey = "__CORE_APPAREL_LAYER_MOD__";
         private const float ModPaneWidth = 205f;
         private const float LayerPaneWidth = 292f;
+        private const float RenderPaneWidth = 430f;
+        private const float AreaRowHeight = 31f;
         private const float PaneGap = 7f;
         private const float SearchHeight = 24f;
         private const float ModRowHeight = 28f;
@@ -36,12 +39,45 @@ namespace Lilly.ApparelLayerManager.UI
         private Vector2 modScroll;
         private Vector2 layerScroll;
         private Vector2 apparelScroll;
+        private Vector2 renderDefaultsScroll;
+        private readonly Dictionary<string, RuleDraft> renderRuleDrafts =
+            new Dictionary<string, RuleDraft>(StringComparer.Ordinal);
+        private readonly HashSet<string> dirtyRenderRuleDefNames =
+            new HashSet<string>(StringComparer.Ordinal);
+
+        private static readonly ApparelRenderArea[] BodyAreas =
+        {
+            ApparelRenderArea.TorsoUpper,
+            ApparelRenderArea.TorsoLower,
+            ApparelRenderArea.ChestAccessory,
+            ApparelRenderArea.WaistAccessory,
+            ApparelRenderArea.BackAccessory
+        };
+
+        private static readonly ApparelRenderArea[] HeadAreas =
+        {
+            ApparelRenderArea.Eyes,
+            ApparelRenderArea.Ears,
+            ApparelRenderArea.HeadTop
+        };
 
         private sealed class ModLayerGroup
         {
             public string Key;
             public string Name;
             public readonly List<ApparelLayerDef> Layers = new List<ApparelLayerDef>();
+        }
+
+        private sealed class RuleDraft
+        {
+            public bool Configured;
+            public bool HasUserOverride;
+            public bool RemoveUserOverride;
+            public bool Behind;
+            public readonly bool?[] DirectionalBehind = new bool?[4];
+            public string SourceKey = "LillyApparelLayerManager.RuleSourceUnconfigured";
+            public readonly HashSet<ApparelRenderArea> Areas =
+                new HashSet<ApparelRenderArea>();
         }
 
         public ApparelLayerManagerWindow(ApparelLayerManagerMod mod)
@@ -58,6 +94,7 @@ namespace Lilly.ApparelLayerManager.UI
             BuildLayerIndex();
             BuildApparelIndex();
             LoadInputBuffers();
+            LoadRenderDrafts();
         }
 
         public override Vector2 InitialSize => new Vector2(
@@ -74,12 +111,17 @@ namespace Lilly.ApparelLayerManager.UI
             DrawToolbar(new Rect(content.x, content.y, content.width, toolbarHeight));
             float y = content.y + toolbarHeight + 7f;
             float height = content.yMax - y;
-            float rightX = content.x + ModPaneWidth + PaneGap + LayerPaneWidth + PaneGap;
-            Rect modPane = new Rect(content.x, y, ModPaneWidth, height);
-            Rect layerPane = new Rect(modPane.xMax + PaneGap, y, LayerPaneWidth, height);
-            Rect apparelPane = new Rect(layerPane.xMax + PaneGap, y, content.xMax - rightX, height);
+            float modWidth = Mathf.Min(ModPaneWidth, content.width * 0.18f);
+            float layerWidth = Mathf.Min(LayerPaneWidth, content.width * 0.25f);
+            float renderWidth = Mathf.Min(RenderPaneWidth, content.width * 0.31f);
+            Rect modPane = new Rect(content.x, y, modWidth, height);
+            Rect layerPane = new Rect(modPane.xMax + PaneGap, y, layerWidth, height);
+            Rect renderPane = new Rect(layerPane.xMax + PaneGap, y, renderWidth, height);
+            Rect apparelPane = new Rect(renderPane.xMax + PaneGap, y,
+                content.xMax - renderPane.xMax - PaneGap, height);
             DrawModPane(modPane);
             DrawLayerPane(layerPane);
+            DrawRenderDefaultsPane(renderPane);
             DrawApparelPane(apparelPane);
         }
 
@@ -107,7 +149,7 @@ namespace Lilly.ApparelLayerManager.UI
 
             Rect discard = new Rect(reset.xMax + gap, rect.y, discardWidth, buttonHeight);
             if (Widgets.ButtonText(discard, "LillyApparelLayerManager.DiscardChanges".Translate()))
-                LoadInputBuffers();
+                DiscardPendingChanges();
 
             Text.Font = GameFont.Tiny;
             Widgets.Label(new Rect(titleRect.x, rect.y + buttonHeight, titleRect.width, 18f),
@@ -198,6 +240,7 @@ namespace Lilly.ApparelLayerManager.UI
                 {
                     selectedLayerDefName = layer.defName;
                     apparelScroll = Vector2.zero;
+                    renderDefaultsScroll = Vector2.zero;
                 }
                 TooltipHandler.TipRegion(row,
                     layer.LabelCap + "\nDefName: " + layer.defName);
@@ -205,6 +248,355 @@ namespace Lilly.ApparelLayerManager.UI
             if (visible.Count == 0)
                 Widgets.Label(new Rect(6f, 6f, viewWidth - 12f, 30f), "LillyApparelLayerManager.NoLayers".Translate());
             Widgets.EndScrollView();
+        }
+
+
+        private void DrawRenderDefaultsPane(Rect rect)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(6f);
+            const float headerHeight = 44f;
+            const float removeWidth = 108f;
+
+            Rect title = new Rect(inner.x, inner.y, inner.width - removeWidth - 6f, 24f);
+            Widgets.Label(title, "LillyApparelLayerManager.RenderingDefaultsPaneTitle".Translate());
+            ApparelLayerDef layer = GetSelectedLayer();
+            RuleDraft draft = layer == null ? null : GetRenderDraft(layer.defName);
+
+            Rect remove = new Rect(inner.xMax - removeWidth, inner.y, removeWidth, 26f);
+            bool canRemove = draft != null && draft.HasUserOverride && !draft.RemoveUserOverride;
+            if (Widgets.ButtonText(remove,
+                "LillyApparelLayerManager.RemoveRule".Translate(), true, true, canRemove))
+                RemoveSelectedRenderRule();
+            TooltipHandler.TipRegion(remove,
+                "LillyApparelLayerManager.RemoveRuleTooltip".Translate());
+
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(inner.x, inner.y + 25f, inner.width, 18f),
+                "LillyApparelLayerManager.RenderDefaultsApplyHint".Translate());
+            Text.Font = GameFont.Small;
+
+            Rect editor = new Rect(inner.x, inner.y + headerHeight,
+                inner.width, Mathf.Max(1f, inner.height - headerHeight));
+            if (layer == null)
+            {
+                Widgets.Label(new Rect(editor.x + 6f, editor.y + 6f, editor.width - 12f, 42f),
+                    "LillyApparelLayerManager.SelectLayerForDefaults".Translate());
+                return;
+            }
+
+            const float editorContentHeight = 700f;
+            float viewWidth = Mathf.Max(1f, editor.width - 18f);
+            Rect viewRect = new Rect(0f, 0f, viewWidth, Mathf.Max(editor.height, editorContentHeight));
+            Widgets.BeginScrollView(editor, ref renderDefaultsScroll, viewRect);
+            DrawRenderRuleEditorContent(
+                new Rect(0f, 0f, viewRect.width, editorContentHeight), layer, draft);
+            Widgets.EndScrollView();
+        }
+
+        private void DrawRenderRuleEditorContent(Rect rect, ApparelLayerDef layer, RuleDraft draft)
+        {
+            Rect inner = rect.ContractedBy(8f);
+            float y = inner.y;
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 28f), layer.LabelCap.ToString());
+            Text.Font = GameFont.Small;
+            y += 28f;
+
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 20f),
+                "LillyApparelLayerManager.LayerIdentity".Translate(layer.defName, ModName(layer.modContentPack)));
+            Text.Font = GameFont.Small;
+            y += 24f;
+
+            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), draft.SourceKey.Translate());
+            y += 26f;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
+                "LillyApparelLayerManager.CoverageAreasIntro".Translate());
+            y += 24f;
+
+            Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
+                "LillyApparelLayerManager.BodyCoverageGroup".Translate());
+            y += 24f;
+            foreach (ApparelRenderArea area in BodyAreas)
+                DrawRenderAreaCheckbox(inner, ref y, layer.defName, draft, area);
+
+            y += 4f;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 24f),
+                "LillyApparelLayerManager.HeadCoverageGroup".Translate());
+            y += 24f;
+            foreach (ApparelRenderArea area in HeadAreas)
+                DrawRenderAreaCheckbox(inner, ref y, layer.defName, draft, area);
+
+            y += 4f;
+            bool nextBehind = SettingsCheckboxRow.Draw(
+                new Rect(inner.x, y, inner.width, AreaRowHeight),
+                "LillyApparelLayerManager.BehindDefault".Translate(),
+                draft.Behind,
+                "LillyApparelLayerManager.BehindDefaultTooltip".Translate());
+            if (nextBehind != draft.Behind)
+            {
+                draft.Behind = nextBehind;
+                MarkRenderRuleDirty(layer.defName, draft);
+            }
+
+            y += AreaRowHeight + 4f;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 22f),
+                "LillyApparelLayerManager.DirectionBehindGroup".Translate());
+            y += 24f;
+            for (int i = 0; i < 4; i++)
+                DrawDirectionalBehindRow(inner, ref y, layer.defName, draft, i);
+
+            Widgets.Label(new Rect(inner.x, y + 4f, inner.width, 42f),
+                "LillyApparelLayerManager.LayerRuleScopeNote".Translate());
+        }
+
+        private void DrawDirectionalBehindRow(Rect inner, ref float y,
+            string defName, RuleDraft draft, int rotationIndex)
+        {
+            string[] rotationKeys = { "RotationNorth", "RotationEast", "RotationSouth", "RotationWest" };
+            bool? current = draft.DirectionalBehind[rotationIndex];
+            string valueKey = !current.HasValue ? "DirectionalBehindInherit"
+                : current.Value ? "DirectionalBehindEnabled" : "DirectionalBehindDisabled";
+            Rect row = new Rect(inner.x, y, inner.width, AreaRowHeight);
+            float labelWidth = inner.width * 0.52f;
+            Widgets.Label(new Rect(row.x, row.y + 3f, labelWidth - 6f, row.height - 6f),
+                ("LillyApparelLayerManager." + rotationKeys[rotationIndex]).Translate());
+            string buttonText = ("LillyApparelLayerManager." + valueKey).Translate();
+            TooltipHandler.TipRegion(new Rect(inner.x, y, inner.width, AreaRowHeight),
+                "LillyApparelLayerManager.DirectionalBehindTooltip".Translate());
+            if (Widgets.ButtonText(new Rect(row.x + labelWidth, row.y + 1f,
+                inner.width - labelWidth, row.height - 2f), buttonText))
+            {
+                draft.DirectionalBehind[rotationIndex] =
+                    !current.HasValue ? (bool?)true : current.Value ? (bool?)false : null;
+                MarkRenderRuleDirty(defName, draft);
+            }
+            y += AreaRowHeight;
+        }
+
+        private void DrawRenderAreaCheckbox(Rect inner, ref float y,
+            string defName, RuleDraft draft, ApparelRenderArea area)
+        {
+            bool current = draft.Areas.Contains(area);
+            bool next = SettingsCheckboxRow.Draw(
+                new Rect(inner.x, y, inner.width, AreaRowHeight),
+                ("LillyApparelLayerManager.Area." + area).Translate(),
+                current,
+                ("LillyApparelLayerManager.AreaTooltip." + area).Translate());
+            if (next != current)
+            {
+                if (next) draft.Areas.Add(area);
+                else draft.Areas.Remove(area);
+                MarkRenderRuleDirty(defName, draft);
+            }
+            y += AreaRowHeight;
+        }
+
+        private void MarkRenderRuleDirty(string defName, RuleDraft draft)
+        {
+            draft.Configured = true;
+            draft.HasUserOverride = true;
+            draft.RemoveUserOverride = false;
+            draft.SourceKey = "LillyApparelLayerManager.RuleSourceUserOverride";
+            dirtyRenderRuleDefNames.Add(defName);
+        }
+
+        private void RemoveSelectedRenderRule()
+        {
+            if (string.IsNullOrEmpty(selectedLayerDefName))
+                return;
+            RuleDraft current = GetRenderDraft(selectedLayerDefName);
+            if (!current.HasUserOverride || current.RemoveUserOverride)
+                return;
+            RuleDraft defaults = CreateRenderDraft(selectedLayerDefName, true);
+            defaults.RemoveUserOverride = true;
+            renderRuleDrafts[selectedLayerDefName] = defaults;
+            dirtyRenderRuleDefNames.Add(selectedLayerDefName);
+        }
+
+        private int SaveRenderRules()
+        {
+            if (dirtyRenderRuleDefNames.Count == 0)
+                return 0;
+            int count = dirtyRenderRuleDefNames.Count;
+            mod.Settings.LayerRenderDefaults ??= new List<ApparelLayerRenderDefault>();
+            foreach (string defName in dirtyRenderRuleDefNames)
+            {
+                RuleDraft draft = GetRenderDraft(defName);
+                int index = mod.Settings.LayerRenderDefaults.FindIndex(entry =>
+                    entry != null && string.Equals(entry.DefName, defName, StringComparison.Ordinal));
+                if (draft.RemoveUserOverride)
+                {
+                    if (index >= 0 && mod.Settings.LayerRenderDefaults[index].IsUserOverride)
+                        mod.Settings.LayerRenderDefaults.RemoveAt(index);
+                    continue;
+                }
+                if (!draft.Configured || !draft.HasUserOverride)
+                    continue;
+                List<ApparelRenderArea> areas = draft.Areas.OrderBy(area => (int)area).ToList();
+                if (index >= 0)
+                {
+                    ApparelLayerRenderDefault existing = mod.Settings.LayerRenderDefaults[index];
+                    existing.Areas = areas;
+                    existing.Behind = draft.Behind;
+                    existing.BehindByRotation = BuildDirectionalBehindEntries(draft);
+                    existing.IsUserOverride = true;
+                }
+                else
+                {
+                    mod.Settings.LayerRenderDefaults.Add(
+                        new ApparelLayerRenderDefault(defName, draft.Behind, areas.ToArray())
+                        {
+                            BehindByRotation = BuildDirectionalBehindEntries(draft)
+                        });
+                }
+            }
+            return count;
+        }
+
+        private void LoadRenderDrafts()
+        {
+            renderRuleDrafts.Clear();
+            dirtyRenderRuleDefNames.Clear();
+            foreach (ApparelLayerDef layer in allLayers)
+                renderRuleDrafts[layer.defName] = CreateRenderDraft(layer.defName);
+        }
+
+        private RuleDraft GetRenderDraft(string defName)
+        {
+            if (!renderRuleDrafts.TryGetValue(defName, out RuleDraft draft))
+            {
+                draft = CreateRenderDraft(defName);
+                renderRuleDrafts[defName] = draft;
+            }
+            return draft;
+        }
+
+        private RuleDraft CreateRenderDraft(string defName, bool ignoreUserOverride = false)
+        {
+            ApparelLayerRenderDefault saved = mod.Settings.LayerRenderDefaults.FirstOrDefault(entry =>
+                entry != null && string.Equals(entry.DefName, defName, StringComparison.Ordinal));
+            ApparelLayerDef layer = allLayers.FirstOrDefault(entry =>
+                string.Equals(entry.defName, defName, StringComparison.Ordinal));
+            RuleDraft draft = new RuleDraft();
+
+            if (!ignoreUserOverride && saved != null && saved.IsUserOverride)
+            {
+                draft.Configured = true;
+                draft.HasUserOverride = true;
+                draft.Behind = saved.Behind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceUserOverride";
+                AddDraftAreas(draft, saved.Areas);
+                AddDraftBehind(draft, saved.BehindByRotation);
+                return draft;
+            }
+
+            ApparelLayerRenderDefaultsExtension modDefaults =
+                layer != null ? layer.GetModExtension<ApparelLayerRenderDefaultsExtension>() : null;
+            if (modDefaults != null)
+            {
+                draft.Configured = true;
+                draft.Behind = modDefaults.Behind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceModDefault";
+                AddDraftAreas(draft, modDefaults.areas);
+                AddDraftBehind(draft, modDefaults.behindByRotation);
+                return draft;
+            }
+
+            if (saved != null && !saved.IsUserOverride)
+            {
+                draft.Configured = true;
+                draft.Behind = saved.Behind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceBuiltInDefault";
+                AddDraftAreas(draft, saved.Areas);
+                AddDraftBehind(draft, saved.BehindByRotation);
+                return draft;
+            }
+
+            if (TryGetBuiltInRenderDefault(defName, out bool builtInBehind,
+                out ApparelRenderArea[] builtInAreas))
+            {
+                draft.Configured = true;
+                draft.Behind = builtInBehind;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceBuiltInDefault";
+                AddDraftAreas(draft, builtInAreas);
+            }
+            return draft;
+        }
+
+        private static void AddDraftBehind(
+            RuleDraft draft, IEnumerable<ApparelRenderBehindByRotation> entries)
+        {
+            if (entries == null) return;
+            foreach (ApparelRenderBehindByRotation entry in entries)
+            {
+                if (entry == null) continue;
+                int index = ApparelRenderDirectionSettings.RotationIndex(entry.rotation);
+                if (index >= 0 && index < draft.DirectionalBehind.Length)
+                    draft.DirectionalBehind[index] = entry.behind;
+            }
+        }
+
+        private static List<ApparelRenderBehindByRotation> BuildDirectionalBehindEntries(RuleDraft draft)
+        {
+            List<ApparelRenderBehindByRotation> result = new List<ApparelRenderBehindByRotation>();
+            for (int i = 0; i < draft.DirectionalBehind.Length; i++)
+            {
+                if (!draft.DirectionalBehind[i].HasValue) continue;
+                result.Add(new ApparelRenderBehindByRotation
+                {
+                    rotation = RotationFromIndex(i),
+                    behind = draft.DirectionalBehind[i].Value
+                });
+            }
+            return result;
+        }
+
+        private static Rot4 RotationFromIndex(int index)
+        {
+            switch (index)
+            {
+                case 0: return Rot4.North;
+                case 1: return Rot4.East;
+                case 2: return Rot4.South;
+                case 3: return Rot4.West;
+                default: return Rot4.North;
+            }
+        }
+
+        private static void AddDraftAreas(RuleDraft draft, IEnumerable<ApparelRenderArea> areas)
+        {
+            if (areas == null) return;
+            foreach (ApparelRenderArea area in areas)
+                if (Enum.IsDefined(typeof(ApparelRenderArea), area))
+                    draft.Areas.Add(area);
+        }
+
+        private static bool TryGetBuiltInRenderDefault(
+            string defName, out bool behind, out ApparelRenderArea[] areas)
+        {
+            behind = false;
+            areas = Array.Empty<ApparelRenderArea>();
+            switch (defName)
+            {
+                case "Middle":
+                case "Shell":
+                    behind = true;
+                    areas = new[] { ApparelRenderArea.TorsoUpper, ApparelRenderArea.TorsoLower };
+                    return true;
+                case "Belt":
+                    areas = new[] { ApparelRenderArea.WaistAccessory };
+                    return true;
+                case "Overhead":
+                    areas = new[] { ApparelRenderArea.HeadTop };
+                    return true;
+                case "EyeCover":
+                    areas = new[] { ApparelRenderArea.Eyes };
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private void DrawApparelPane(Rect rect)
@@ -376,12 +768,18 @@ namespace Lilly.ApparelLayerManager.UI
 
         private int CountPendingChanges()
         {
-            int count = 0;
+            int count = dirtyRenderRuleDefNames.Count;
             foreach (ApparelLayerDef layer in allLayers)
                 if (!inputBuffers.TryGetValue(layer.defName, out string text)
                     || !int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
                     || value != layer.drawOrder) count++;
             return count;
+        }
+
+        private void DiscardPendingChanges()
+        {
+            LoadInputBuffers();
+            LoadRenderDrafts();
         }
 
         private void ApplyWorkingValues()
@@ -398,11 +796,20 @@ namespace Lilly.ApparelLayerManager.UI
                 }
                 values[layer.defName] = value;
             }
+
             int changed = ApparelLayerOrderController.SaveAndApply(mod.Settings, values);
+            int renderRulesChanged = SaveRenderRules();
+            mod.Settings.EnsureDefaults();
             mod.WriteSettings();
+            if (renderRulesChanged > 0)
+                ApparelRenderCoverageUtility.NotifyRenderingRulesChanged();
+
             LoadInputBuffers();
-            Messages.Message("LillyApparelLayerManager.AppliedCount".Translate(changed),
-                MessageTypeDefOf.PositiveEvent, false);
+            LoadRenderDrafts();
+            Messages.Message(
+                "LillyApparelLayerManager.AppliedCountWithRules".Translate(changed, renderRulesChanged),
+                MessageTypeDefOf.PositiveEvent,
+                false);
         }
 
         private void ResetAllSettings()

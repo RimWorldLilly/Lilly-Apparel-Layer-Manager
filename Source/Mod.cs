@@ -92,12 +92,10 @@ namespace Lilly.ApparelLayerManager
                 "LillyApparelLayerManager.LayerOrderDescription".Translate());
             y += 40f;
 
-            DrawSectionHeader(
-                inRect, ref y,
-                "LillyApparelLayerManager.RenderingDefaultsSection".Translate(),
-                "LillyApparelLayerManager.EditLayerDefaults".Translate(),
-                buttonWidth, buttonHeight,
-                () => Find.WindowStack.Add(new ApparelLayerRenderDefaultsWindow(this)));
+            Widgets.Label(
+                new Rect(inRect.x, y, inRect.width, sectionHeaderHeight),
+                "LillyApparelLayerManager.RenderingDefaultsSection".Translate());
+            y += sectionHeaderHeight + gap;
 
             bool oldGlobalCoverage = Settings.TreatApparelWithoutExtensionAsCoveringAllAreas;
             bool newGlobalCoverage = SettingsCheckboxRow.Draw(
