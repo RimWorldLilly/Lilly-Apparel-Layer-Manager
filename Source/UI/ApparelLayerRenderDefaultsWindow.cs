@@ -50,6 +50,7 @@ namespace Lilly.ApparelLayerManager.UI
             public bool HasUserOverride;
             public bool RemoveUserOverride;
             public bool Behind;
+            public readonly bool?[] DirectionalBehind = new bool?[4];
             public string SourceKey = "LillyApparelLayerManager.RuleSourceUnconfigured";
             public readonly HashSet<ApparelRenderArea> Areas =
                 new HashSet<ApparelRenderArea>();
@@ -280,9 +281,60 @@ namespace Lilly.ApparelLayerManager.UI
                 dirtyDefNames.Add(layer.defName);
             }
 
+            y += AreaRowHeight + 4f;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 22f),
+                "LillyApparelLayerManager.DirectionBehindGroup".Translate());
+            y += 24f;
+            for (int i = 0; i < 4; i++)
+                DrawDirectionalBehindRow(inner, ref y, layer.defName, draft, i);
+
             Widgets.Label(
-                new Rect(inner.x, y + AreaRowHeight + 8f, inner.width, 42f),
+                new Rect(inner.x, y + 4f, inner.width, 42f),
                 "LillyApparelLayerManager.LayerRuleScopeNote".Translate());
+        }
+
+        private void DrawDirectionalBehindRow(
+            Rect inner,
+            ref float y,
+            string defName,
+            RuleDraft draft,
+            int rotationIndex)
+        {
+            string[] rotationKeys =
+            {
+                "RotationNorth", "RotationEast", "RotationSouth", "RotationWest"
+            };
+            bool? current = draft.DirectionalBehind[rotationIndex];
+            string valueKey = !current.HasValue
+                ? "DirectionalBehindInherit"
+                : current.Value
+                    ? "DirectionalBehindEnabled"
+                    : "DirectionalBehindDisabled";
+
+            Rect row = new Rect(inner.x, y, inner.width, AreaRowHeight);
+            float labelWidth = inner.width * 0.52f;
+            Widgets.Label(
+                new Rect(row.x, row.y + 3f, labelWidth - 6f, row.height - 6f),
+                ("LillyApparelLayerManager." + rotationKeys[rotationIndex]).Translate());
+
+            string buttonText = ("LillyApparelLayerManager." + valueKey).Translate();
+            if (Widgets.ButtonText(
+                new Rect(row.x + labelWidth, row.y + 1f,
+                    inner.width - labelWidth, row.height - 2f),
+                buttonText))
+            {
+                // Cycle: inherit -> behind -> normal -> inherit.
+                draft.DirectionalBehind[rotationIndex] =
+                    !current.HasValue ? (bool?)true
+                    : current.Value ? (bool?)false : null;
+                draft.Configured = true;
+                draft.HasUserOverride = true;
+                draft.RemoveUserOverride = false;
+                draft.SourceKey = "LillyApparelLayerManager.RuleSourceUserOverride";
+                dirtyDefNames.Add(defName);
+            }
+
+            y += AreaRowHeight;
         }
 
         private void DrawAreaCheckbox(
@@ -379,12 +431,16 @@ namespace Lilly.ApparelLayerManager.UI
                     ApparelLayerRenderDefault existing = mod.Settings.LayerRenderDefaults[index];
                     existing.Areas = areas;
                     existing.Behind = draft.Behind;
+                    existing.BehindByRotation = BuildDirectionalBehindEntries(draft);
                     existing.IsUserOverride = true;
                 }
                 else
                 {
                     mod.Settings.LayerRenderDefaults.Add(
-                        new ApparelLayerRenderDefault(defName, draft.Behind, areas.ToArray()));
+                        new ApparelLayerRenderDefault(defName, draft.Behind, areas.ToArray())
+                        {
+                            BehindByRotation = BuildDirectionalBehindEntries(draft)
+                        });
                 }
             }
 
@@ -428,6 +484,7 @@ namespace Lilly.ApparelLayerManager.UI
                 draft.Behind = saved.Behind;
                 draft.SourceKey = "LillyApparelLayerManager.RuleSourceUserOverride";
                 AddDraftAreas(draft, saved.Areas);
+                AddDraftBehind(draft, saved.BehindByRotation);
                 return draft;
             }
 
@@ -439,6 +496,7 @@ namespace Lilly.ApparelLayerManager.UI
                 draft.Behind = modDefaults.Behind;
                 draft.SourceKey = "LillyApparelLayerManager.RuleSourceModDefault";
                 AddDraftAreas(draft, modDefaults.areas);
+                AddDraftBehind(draft, modDefaults.behindByRotation);
                 return draft;
             }
 
@@ -448,6 +506,7 @@ namespace Lilly.ApparelLayerManager.UI
                 draft.Behind = saved.Behind;
                 draft.SourceKey = "LillyApparelLayerManager.RuleSourceBuiltInDefault";
                 AddDraftAreas(draft, saved.Areas);
+                AddDraftBehind(draft, saved.BehindByRotation);
                 return draft;
             }
 
@@ -462,6 +521,55 @@ namespace Lilly.ApparelLayerManager.UI
             }
 
             return draft;
+        }
+
+        private static void AddDraftBehind(
+            RuleDraft draft,
+            IEnumerable<ApparelRenderBehindByRotation> entries)
+        {
+            if (entries == null)
+                return;
+
+            foreach (ApparelRenderBehindByRotation entry in entries)
+            {
+                if (entry == null)
+                    continue;
+
+                int index = ApparelRenderDirectionSettings.RotationIndex(entry.rotation);
+                if (index >= 0 && index < draft.DirectionalBehind.Length)
+                    draft.DirectionalBehind[index] = entry.behind;
+            }
+        }
+
+        private static List<ApparelRenderBehindByRotation> BuildDirectionalBehindEntries(
+            RuleDraft draft)
+        {
+            List<ApparelRenderBehindByRotation> result =
+                new List<ApparelRenderBehindByRotation>();
+            for (int i = 0; i < draft.DirectionalBehind.Length; i++)
+            {
+                if (!draft.DirectionalBehind[i].HasValue)
+                    continue;
+
+                result.Add(new ApparelRenderBehindByRotation
+                {
+                    rotation = RotationFromIndex(i),
+                    behind = draft.DirectionalBehind[i].Value
+                });
+            }
+            return result;
+        }
+
+        private static Rot4 RotationFromIndex(int index)
+        {
+            switch (index)
+            {
+                case 0: return Rot4.North;
+                case 1: return Rot4.East;
+                case 2: return Rot4.South;
+                case 3: return Rot4.West;
+                default: return Rot4.North;
+            }
         }
 
         private static void AddDraftAreas(RuleDraft draft, IEnumerable<ApparelRenderArea> areas)

@@ -195,21 +195,39 @@ namespace Lilly.ApparelLayerManager
         }
     }
 
-    public sealed class ApparelRenderOrderByRotation
+    public sealed class ApparelRenderOrderByRotation : IExposable
     {
         public Rot4 rotation = Rot4.North;
         public int order = ApparelRenderOrderUtility.Unset;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref rotation, "rotation", Rot4.North);
+            Scribe_Values.Look(ref order, "order", ApparelRenderOrderUtility.Unset);
+        }
     }
 
-    public sealed class ApparelRenderBehindByRotation
+    public sealed class ApparelRenderBehindByRotation : IExposable
     {
         public Rot4 rotation = Rot4.North;
         public bool behind;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref rotation, "rotation", Rot4.North);
+            Scribe_Values.Look(ref behind, "behind", false);
+        }
     }
 
-    public sealed class ApparelRenderVisibilityByRotation
+    public sealed class ApparelRenderVisibilityByRotation : IExposable
     {
         public Rot4 rotation = Rot4.North;
         public bool visible = true;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref rotation, "rotation", Rot4.North);
+            Scribe_Values.Look(ref visible, "visible", true);
+        }
     }
 }

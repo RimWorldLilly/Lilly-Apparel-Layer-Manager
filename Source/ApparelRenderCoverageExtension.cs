@@ -21,11 +21,11 @@ namespace Lilly.ApparelLayerManager
         public List<ApparelRenderOrderByRotation> renderOrderByRotation =
             new List<ApparelRenderOrderByRotation>();
 
-        // When directional entries are present, missing directions use Behind unless
-        // inheritLayerBehindDefaultsForMissingRotations is enabled.
+        // Explicit directions override Behind. Missing directions retain the common
+        // ThingDef Behind value unless layer-default inheritance is explicitly enabled.
         public List<ApparelRenderBehindByRotation> behindByRotation =
             new List<ApparelRenderBehindByRotation>();
-        public bool inheritLayerBehindDefaultsForMissingRotations = true;
+        public bool inheritLayerBehindDefaultsForMissingRotations;
 
         // An explicit entry can hide this apparel in one facing. Missing entries inherit
         // the ApparelLayerDef visibility default, or remain visible when no default exists.

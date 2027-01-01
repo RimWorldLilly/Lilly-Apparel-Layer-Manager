@@ -30,6 +30,8 @@ namespace Lilly.ApparelLayerManager.Settings
         public string DefName;
         public List<ApparelRenderArea> Areas = new List<ApparelRenderArea>();
         public bool Behind;
+        public List<ApparelRenderBehindByRotation> BehindByRotation =
+            new List<ApparelRenderBehindByRotation>();
         public bool IsUserOverride;
 
         public ApparelLayerRenderDefault() { }
@@ -52,6 +54,8 @@ namespace Lilly.ApparelLayerManager.Settings
             Scribe_Values.Look(ref DefName, "defName", string.Empty);
             Scribe_Collections.Look(ref Areas, "areas", LookMode.Value);
             Scribe_Values.Look(ref Behind, "behind", false);
+            Scribe_Collections.Look(
+                ref BehindByRotation, "behindByRotation", LookMode.Deep);
             Scribe_Values.Look(ref IsUserOverride, "isUserOverride", false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -62,6 +66,14 @@ namespace Lilly.ApparelLayerManager.Settings
         {
             DefName ??= string.Empty;
             Areas ??= new List<ApparelRenderArea>();
+            BehindByRotation ??= new List<ApparelRenderBehindByRotation>();
+            BehindByRotation.RemoveAll(entry =>
+                entry == null || ApparelRenderDirectionSettings.RotationIndex(entry.rotation) < 0);
+            BehindByRotation = BehindByRotation
+                .GroupBy(entry => entry.rotation.AsInt)
+                .Select(group => group.Last())
+                .OrderBy(entry => entry.rotation.AsInt)
+                .ToList();
             Areas = Areas
                 .Where(area => Enum.IsDefined(typeof(ApparelRenderArea), area))
                 .Distinct()

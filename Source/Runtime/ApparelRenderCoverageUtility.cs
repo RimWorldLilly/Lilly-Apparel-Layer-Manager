@@ -141,9 +141,24 @@ namespace Lilly.ApparelLayerManager
                         rule.HasDirectionalVisibility,
                         rule.DirectionalVisibility);
 
-                    // A Manager layer-level user override is intentionally common to all
-                    // facings and takes precedence over mod-authored directional Behind defaults.
-                    if (!hasUserOverride)
+                    // Keep the source-specific directional defaults alongside the resolved
+                    // common value. A user directional override replaces matching directions.
+                    if (hasUserOverride)
+                    {
+                        ApparelRenderDirectionSettings.CopyBehindValues(
+                            saved.BehindByRotation,
+                            rule.HasDirectionalBehind,
+                            rule.DirectionalBehind);
+                    }
+                    else if (hasSaved && saved.BehindByRotation != null
+                        && saved.BehindByRotation.Count > 0)
+                    {
+                        ApparelRenderDirectionSettings.CopyBehindValues(
+                            saved.BehindByRotation,
+                            rule.HasDirectionalBehind,
+                            rule.DirectionalBehind);
+                    }
+                    else
                     {
                         ApparelRenderDirectionSettings.CopyBehindValues(
                             modDefaults.behindByRotation,
@@ -183,14 +198,14 @@ namespace Lilly.ApparelLayerManager
                 apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
             LayerRenderRule layerRule = GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
 
-            bool thingDirectionalBehind;
+            bool thingDirectionalBehind = false;
             bool hasThingDirectionalBehind = extension != null
                 && ApparelRenderDirectionSettings.TryGetBehind(
                     extension.behindByRotation, facing, out thingDirectionalBehind);
             if (extension == null)
                 thingDirectionalBehind = false;
 
-            bool layerDirectionalBehind;
+            bool layerDirectionalBehind = false;
             bool hasLayerDirectionalBehind = layerRule != null
                 && ApparelRenderDirectionSettings.TryGetDirectionValue(
                     layerRule.HasDirectionalBehind,
@@ -269,7 +284,7 @@ namespace Lilly.ApparelLayerManager
 
             ApparelRenderCoverageExtension extension =
                 apparel.def.GetModExtension<ApparelRenderCoverageExtension>();
-            bool thingVisible;
+            bool thingVisible = true;
             bool hasThingVisibility = extension != null
                 && ApparelRenderDirectionSettings.TryGetVisibility(
                     extension.visibilityByRotation, facing, out thingVisible);
@@ -277,7 +292,7 @@ namespace Lilly.ApparelLayerManager
                 thingVisible = true;
 
             LayerRenderRule layerRule = GetLastLayerRule(apparel, Volatile.Read(ref currentSnapshot));
-            bool layerVisible;
+            bool layerVisible = true;
             bool hasLayerVisibility = layerRule != null
                 && ApparelRenderDirectionSettings.TryGetDirectionValue(
                     layerRule.HasDirectionalVisibility,
